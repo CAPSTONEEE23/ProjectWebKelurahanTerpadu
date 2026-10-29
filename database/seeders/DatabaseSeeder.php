@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             InventarisSeeder::class,
             PengaduanSeeder::class,
             PeminjamanSeeder::class,
+            KegiatanSeeder::class,
             KontenDanPengaturanSeeder::class,
         ]);
     }

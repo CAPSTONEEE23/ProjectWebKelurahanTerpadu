@@ -17,6 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body class="h-full text-slate-800 flex overflow-hidden font-sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">
 
@@ -67,12 +68,21 @@
                 <p class="text-[10px] uppercase font-bold text-slate-400 px-3 tracking-wider">Pelayanan Lainnya</p>
                 
                 <a href="{{ route('petugas.pengaduan.index') }}"
-                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('petugas.pengaduan.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-teal-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ (request()->routeIs('petugas.pengaduan.index') || request()->routeIs('petugas.pengaduan.show')) ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-teal-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
                     <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('petugas.pengaduan.*') ? 'text-teal-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                        <svg class="w-4 h-4 {{ (request()->routeIs('petugas.pengaduan.index') || request()->routeIs('petugas.pengaduan.show')) ? 'text-teal-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
                         <span>Tindak Lanjut Aduan</span>
                     </div>
                     <span class="px-2 py-0.5 text-[9px] font-extrabold rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">Laporan</span>
+                </a>
+
+                <a href="{{ route('petugas.pengaduan.gis') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('petugas.pengaduan.gis') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('petugas.pengaduan.gis') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span>Peta GIS Pengaduan</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[9px] font-extrabold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">GIS</span>
                 </a>
 
                 <a href="{{ route('petugas.peminjaman.index') }}"
@@ -82,6 +92,15 @@
                         <span>Peminjaman Fasilitas</span>
                     </div>
                     <span class="px-2 py-0.5 text-[9px] font-extrabold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Sarpras</span>
+                </a>
+
+                <a href="{{ route('petugas.kegiatan.index') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('petugas.kegiatan.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-sky-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('petugas.kegiatan.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Kegiatan Masyarakat</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[9px] font-extrabold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Agenda</span>
                 </a>
             </div>
 
@@ -181,5 +200,6 @@
             backdrop?.addEventListener('click', toggleSidebar);
         })();
     </script>
+    @stack('scripts')
 </body>
 </html>

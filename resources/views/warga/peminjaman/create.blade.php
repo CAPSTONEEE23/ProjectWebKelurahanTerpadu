@@ -148,6 +148,12 @@
                     <span class="font-extrabold text-teal-800 text-xs" id="durasiLabel">1 Hari</span>
                 </div>
 
+                {{-- Notis Pengecekan Bentrok Jadwal --}}
+                <div class="flex items-center gap-2 p-2.5 bg-blue-50/70 border border-blue-200/60 rounded-xl text-[11px] text-blue-800">
+                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span><strong>Pencegahan Bentrok Jadwal:</strong> Sistem memvalidasi tanggal pemakaian secara otomatis agar tidak terjadi tabrakan pemakaian fasilitas dengan warga lain.</span>
+                </div>
+
                 <div>
                     <label for="tujuan_peminjaman" class="block font-bold text-slate-700 mb-1.5">
                         Tujuan & Rangkaian Acara Peminjaman <span class="text-rose-500">*</span>

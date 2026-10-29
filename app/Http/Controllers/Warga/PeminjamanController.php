@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\BarangInventaris;
+use App\Models\Notifikasi;
 use App\Models\PeminjamanInventaris;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +149,31 @@ class PeminjamanController extends Controller
             return back()->withInput()->with('error', "Jumlah yang ingin dipinjam ({$validated['jumlah_pinjam']} unit) melebihi stok yang tersedia saat ini ({$barang->jumlah_tersedia} unit).");
         }
 
+        // Cek potensi bentrok pemakaian jadwal fasilitas (Modul 6)
+        $mulai = $validated['tanggal_mulai'];
+        $selesai = $validated['tanggal_selesai_rencana'];
+
+        $conflictingLoans = PeminjamanInventaris::where('barang_inventaris_id', $barang->id)
+            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->where(function ($q) use ($mulai, $selesai) {
+                $q->where('tanggal_mulai', '<=', $selesai)
+                  ->where('tanggal_selesai_rencana', '>=', $mulai);
+            })
+            ->get();
+
+        $totalBookedInSlot = $conflictingLoans->sum('jumlah_pinjam');
+        $sisaTersedia = $barang->jumlah_total - $totalBookedInSlot;
+
+        if ($validated['jumlah_pinjam'] > $sisaTersedia) {
+            $detailBentrok = $conflictingLoans->map(function ($c) {
+                return Carbon::parse($c->tanggal_mulai)->format('d/m/Y') . ' s.d ' . Carbon::parse($c->tanggal_selesai_rencana)->format('d/m/Y') . " ({$c->jumlah_pinjam} unit)";
+            })->take(3)->join(', ');
+
+            return back()->withInput()->with('error', 
+                "Bentrok jadwal pemakaian! Fasilitas \"{$barang->nama_barang}\" sudah dipesan pada rentang jadwal tersebut: [{$detailBentrok}]. Unit tersisa pada tanggal yang dipilih hanya {$sisaTersedia} unit."
+            );
+        }
+
         // Generate Nomor Peminjaman: PINJAM-YYYYMM-XXXX
         $prefix = 'PINJAM-' . date('Ym') . '-';
         $peminjaman = DB::transaction(function () use ($validated, $prefix, $barang) {
@@ -174,6 +202,37 @@ class PeminjamanController extends Controller
                 'kondisi_sebelum'         => $barang->kondisi,
             ]);
         });
+
+        // Audit Log
+        AuditLog::catat(
+            "Pengajuan Peminjaman #{$peminjaman->nomor_peminjaman}",
+            'Fasilitas',
+            "Pengajuan pinjam {$barang->nama_barang} ({$peminjaman->jumlah_pinjam} unit) untuk tanggal " . Carbon::parse($peminjaman->tanggal_mulai)->format('d/m/Y') . " s.d " . Carbon::parse($peminjaman->tanggal_selesai_rencana)->format('d/m/Y')
+        );
+
+        // Notifikasi untuk Warga
+        Notifikasi::kirim(
+            Auth::id(),
+            "Pengajuan Peminjaman Diajukan",
+            "Permohonan peminjaman fasilitas {$barang->nama_barang} ({$peminjaman->nomor_peminjaman}) berhasil tercatat. Menunggu verifikasi petugas.",
+            route('warga.peminjaman.show', $peminjaman->nomor_peminjaman),
+            'info'
+        );
+
+        // Notifikasi untuk Seluruh Petugas
+        $petugasList = User::whereHas('role', function ($r) {
+            $r->where('name', 'petugas');
+        })->get();
+
+        foreach ($petugasList as $petugas) {
+            Notifikasi::kirim(
+                $petugas->id,
+                "Pengajuan Peminjaman Masuk",
+                "Permohonan baru {$peminjaman->nomor_peminjaman} ({$barang->nama_barang}) dari " . Auth::user()->name . ".",
+                route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman),
+                'peminjaman'
+            );
+        }
 
         return redirect()->route('warga.peminjaman.show', $peminjaman->nomor_peminjaman)
             ->with('success', "Pengajuan peminjaman fasilitas berhasil diajukan dengan nomor tiket \"{$peminjaman->nomor_peminjaman}\". Silakan menunggu verifikasi petugas kelurahan.");

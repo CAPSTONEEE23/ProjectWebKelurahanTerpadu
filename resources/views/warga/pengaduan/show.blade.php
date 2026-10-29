@@ -1,5 +1,14 @@
 @extends('layouts.warga', ['title' => 'Detail Pengaduan: ' . $pengaduan->nomor_pengaduan])
 
+@if($pengaduan->latitude && $pengaduan->longitude)
+    @push('styles')
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+    <style>
+        #warga-detail-map { z-index: 1; }
+    </style>
+    @endpush
+@endif
+
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
 
@@ -55,8 +64,26 @@
                     <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
                         <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Lokasi Kejadian</span>
                         <p class="font-bold text-slate-800 mt-0.5">{{ $pengaduan->lokasi_kejadian }}</p>
+                        @if($pengaduan->latitude && $pengaduan->longitude)
+                            <span class="text-[10px] font-mono font-bold text-emerald-700 block mt-1">
+                                📍 Koordinat GPS: {{ $pengaduan->latitude }}, {{ $pengaduan->longitude }}
+                            </span>
+                        @endif
                     </div>
                 </div>
+
+                @if($pengaduan->latitude && $pengaduan->longitude)
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500 font-bold text-[11px]">Titik Peta GIS Lokasi Kejadian</span>
+                            <a href="https://www.google.com/maps?q={{ $pengaduan->latitude }},{{ $pengaduan->longitude }}" target="_blank"
+                               class="text-emerald-700 hover:text-emerald-900 font-bold text-[11px] inline-flex items-center gap-1">
+                                <span>Buka Google Maps &rarr;</span>
+                            </a>
+                        </div>
+                        <div id="warga-detail-map" class="w-full h-44 rounded-xl border border-slate-200 overflow-hidden shadow-inner"></div>
+                    </div>
+                @endif
 
                 <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-200/70">
                     <span class="text-amber-800 text-[10px] font-extrabold uppercase tracking-wider block flex items-center gap-1.5">
@@ -195,3 +222,26 @@
     </div>
 </div>
 @endsection
+
+@if($pengaduan->latitude && $pengaduan->longitude)
+@push('scripts')
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const lat = {{ (float) $pengaduan->latitude }};
+    const lng = {{ (float) $pengaduan->longitude }};
+
+    const map = L.map('warga-detail-map').setView([lat, lng], 16);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([lat, lng]).addTo(map).bindPopup('Titik Lokasi Kejadian').openPopup();
+
+    setTimeout(() => { map.invalidateSize(); }, 300);
+});
+</script>
+@endpush
+@endif

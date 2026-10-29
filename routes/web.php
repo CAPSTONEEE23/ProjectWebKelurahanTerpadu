@@ -116,6 +116,7 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
 
     // Penanganan Pengaduan Masyarakat
     Route::get('/pengaduan', [Petugas\PengaduanController::class, 'index'])->name('pengaduan.index');
+    Route::get('/pengaduan/peta-gis', [Petugas\PengaduanController::class, 'petaGis'])->name('pengaduan.gis');
     Route::get('/pengaduan/{nomor_pengaduan}', [Petugas\PengaduanController::class, 'show'])->name('pengaduan.show');
     Route::post('/pengaduan/{nomor_pengaduan}/tindak-lanjut', [Petugas\PengaduanController::class, 'tindakLanjut'])->name('pengaduan.tindak-lanjut');
 
@@ -126,6 +127,16 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     Route::get('/inventaris', [Petugas\PeminjamanController::class, 'inventarisIndex'])->name('peminjaman.inventaris');
     Route::post('/inventaris', [Petugas\PeminjamanController::class, 'inventarisStore'])->name('peminjaman.inventaris.store');
     Route::put('/inventaris/{id}', [Petugas\PeminjamanController::class, 'inventarisUpdate'])->name('peminjaman.inventaris.update');
+    Route::delete('/inventaris/{id}', [Petugas\PeminjamanController::class, 'inventarisDestroy'])->name('peminjaman.inventaris.destroy');
+    Route::post('/inventaris/{id}/restore', [Petugas\PeminjamanController::class, 'inventarisRestore'])->name('peminjaman.inventaris.restore');
+
+    // Manajemen Kegiatan Masyarakat
+    Route::get('/kegiatan', [Petugas\KegiatanController::class, 'index'])->name('kegiatan.index');
+    Route::get('/kegiatan/buat', [Petugas\KegiatanController::class, 'create'])->name('kegiatan.create');
+    Route::post('/kegiatan', [Petugas\KegiatanController::class, 'store'])->name('kegiatan.store');
+    Route::get('/kegiatan/{id}/edit', [Petugas\KegiatanController::class, 'edit'])->name('kegiatan.edit');
+    Route::put('/kegiatan/{id}', [Petugas\KegiatanController::class, 'update'])->name('kegiatan.update');
+    Route::delete('/kegiatan/{id}', [Petugas\KegiatanController::class, 'destroy'])->name('kegiatan.destroy');
 });
 
 /*
@@ -158,4 +169,8 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::get('/peminjaman/{nomor_peminjaman}', [Warga\PeminjamanController::class, 'show'])->name('peminjaman.show');
     Route::put('/peminjaman/{nomor_peminjaman}/batal', [Warga\PeminjamanController::class, 'batal'])->name('peminjaman.batal');
     Route::get('/peminjaman/{nomor_peminjaman}/tanda-terima', [Warga\PeminjamanController::class, 'tandaTerima'])->name('peminjaman.tanda-terima');
+
+    // Kegiatan Masyarakat
+    Route::get('/kegiatan', [Warga\KegiatanController::class, 'index'])->name('kegiatan.index');
+    Route::get('/kegiatan/{slug}', [Warga\KegiatanController::class, 'show'])->name('kegiatan.show');
 });

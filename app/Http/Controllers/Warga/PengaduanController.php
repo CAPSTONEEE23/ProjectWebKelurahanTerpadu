@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\Notifikasi;
 use App\Models\PengaduanMasyarakat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -80,6 +82,8 @@ class PengaduanController extends Controller
             'kategori'        => 'required|in:' . implode(',', self::KATEGORI),
             'isi_laporan'     => 'required|string|min:20|max:3000',
             'lokasi_kejadian' => 'required|string|min:5|max:500',
+            'latitude'        => 'nullable|numeric|between:-90,90',
+            'longitude'       => 'nullable|numeric|between:-180,180',
             'foto_lampiran'   => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
             'is_anonim'       => 'nullable|boolean',
         ], [
@@ -126,10 +130,22 @@ class PengaduanController extends Controller
                 'kategori'        => $validated['kategori'],
                 'isi_laporan'     => $validated['isi_laporan'],
                 'lokasi_kejadian' => $validated['lokasi_kejadian'],
+                'latitude'        => $validated['latitude'] ?? null,
+                'longitude'       => $validated['longitude'] ?? null,
                 'foto_lampiran'   => $fotoPath,
                 'status'          => 'Diajukan',
                 'is_anonim'       => $validated['is_anonim'] ?? false,
             ]);
+
+            // Catat Audit Log & Notifikasi
+            AuditLog::catat('Pengajuan Pengaduan', 'Pengaduan', "Pengaduan {$nomorPengaduan} diajukan oleh " . Auth::user()->name);
+            Notifikasi::kirim(
+                Auth::id(),
+                'Pengaduan Berhasil Dikirim',
+                "Laporan '{$validated['judul_pengaduan']}' ({$nomorPengaduan}) telah diterima dan menunggu verifikasi petugas kelurahan.",
+                route('warga.pengaduan.show', $nomorPengaduan),
+                'info'
+            );
 
             DB::commit();
 

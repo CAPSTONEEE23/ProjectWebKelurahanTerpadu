@@ -39,3 +39,4 @@ class KegiatanMasyarakat extends Model
         return $this->belongsTo(User::class, 'penulis_id');
     }
 }
+

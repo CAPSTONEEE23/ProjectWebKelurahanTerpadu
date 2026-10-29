@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\BarangInventaris;
+use App\Models\Notifikasi;
 use App\Models\PeminjamanInventaris;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -160,20 +162,37 @@ class PeminjamanController extends Controller
             $peminjaman->update($updateData);
         });
 
+        // Audit Log
+        AuditLog::catat(
+            "Update Status Peminjaman #{$peminjaman->nomor_peminjaman}",
+            'Fasilitas',
+            "Status diubah menjadi {$statusBaru} oleh " . Auth::user()->name
+        );
+
+        // Notifikasi In-App untuk Peminjam
+        Notifikasi::kirim(
+            $peminjaman->user_id,
+            "Pengajuan Peminjaman {$peminjaman->nomor_peminjaman} Diperbarui",
+            "Status peminjaman sarana/prasarana Anda saat ini: {$statusBaru}.",
+            route('warga.peminjaman.show', $peminjaman->nomor_peminjaman),
+            'info'
+        );
+
         return redirect()->route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman)
             ->with('success', "Status peminjaman {$peminjaman->nomor_peminjaman} berhasil diperbarui menjadi \"{$statusBaru}\".");
     }
 
     /**
-     * Manajemen Master Barang & Fasilitas Kelurahan.
+     * Manajemen Master Barang & Fasilitas Kelurahan (Mendukung Soft Delete / Arsip).
      */
     public function inventarisIndex(Request $request)
     {
+        $tab      = $request->query('tab', 'aktif'); // 'aktif' atau 'arsip'
         $kategori = $request->query('kategori');
         $kondisi  = $request->query('kondisi');
         $search   = trim($request->query('q', ''));
 
-        $query = BarangInventaris::query();
+        $query = ($tab === 'arsip') ? BarangInventaris::onlyTrashed() : BarangInventaris::query();
 
         if (!empty($kategori)) {
             $query->where('kategori', $kategori);
@@ -193,9 +212,14 @@ class PeminjamanController extends Controller
 
         $barangList = $query->orderBy('nama_barang')->paginate(15)->withQueryString();
 
-        $kategoriList = BarangInventaris::distinct()->pluck('kategori');
+        $countAktif = BarangInventaris::count();
+        $countArsip = BarangInventaris::onlyTrashed()->count();
 
-        return view('petugas.peminjaman.inventaris', compact('barangList', 'kategoriList', 'kategori', 'kondisi', 'search'));
+        $kategoriList = BarangInventaris::withTrashed()->distinct()->pluck('kategori');
+
+        return view('petugas.peminjaman.inventaris', compact(
+            'barangList', 'kategoriList', 'kategori', 'kondisi', 'search', 'tab', 'countAktif', 'countArsip'
+        ));
     }
 
     /**
@@ -217,7 +241,13 @@ class PeminjamanController extends Controller
         $validated['jumlah_tersedia'] = $validated['jumlah_total'];
         $validated['dapat_dipinjam']  = $request->has('dapat_dipinjam');
 
-        BarangInventaris::create($validated);
+        $barang = BarangInventaris::create($validated);
+
+        AuditLog::catat(
+            "Tambah Aset Baru #{$barang->kode_barang}",
+            'Inventaris',
+            "Menambahkan aset {$barang->nama_barang} ({$barang->jumlah_total} unit, Kondisi: {$barang->kondisi})"
+        );
 
         return redirect()->route('petugas.peminjaman.inventaris')
             ->with('success', "Barang inventaris \"{$validated['nama_barang']}\" berhasil ditambahkan.");
@@ -228,7 +258,7 @@ class PeminjamanController extends Controller
      */
     public function inventarisUpdate(Request $request, $id)
     {
-        $barang = BarangInventaris::findOrFail($id);
+        $barang = BarangInventaris::withTrashed()->findOrFail($id);
 
         $validated = $request->validate([
             'nama_barang'        => 'required|string|max:150',
@@ -245,7 +275,62 @@ class PeminjamanController extends Controller
 
         $barang->update($validated);
 
+        AuditLog::catat(
+            "Update Aset #{$barang->kode_barang}",
+            'Inventaris',
+            "Memperbarui data aset {$barang->nama_barang}"
+        );
+
         return redirect()->route('petugas.peminjaman.inventaris')
             ->with('success', "Data inventaris \"{$barang->nama_barang}\" berhasil diperbarui.");
+    }
+
+    /**
+     * Soft Delete (Penghapusan Lunak / Pengarsipan) Aset Fasilitas.
+     */
+    public function inventarisDestroy($id)
+    {
+        $barang = BarangInventaris::findOrFail($id);
+
+        // Periksa apakah masih ada transaksi peminjaman aktif
+        $hasActiveLoans = PeminjamanInventaris::where('barang_inventaris_id', $barang->id)
+            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->exists();
+
+        if ($hasActiveLoans) {
+            return back()->with('error', "Gagal mengarsipkan: Fasilitas \"{$barang->nama_barang}\" masih memiliki pengajuan atau peminjaman yang sedang aktif!");
+        }
+
+        $namaBarang = $barang->nama_barang;
+        $kodeBarang = $barang->kode_barang;
+
+        $barang->delete(); // Soft Delete
+
+        AuditLog::catat(
+            "Arsipkan Aset #{$kodeBarang}",
+            'Inventaris',
+            "Aset {$namaBarang} dipindahkan ke arsip terhapus (soft delete)"
+        );
+
+        return redirect()->route('petugas.peminjaman.inventaris')
+            ->with('success', "Fasilitas \"{$namaBarang}\" berhasil diarsipkan (soft delete). Data riwayat peminjaman tetap aman tersimpan.");
+    }
+
+    /**
+     * Pulihkan kembali aset fasilitas dari arsip terhapus.
+     */
+    public function inventarisRestore($id)
+    {
+        $barang = BarangInventaris::onlyTrashed()->findOrFail($id);
+        $barang->restore();
+
+        AuditLog::catat(
+            "Pulihkan Aset #{$barang->kode_barang}",
+            'Inventaris',
+            "Aset {$barang->nama_barang} dipulihkan dari arsip"
+        );
+
+        return redirect()->route('petugas.peminjaman.inventaris', ['tab' => 'arsip'])
+            ->with('success', "Fasilitas \"{$barang->nama_barang}\" berhasil dipulihkan ke daftar aset aktif.");
     }
 }

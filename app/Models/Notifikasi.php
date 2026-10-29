@@ -48,3 +48,4 @@ class Notifikasi extends Model
         ]);
     }
 }
+

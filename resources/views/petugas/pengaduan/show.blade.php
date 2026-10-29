@@ -1,5 +1,14 @@
 @extends('layouts.petugas', ['title' => 'Penanganan Pengaduan: ' . $pengaduan->nomor_pengaduan])
 
+@if($pengaduan->latitude && $pengaduan->longitude)
+    @push('styles')
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+    <style>
+        #detail-map { z-index: 1; }
+    </style>
+    @endpush
+@endif
+
 @section('content')
 <div class="max-w-7xl mx-auto space-y-6">
 
@@ -120,21 +129,43 @@
                     </span>
                 </div>
 
-                {{-- Lokasi Kejadian --}}
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div>
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Lokasi / Alamat Kejadian</span>
-                        <p class="font-bold text-slate-800 text-sm mt-0.5 flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            {{ $pengaduan->lokasi_kejadian }}
-                        </p>
+                {{-- Lokasi Kejadian & GIS --}}
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Lokasi / Alamat Kejadian</span>
+                            <p class="font-bold text-slate-800 text-sm mt-0.5 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                {{ $pengaduan->lokasi_kejadian }}
+                            </p>
+                            @if($pengaduan->latitude && $pengaduan->longitude)
+                                <p class="text-[11px] font-mono text-emerald-700 font-bold mt-1">
+                                    📍 Koordinat GPS: {{ $pengaduan->latitude }}, {{ $pengaduan->longitude }}
+                                </p>
+                            @endif
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            @if($pengaduan->latitude && $pengaduan->longitude)
+                                <a href="https://www.google.com/maps?q={{ $pengaduan->latitude }},{{ $pengaduan->longitude }}"
+                                   target="_blank"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    Buka Koordinat GPS
+                                </a>
+                            @else
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($pengaduan->lokasi_kejadian . ', Poris Jaya, Tangerang') }}"
+                                   target="_blank"
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-teal-800 font-bold text-xs shadow-2xs transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    Cari Alamat di Peta
+                                </a>
+                            @endif
+                        </div>
                     </div>
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($pengaduan->lokasi_kejadian . ', Poris Jaya, Tangerang') }}"
-                       target="_blank"
-                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-teal-800 font-bold text-xs shadow-2xs transition shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                        Buka di Google Maps
-                    </a>
+
+                    @if($pengaduan->latitude && $pengaduan->longitude)
+                        <div id="detail-map" class="w-full h-48 rounded-xl border border-slate-200 overflow-hidden shadow-inner mt-2"></div>
+                    @endif
                 </div>
 
                 {{-- Isi Laporan --}}
@@ -395,3 +426,32 @@
 
 </div>
 @endsection
+
+@if($pengaduan->latitude && $pengaduan->longitude)
+@push('scripts')
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const lat = {{ (float) $pengaduan->latitude }};
+    const lng = {{ (float) $pengaduan->longitude }};
+
+    const map = L.map('detail-map').setView([lat, lng], 16);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const marker = L.marker([lat, lng]).addTo(map);
+    marker.bindPopup(`
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px;">
+            <strong style="color: #0a2647;">{{ $pengaduan->nomor_pengaduan }}</strong><br>
+            {{ addslashes($pengaduan->lokasi_kejadian) }}
+        </div>
+    `).openPopup();
+
+    setTimeout(() => { map.invalidateSize(); }, 300);
+});
+</script>
+@endpush
+@endif

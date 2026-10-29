@@ -17,6 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body class="h-full text-slate-800 flex overflow-hidden font-sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">
 
@@ -98,6 +99,15 @@
                         <span>Peminjaman Fasilitas</span>
                     </div>
                     <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Aktif</span>
+                </a>
+
+                <a href="{{ route('warga.kegiatan.index') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.kegiatan.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-sky-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 {{ request()->routeIs('warga.kegiatan.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Kegiatan Masyarakat</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Agenda</span>
                 </a>
             </div>
 
@@ -220,5 +230,6 @@
             backdrop?.addEventListener('click', toggleSidebar);
         })();
     </script>
+    @stack('scripts')
 </body>
 </html>

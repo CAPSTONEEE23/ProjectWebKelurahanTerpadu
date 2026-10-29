@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\Notifikasi;
 use App\Models\PengaduanMasyarakat;
 use App\Models\TindakLanjutPengaduan;
 use Illuminate\Http\Request;
@@ -142,7 +144,91 @@ class PengaduanController extends Controller
             ]);
         });
 
+        // Audit Log
+        AuditLog::catat(
+            "Update Pengaduan #{$pengaduan->nomor_pengaduan}",
+            'Pengaduan',
+            "Status diperbarui menjadi {$validated['status']}. Tindakan: {$validated['tindakan']}"
+        );
+
+        // Notifikasi In-App untuk Warga
+        Notifikasi::kirim(
+            $pengaduan->user_id,
+            "Pengaduan {$pengaduan->nomor_pengaduan} Diperbarui",
+            "Status pengaduan Anda saat ini: {$validated['status']}. Tindakan petugas: {$validated['tindakan']}.",
+            route('warga.pengaduan.show', $pengaduan->nomor_pengaduan),
+            'pengaduan'
+        );
+
         return redirect()->route('petugas.pengaduan.show', $pengaduan->nomor_pengaduan)
             ->with('success', "Tindak lanjut berhasil dicatat. Status pengaduan {$pengaduan->nomor_pengaduan} diubah menjadi \"{$validated['status']}\".");
+    }
+
+    /**
+     * Tampilan Pemetaan Peta GIS Pengaduan Masyarakat.
+     */
+    public function petaGis(Request $request)
+    {
+        $status    = $request->query('status', 'semua');
+        $kategori  = $request->query('kategori');
+
+        $query = PengaduanMasyarakat::with('pelapor')->latest();
+
+        if ($status !== 'semua' && !empty($status)) {
+            $query->where('status', $status);
+        }
+
+        if (!empty($kategori)) {
+            $query->where('kategori', $kategori);
+        }
+
+        $allPengaduan = $query->get();
+
+        // Pisahkan data yang memiliki koordinat valid dan tanpa koordinat
+        $points = [];
+        $tanpaKoordinat = [];
+
+        foreach ($allPengaduan as $item) {
+            if (!empty($item->latitude) && !empty($item->longitude) && is_numeric($item->latitude) && is_numeric($item->longitude)) {
+                $points[] = [
+                    'id'               => $item->id,
+                    'nomor'            => $item->nomor_pengaduan,
+                    'judul'            => $item->judul_pengaduan,
+                    'kategori'         => $item->kategori,
+                    'status'           => $item->status,
+                    'lokasi'           => $item->lokasi_kejadian,
+                    'latitude'         => (float) $item->latitude,
+                    'longitude'        => (float) $item->longitude,
+                    'pelapor'          => $item->is_anonim ? 'Warga (Anonim)' : ($item->pelapor->name ?? 'Warga Poris Jaya'),
+                    'tanggal'          => $item->created_at->translatedFormat('d M Y, H:i'),
+                    'foto'             => $item->foto_lampiran ? asset('storage/' . $item->foto_lampiran) : null,
+                    'url'              => route('petugas.pengaduan.show', $item->nomor_pengaduan),
+                ];
+            } else {
+                $tanpaKoordinat[] = $item;
+            }
+        }
+
+        $kategoriList = [
+            'Infrastruktur',
+            'Kebersihan & Lingkungan',
+            'Ketertiban & Keamanan',
+            'Pelayanan Administrasi',
+            'Sosial & Kemasyarakatan',
+            'Lainnya',
+        ];
+
+        $statusList = [
+            'Diajukan',
+            'Diverifikasi',
+            'Ditindaklanjuti',
+            'Diteruskan ke Instansi Terkait',
+            'Selesai',
+            'Ditolak',
+        ];
+
+        return view('petugas.pengaduan.gis', compact(
+            'points', 'tanpaKoordinat', 'status', 'kategori', 'kategoriList', 'statusList'
+        ));
     }
 }

@@ -1,5 +1,12 @@
 @extends('layouts.warga', ['title' => 'Buat Pengaduan Baru'])
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+<style>
+    #map-picker { z-index: 1; }
+</style>
+@endpush
+
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
 
@@ -118,6 +125,43 @@
                 <span class="text-[10px] text-slate-400 mt-0.5 block">Semakin detail lokasi yang Anda cantumkan, semakin cepat petugas menemukan titik permasalahan.</span>
             </div>
 
+            {{-- Penentuan Titik Lokasi Peta GIS (Leaflet) --}}
+            <div class="bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0a2647] uppercase tracking-wider">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            Penentuan Titik Peta GIS
+                        </span>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Klik pada peta atau geser pin untuk menentukan titik koordinat kejadian secara akurat.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-gps" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 rounded-lg text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1 cursor-pointer">
+                            <span>🎯 Lokasi Saya</span>
+                        </button>
+                        <button type="button" id="btn-kelurahan" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-700 rounded-lg text-[11px] font-bold shadow-2xs transition inline-flex items-center gap-1 cursor-pointer">
+                            <span>🏛️ Kantor Kelurahan</span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Hidden Inputs Latitude & Longitude --}}
+                <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
+                <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
+
+                {{-- Peta Leaflet Container --}}
+                <div id="map-picker" class="w-full h-60 sm:h-72 rounded-xl border border-slate-300 overflow-hidden shadow-inner relative z-0"></div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                    <span id="coords-display" class="font-mono text-emerald-800 font-bold">
+                        📍 Koordinat: Belum ditentukan (Petugas akan merujuk alamat tertulis)
+                    </span>
+                    <button type="button" id="btn-clear-coords" class="text-rose-600 hover:underline text-[10px] hidden font-semibold">
+                        Hapus Titik Koordinat
+                    </button>
+                </div>
+            </div>
+
             {{-- Uraian Masalah --}}
             <div>
                 <label for="isi_laporan" class="block text-xs font-extrabold text-slate-800 mb-1.5">
@@ -178,7 +222,10 @@
     </form>
 
 </div>
+@endsection
 
+@push('scripts')
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 <script>
 function previewPhoto(input) {
     const placeholder = document.getElementById('upload-placeholder');
@@ -195,5 +242,108 @@ function previewPhoto(input) {
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const defaultLat = -6.170669;
+    const defaultLng = 106.666141;
+
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+    const coordsDisplay = document.getElementById('coords-display');
+    const clearBtn = document.getElementById('btn-clear-coords');
+
+    let initialLat = parseFloat(latInput.value) || defaultLat;
+    let initialLng = parseFloat(lngInput.value) || defaultLng;
+    let hasInitialCoords = Boolean(latInput.value && lngInput.value);
+
+    // Inisialisasi Peta Leaflet
+    const map = L.map('map-picker').setView([initialLat, initialLng], hasInitialCoords ? 16 : 14);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+
+    function updateMarker(lat, lng) {
+        lat = parseFloat(lat).toFixed(6);
+        lng = parseFloat(lng).toFixed(6);
+
+        latInput.value = lat;
+        lngInput.value = lng;
+        coordsDisplay.innerHTML = `📍 Koordinat Terpilih: <strong class="text-emerald-700">${lat}, ${lng}</strong>`;
+        coordsDisplay.classList.remove('text-slate-500');
+        clearBtn.classList.remove('hidden');
+
+        if (marker) {
+            marker.setLatLng([lat, lng]);
+        } else {
+            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            marker.on('dragend', function (e) {
+                const pos = marker.getLatLng();
+                updateMarker(pos.lat, pos.lng);
+            });
+        }
+    }
+
+    if (hasInitialCoords) {
+        updateMarker(initialLat, initialLng);
+    }
+
+    // Klik pada peta untuk meletakkan atau memindahkan pin
+    map.on('click', function (e) {
+        updateMarker(e.latlng.lat, e.latlng.lng);
+    });
+
+    // Tombol Hapus Koordinat
+    clearBtn.addEventListener('click', function () {
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+        latInput.value = '';
+        lngInput.value = '';
+        coordsDisplay.innerHTML = '📍 Koordinat: Belum ditentukan (Petugas akan merujuk alamat tertulis)';
+        coordsDisplay.classList.add('text-slate-500');
+        clearBtn.classList.add('hidden');
+    });
+
+    // Tombol Lokasi Saya (GPS)
+    document.getElementById('btn-gps').addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            alert('Browser Anda tidak mendukung deteksi lokasi (Geolocation).');
+            return;
+        }
+        this.disabled = true;
+        this.innerHTML = '<span>⏳ Mencari...</span>';
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                map.setView([lat, lng], 17);
+                updateMarker(lat, lng);
+                document.getElementById('btn-gps').disabled = false;
+                document.getElementById('btn-gps').innerHTML = '<span>🎯 Lokasi Saya</span>';
+            },
+            function (error) {
+                alert('Gagal mendeteksi lokasi: ' + (error.message || 'Izin lokasi tidak diberikan.'));
+                document.getElementById('btn-gps').disabled = false;
+                document.getElementById('btn-gps').innerHTML = '<span>🎯 Lokasi Saya</span>';
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+
+    // Tombol Kantor Kelurahan Poris Jaya
+    document.getElementById('btn-kelurahan').addEventListener('click', function () {
+        map.setView([defaultLat, defaultLng], 16);
+        updateMarker(defaultLat, defaultLng);
+    });
+
+    // Invalidate map size saat window resize
+    setTimeout(() => { map.invalidateSize(); }, 300);
+});
 </script>
-@endsection
+@endpush
