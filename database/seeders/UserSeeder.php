@@ -50,6 +50,18 @@ class UserSeeder extends Seeder
                 'rw' => '005',
                 'is_aktif' => true,
             ],
+            [
+                'name' => 'H. Saiful Anwar, S.Sos, M.Si (Lurah)',
+                'email' => 'lurah@porisjaya.go.id',
+                'password' => Hash::make('password123'),
+                'role_id' => 4,
+                'nik' => '3671010101760001',
+                'no_hp' => '081188990011',
+                'alamat' => 'Kantor Kelurahan Poris Jaya, Batuceper, Kota Tangerang',
+                'rt' => '001',
+                'rw' => '001',
+                'is_aktif' => true,
+            ],
         ];
 
         foreach ($users as $userData) {

@@ -20,6 +20,8 @@ class PengaduanMasyarakat extends Model
         'kategori',
         'isi_laporan',
         'lokasi_kejadian',
+        'latitude',
+        'longitude',
         'foto_lampiran',
         'status',
         'is_anonim',
@@ -29,6 +31,8 @@ class PengaduanMasyarakat extends Model
     {
         return [
             'is_anonim' => 'boolean',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
         ];
     }
 

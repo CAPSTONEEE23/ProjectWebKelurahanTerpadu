@@ -31,6 +31,12 @@ class RoleSeeder extends Seeder
                 'display_name' => 'Warga Masyarakat',
                 'deskripsi' => 'Masyarakat Kelurahan Poris Jaya yang mengajukan layanan administrasi, membuat laporan pengaduan, dan meminjam fasilitas.',
             ],
+            [
+                'id' => 4,
+                'nama_role' => 'lurah',
+                'display_name' => 'Lurah Poris Jaya',
+                'deskripsi' => 'Kepala Kelurahan Poris Jaya dengan wewenang persetujuan akhir permohonan surat tertentu, dashboard eksekutif, dan pengesahan laporan.',
+            ],
         ];
 
         foreach ($roles as $role) {

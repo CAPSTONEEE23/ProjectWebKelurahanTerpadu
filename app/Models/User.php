@@ -81,6 +81,11 @@ class User extends Authenticatable
         return $this->role && $this->role->nama_role === 'warga';
     }
 
+    public function isLurah(): bool
+    {
+        return $this->role && $this->role->nama_role === 'lurah';
+    }
+
     public function hasRole(string|array $roles): bool
     {
         if (is_array($roles)) {

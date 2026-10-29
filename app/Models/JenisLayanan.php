@@ -19,6 +19,7 @@ class JenisLayanan extends Model
         'deskripsi',
         'estimasi_hari',
         'biaya',
+        'perlu_persetujuan_lurah',
         'icon',
         'is_aktif',
     ];
@@ -27,6 +28,7 @@ class JenisLayanan extends Model
     {
         return [
             'is_aktif' => 'boolean',
+            'perlu_persetujuan_lurah' => 'boolean',
             'biaya' => 'decimal:2',
             'estimasi_hari' => 'integer',
         ];
