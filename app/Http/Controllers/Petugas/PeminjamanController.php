@@ -1,0 +1,251 @@
+<?php
+
+namespace App\Http\Controllers\Petugas;
+
+use App\Http\Controllers\Controller;
+use App\Models\BarangInventaris;
+use App\Models\PeminjamanInventaris;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class PeminjamanController extends Controller
+{
+    /**
+     * Alur transisi status peminjaman yang diizinkan.
+     */
+    public const ALUR_STATUS = [
+        'Diajukan'        => ['Disetujui', 'Ditolak'],
+        'Disetujui'       => ['Sedang Dipinjam', 'Ditolak'],
+        'Sedang Dipinjam' => ['Dikembalikan'],
+        'Dikembalikan'    => [],
+        'Ditolak'         => [],
+    ];
+
+    /**
+     * Daftar antrean peminjaman fasilitas masuk dengan filter & pencarian.
+     */
+    public function index(Request $request)
+    {
+        $status   = $request->query('status', 'aktif');
+        $barangId = $request->query('barang_id');
+        $search   = trim($request->query('q', ''));
+
+        $query = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas']);
+
+        if ($status === 'aktif') {
+            $query->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam']);
+        } elseif ($status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        if (!empty($barangId)) {
+            $query->where('barang_inventaris_id', $barangId);
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nomor_peminjaman', 'like', "%{$search}%")
+                  ->orWhere('tujuan_peminjaman', 'like', "%{$search}%")
+                  ->orWhereHas('peminjam', function ($sub) use ($search) {
+                      $sub->where('name', 'like', "%{$search}%")
+                          ->orWhere('nik', 'like', "%{$search}%")
+                          ->orWhere('no_hp', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('barang', function ($sub) use ($search) {
+                      $sub->where('nama_barang', 'like', "%{$search}%")
+                          ->orWhere('kode_barang', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $status === 'aktif' ? $query->oldest('tanggal_mulai') : $query->latest();
+
+        $peminjamanList = $query->paginate(10)->withQueryString();
+
+        $counts = [
+            'semua'           => PeminjamanInventaris::count(),
+            'aktif'           => PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count(),
+            'Diajukan'        => PeminjamanInventaris::where('status', 'Diajukan')->count(),
+            'Disetujui'       => PeminjamanInventaris::where('status', 'Disetujui')->count(),
+            'Sedang Dipinjam' => PeminjamanInventaris::where('status', 'Sedang Dipinjam')->count(),
+            'Dikembalikan'    => PeminjamanInventaris::where('status', 'Dikembalikan')->count(),
+            'Ditolak'         => PeminjamanInventaris::where('status', 'Ditolak')->count(),
+        ];
+
+        $daftarBarang = BarangInventaris::orderBy('nama_barang')->get();
+
+        return view('petugas.peminjaman.index', compact(
+            'peminjamanList', 'status', 'barangId', 'search', 'counts', 'daftarBarang'
+        ));
+    }
+
+    /**
+     * Detail peminjaman dan lembar aksi petugas.
+     */
+    public function show(string $nomorPeminjaman)
+    {
+        $peminjaman = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas'])
+            ->where('nomor_peminjaman', $nomorPeminjaman)
+            ->firstOrFail();
+
+        $statusTujuan = self::ALUR_STATUS[$peminjaman->status] ?? [];
+
+        return view('petugas.peminjaman.show', compact('peminjaman', 'statusTujuan'));
+    }
+
+    /**
+     * Pembaruan status peminjaman (Persetujuan, Penyerahan Barang, atau Pengembalian).
+     */
+    public function updateStatus(Request $request, string $nomorPeminjaman)
+    {
+        $peminjaman = PeminjamanInventaris::with('barang')
+            ->where('nomor_peminjaman', $nomorPeminjaman)
+            ->firstOrFail();
+
+        $statusLama   = $peminjaman->status;
+        $statusTujuan = self::ALUR_STATUS[$statusLama] ?? [];
+
+        $validated = $request->validate([
+            'status'          => 'required|in:' . implode(',', $statusTujuan ?: ['-']),
+            'catatan_petugas' => 'nullable|string|max:1000',
+            'kondisi_sebelum' => 'nullable|string|max:100',
+            'kondisi_sesudah' => 'nullable|string|max:100',
+        ], [
+            'status.in' => "Status tidak dapat diubah dari \"{$statusLama}\" ke status tersebut.",
+        ]);
+
+        $statusBaru = $validated['status'];
+        $barang     = $peminjaman->barang;
+
+        DB::transaction(function () use ($peminjaman, $barang, $statusLama, $statusBaru, $validated) {
+            // Logika pengelolaan stok barang berdasarkan transisi status
+            if ($statusBaru === 'Disetujui' && $statusLama === 'Diajukan') {
+                if ($barang->jumlah_tersedia < $peminjaman->jumlah_pinjam) {
+                    abort(422, "Stok barang tidak mencukupi! Tersedia: {$barang->jumlah_tersedia}, Dibutuhkan: {$peminjaman->jumlah_pinjam}.");
+                }
+                $barang->decrement('jumlah_tersedia', $peminjaman->jumlah_pinjam);
+            }
+
+            if ($statusBaru === 'Ditolak' && $statusLama === 'Disetujui') {
+                // Kembalikan alokasi stok jika sebelumnya sudah disetujui
+                $barang->increment('jumlah_tersedia', $peminjaman->jumlah_pinjam);
+            }
+
+            if ($statusBaru === 'Dikembalikan' && $statusLama === 'Sedang Dipinjam') {
+                // Kembalikan stok saat barang telah kembali ke kelurahan
+                $barang->increment('jumlah_tersedia', $peminjaman->jumlah_pinjam);
+                $peminjaman->tanggal_kembali_aktual = now()->toDateString();
+            }
+
+            $updateData = [
+                'status'          => $statusBaru,
+                'petugas_id'      => Auth::id(),
+                'catatan_petugas' => $validated['catatan_petugas'] ?? $peminjaman->catatan_petugas,
+            ];
+
+            if (!empty($validated['kondisi_sebelum'])) {
+                $updateData['kondisi_sebelum'] = $validated['kondisi_sebelum'];
+            }
+
+            if (!empty($validated['kondisi_sesudah'])) {
+                $updateData['kondisi_sesudah'] = $validated['kondisi_sesudah'];
+            }
+
+            if ($peminjaman->tanggal_kembali_aktual) {
+                $updateData['tanggal_kembali_aktual'] = $peminjaman->tanggal_kembali_aktual;
+            }
+
+            $peminjaman->update($updateData);
+        });
+
+        return redirect()->route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman)
+            ->with('success', "Status peminjaman {$peminjaman->nomor_peminjaman} berhasil diperbarui menjadi \"{$statusBaru}\".");
+    }
+
+    /**
+     * Manajemen Master Barang & Fasilitas Kelurahan.
+     */
+    public function inventarisIndex(Request $request)
+    {
+        $kategori = $request->query('kategori');
+        $kondisi  = $request->query('kondisi');
+        $search   = trim($request->query('q', ''));
+
+        $query = BarangInventaris::query();
+
+        if (!empty($kategori)) {
+            $query->where('kategori', $kategori);
+        }
+
+        if (!empty($kondisi)) {
+            $query->where('kondisi', $kondisi);
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_barang', 'like', "%{$search}%")
+                  ->orWhere('kode_barang', 'like', "%{$search}%")
+                  ->orWhere('lokasi_penyimpanan', 'like', "%{$search}%");
+            });
+        }
+
+        $barangList = $query->orderBy('nama_barang')->paginate(15)->withQueryString();
+
+        $kategoriList = BarangInventaris::distinct()->pluck('kategori');
+
+        return view('petugas.peminjaman.inventaris', compact('barangList', 'kategoriList', 'kategori', 'kondisi', 'search'));
+    }
+
+    /**
+     * Simpan penambahan barang inventaris baru.
+     */
+    public function inventarisStore(Request $request)
+    {
+        $validated = $request->validate([
+            'kode_barang'        => 'required|string|max:50|unique:barang_inventaris,kode_barang',
+            'nama_barang'        => 'required|string|max:150',
+            'kategori'           => 'required|string|max:100',
+            'jumlah_total'       => 'required|integer|min:1',
+            'kondisi'            => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+            'lokasi_penyimpanan' => 'required|string|max:150',
+            'dapat_dipinjam'     => 'boolean',
+            'deskripsi'          => 'nullable|string|max:1000',
+        ]);
+
+        $validated['jumlah_tersedia'] = $validated['jumlah_total'];
+        $validated['dapat_dipinjam']  = $request->has('dapat_dipinjam');
+
+        BarangInventaris::create($validated);
+
+        return redirect()->route('petugas.peminjaman.inventaris')
+            ->with('success', "Barang inventaris \"{$validated['nama_barang']}\" berhasil ditambahkan.");
+    }
+
+    /**
+     * Pembaruan data barang inventaris.
+     */
+    public function inventarisUpdate(Request $request, $id)
+    {
+        $barang = BarangInventaris::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_barang'        => 'required|string|max:150',
+            'kategori'           => 'required|string|max:100',
+            'jumlah_total'       => 'required|integer|min:1',
+            'jumlah_tersedia'    => 'required|integer|min:0|lte:jumlah_total',
+            'kondisi'            => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+            'lokasi_penyimpanan' => 'required|string|max:150',
+            'dapat_dipinjam'     => 'boolean',
+            'deskripsi'          => 'nullable|string|max:1000',
+        ]);
+
+        $validated['dapat_dipinjam'] = $request->has('dapat_dipinjam');
+
+        $barang->update($validated);
+
+        return redirect()->route('petugas.peminjaman.inventaris')
+            ->with('success', "Data inventaris \"{$barang->nama_barang}\" berhasil diperbarui.");
+    }
+}

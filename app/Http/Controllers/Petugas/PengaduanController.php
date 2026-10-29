@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers\Petugas;
+
+use App\Http\Controllers\Controller;
+use App\Models\PengaduanMasyarakat;
+use App\Models\TindakLanjutPengaduan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class PengaduanController extends Controller
+{
+    /**
+     * Alur status pengaduan yang diizinkan.
+     */
+    public const ALUR_STATUS = [
+        'Diajukan'                       => ['Diverifikasi', 'Ditolak'],
+        'Diverifikasi'                   => ['Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Ditolak'],
+        'Ditindaklanjuti'                => ['Selesai', 'Diteruskan ke Instansi Terkait'],
+        'Diteruskan ke Instansi Terkait' => ['Selesai'],
+        'Selesai'                        => [],
+        'Ditolak'                        => [],
+    ];
+
+    /**
+     * Daftar seluruh pengaduan masuk dengan filter & pencarian.
+     */
+    public function index(Request $request)
+    {
+        $status    = $request->query('status', 'aktif');
+        $kategori  = $request->query('kategori');
+        $search    = trim($request->query('q', ''));
+
+        $query = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut']);
+
+        if ($status === 'aktif') {
+            $query->whereIn('status', ['Diajukan', 'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait']);
+        } elseif ($status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        if (!empty($kategori)) {
+            $query->where('kategori', $kategori);
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nomor_pengaduan', 'like', "%{$search}%")
+                  ->orWhere('judul_pengaduan', 'like', "%{$search}%")
+                  ->orWhere('lokasi_kejadian', 'like', "%{$search}%")
+                  ->orWhereHas('pelapor', function ($sub) use ($search) {
+                      $sub->where('name', 'like', "%{$search}%")
+                          ->orWhere('nik', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $status === 'aktif' ? $query->oldest() : $query->latest();
+
+        $pengaduanList = $query->paginate(10)->withQueryString();
+
+        $counts = PengaduanMasyarakat::select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $kategoriList = [
+            'Infrastruktur',
+            'Kebersihan & Lingkungan',
+            'Ketertiban & Keamanan',
+            'Pelayanan Administrasi',
+            'Sosial & Kemasyarakatan',
+            'Lainnya',
+        ];
+
+        return view('petugas.pengaduan.index', compact(
+            'pengaduanList', 'status', 'kategori', 'search', 'counts', 'kategoriList'
+        ));
+    }
+
+    /**
+     * Detail pengaduan dan halaman penanganan.
+     */
+    public function show(string $nomorPengaduan)
+    {
+        $pengaduan = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut.petugas'])
+            ->where('nomor_pengaduan', $nomorPengaduan)
+            ->firstOrFail();
+
+        $statusTujuan = self::ALUR_STATUS[$pengaduan->status] ?? [];
+
+        return view('petugas.pengaduan.show', compact('pengaduan', 'statusTujuan'));
+    }
+
+    /**
+     * Menambahkan tindak lanjut pada pengaduan dan mengubah statusnya.
+     */
+    public function tindakLanjut(Request $request, string $nomorPengaduan)
+    {
+        $pengaduan = PengaduanMasyarakat::where('nomor_pengaduan', $nomorPengaduan)
+            ->firstOrFail();
+
+        $statusLama   = $pengaduan->status;
+        $statusTujuan = self::ALUR_STATUS[$statusLama] ?? [];
+
+        $validated = $request->validate([
+            'status'                    => 'required|in:' . implode(',', $statusTujuan ?: ['-']),
+            'tindakan'                  => 'required|string|min:5|max:200',
+            'keterangan'                => 'required|string|min:10|max:2000',
+            'foto_bukti_tindak_lanjut'  => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
+        ], [
+            'status.in'            => "Status tidak dapat diubah dari \"{$statusLama}\" ke status tersebut.",
+            'tindakan.required'    => 'Ringkasan tindakan wajib diisi (contoh: Pengecekan Lapangan, Perbaikan Jalan, dll.)',
+            'tindakan.min'         => 'Ringkasan tindakan minimal 5 karakter.',
+            'keterangan.required'  => 'Keterangan penanganan wajib diisi secara rinci.',
+            'keterangan.min'       => 'Keterangan penanganan minimal 10 karakter.',
+            'foto_bukti_tindak_lanjut.image' => 'Bukti foto harus berupa gambar (JPG, JPEG, PNG).',
+            'foto_bukti_tindak_lanjut.max'   => 'Ukuran bukti foto maksimal 3 MB.',
+        ]);
+
+        // Upload bukti tindak lanjut jika ada
+        $fotoBuktiPath = null;
+        if ($request->hasFile('foto_bukti_tindak_lanjut')) {
+            $file = $request->file('foto_bukti_tindak_lanjut');
+            $storedName = 'tindak_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $fotoBuktiPath = $file->storeAs("pengaduan/{$nomorPengaduan}/tindak_lanjut", $storedName, 'public');
+        }
+
+        DB::transaction(function () use ($pengaduan, $validated, $fotoBuktiPath) {
+            $pengaduan->update([
+                'status' => $validated['status'],
+            ]);
+
+            TindakLanjutPengaduan::create([
+                'pengaduan_masyarakat_id'   => $pengaduan->id,
+                'petugas_id'                => Auth::id(),
+                'status_pengaduan'          => $validated['status'],
+                'tindakan'                  => $validated['tindakan'],
+                'keterangan'                => $validated['keterangan'],
+                'foto_bukti_tindak_lanjut'  => $fotoBuktiPath,
+            ]);
+        });
+
+        return redirect()->route('petugas.pengaduan.show', $pengaduan->nomor_pengaduan)
+            ->with('success', "Tindak lanjut berhasil dicatat. Status pengaduan {$pengaduan->nomor_pengaduan} diubah menjadi \"{$validated['status']}\".");
+    }
+}

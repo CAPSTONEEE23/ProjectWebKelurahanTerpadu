@@ -1,0 +1,178 @@
+@extends('layouts.admin', ['title' => 'Pengaturan Layanan: ' . $layanan->nama_layanan])
+
+@section('content')
+<div class="max-w-5xl mx-auto space-y-8">
+
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-lg bg-teal-50 text-teal-800 border border-teal-200 font-mono">
+                    {{ $layanan->kode_layanan }}
+                </span>
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ $layanan->nama_layanan }}</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Ubah informasi dasar layanan dan kelola dokumen persyaratan yang wajib dilampirkan warga.
+            </p>
+        </div>
+        <a href="{{ route('admin.layanan.index') }}" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            &larr; Kembali
+        </a>
+    </div>
+
+    @include('components.alert')
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Form Info Dasar Layanan -->
+        <div class="lg:col-span-1 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs h-fit space-y-5">
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider pb-2 border-b border-slate-100">
+                Informasi Layanan
+            </h2>
+
+            <form method="POST" action="{{ route('admin.layanan.update', $layanan) }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Layanan Surat</label>
+                    <input type="text" name="nama_layanan" value="{{ old('nama_layanan', $layanan->nama_layanan) }}" required
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Layanan</label>
+                    <textarea name="deskripsi" rows="3" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">{{ old('deskripsi', $layanan->deskripsi) }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Estimasi Hari</label>
+                        <input type="number" name="estimasi_hari" value="{{ old('estimasi_hari', $layanan->estimasi_hari) }}" min="1" max="30" required
+                               class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Biaya (Rp)</label>
+                        <input type="number" name="biaya" value="{{ old('biaya', (int)$layanan->biaya) }}" min="0" required
+                               class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer mt-2">
+                        <input type="checkbox" name="is_aktif" value="1" {{ old('is_aktif', $layanan->is_aktif) ? 'checked' : '' }} class="w-4 h-4 text-teal-600 rounded-sm border-slate-300">
+                        <span class="text-xs font-bold text-slate-700">Layanan Aktif untuk Warga</span>
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100">
+                    <button type="submit" class="w-full py-2.5 text-xs font-bold rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-xs">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Kelola Syarat Dokumen -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Daftar Syarat -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Dokumen Persyaratan Warga</h2>
+                        <p class="text-xs text-slate-400">Berkas yang harus diunggah warga saat mengajukan permohonan</p>
+                    </div>
+                    <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-teal-50 text-teal-800">
+                        {{ $layanan->syarat->count() }} Persyaratan
+                    </span>
+                </div>
+
+                <div class="space-y-3">
+                    @forelse($layanan->syarat as $idx => $s)
+                    <div class="flex items-start justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/70 transition">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold">
+                                    {{ $idx + 1 }}
+                                </span>
+                                <span class="text-xs font-bold text-slate-900">{{ $s->nama_syarat }}</span>
+                                @if($s->is_wajib)
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-rose-50 text-rose-700 border border-rose-200">Wajib</span>
+                                @else
+                                <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-200 text-slate-600">Opsional</span>
+                                @endif
+                            </div>
+                            @if($s->keterangan)
+                            <p class="text-[11px] text-slate-500 pl-7">{{ $s->keterangan }}</p>
+                            @endif
+                            <div class="text-[10px] text-slate-400 pl-7 font-mono">Format: {{ $s->tipe_file }} &bull; Max {{ number_format($s->max_size_kb / 1024, 1) }} MB</div>
+                        </div>
+
+                        <form action="{{ route('admin.layanan.syarat.destroy', $s) }}" method="POST" onsubmit="return confirm('Hapus syarat {{ $s->nama_syarat }}?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Persyaratan">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                    @empty
+                    <div class="text-center py-8 text-xs text-slate-400">Belum ada persyaratan dokumen yang diatur.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            <!-- Form Tambah Syarat Baru -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
+                <h3 class="text-sm font-bold text-slate-900 pb-2 border-b border-slate-100">
+                    Tambah Persyaratan Dokumen Baru
+                </h3>
+
+                <form method="POST" action="{{ route('admin.layanan.syarat.store', $layanan) }}" class="space-y-4">
+                    @csrf
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Dokumen Persyaratan <span class="text-rose-500">*</span></label>
+                        <input type="text" name="nama_syarat" required placeholder="Contoh: Surat Pengantar RT/RW Asli"
+                               class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Panduan untuk Warga</label>
+                        <input type="text" name="keterangan" placeholder="Contoh: Diberi stempel basah oleh ketua RT dan RW setempat"
+                               class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tipe File yang Diizinkan</label>
+                            <input type="text" name="tipe_file" value="pdf,jpg,jpeg,png" required
+                                   class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Ukuran Maksimal (KB)</label>
+                            <input type="number" name="max_size_kb" value="2048" min="500" max="10240" step="512" required
+                                   class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="is_wajib" value="1" checked class="w-4 h-4 text-teal-600 rounded-sm border-slate-300">
+                            <span class="text-xs font-bold text-slate-700">Wajib Diunggah Warga</span>
+                        </label>
+
+                        <button type="submit" class="px-5 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition">
+                            + Tambahkan Syarat
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+@endsection

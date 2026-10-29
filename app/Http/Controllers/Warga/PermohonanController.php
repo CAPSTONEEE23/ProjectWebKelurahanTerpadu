@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Http\Controllers\Warga;
+
+use App\Http\Controllers\Controller;
+use App\Models\DokumenPermohonan;
+use App\Models\JenisLayanan;
+use App\Models\PermohonanLayanan;
+use App\Models\RiwayatStatusPermohonan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class PermohonanController extends Controller
+{
+    /**
+     * Menampilkan daftar seluruh riwayat permohonan surat milik warga yang login.
+     */
+    public function index(Request $request)
+    {
+        $userId = Auth::id();
+        $statusFilter = $request->query('status', 'semua');
+        $search = trim($request->query('q', ''));
+
+        $query = PermohonanLayanan::with(['jenisLayanan', 'dokumen'])
+            ->where('user_id', $userId);
+
+        if ($statusFilter !== 'semua' && !empty($statusFilter)) {
+            $query->where('status', $statusFilter);
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nomor_tiket', 'like', "%{$search}%")
+                  ->orWhere('catatan_pemohon', 'like', "%{$search}%")
+                  ->orWhereHas('jenisLayanan', function ($sub) use ($search) {
+                      $sub->where('nama_layanan', 'like', "%{$search}%")
+                          ->orWhere('kode_layanan', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $permohonanList = $query->latest()->paginate(8)->withQueryString();
+
+        // Statistik ringkas untuk tab filter
+        $counts = [
+            'semua' => PermohonanLayanan::where('user_id', $userId)->count(),
+            'Diajukan' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Diajukan')->count(),
+            'Diproses' => PermohonanLayanan::where('user_id', $userId)->whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
+            'Selesai' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Selesai')->count(),
+            'Perbaikan' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Perlu Perbaikan')->count(),
+            'Ditolak' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Ditolak')->count(),
+        ];
+
+        return view('warga.permohonan.index', compact('permohonanList', 'statusFilter', 'search', 'counts'));
+    }
+
+    /**
+     * Katalog pemilihan jenis surat yang ingin diajukan.
+     */
+    public function create()
+    {
+        $layananList = JenisLayanan::with('syarat')
+            ->where('is_aktif', true)
+            ->get();
+
+        return view('warga.permohonan.create', compact('layananList'));
+    }
+
+    /**
+     * Menampilkan formulir pengajuan surat untuk layanan tertentu.
+     */
+    public function form(string $slug)
+    {
+        $layanan = JenisLayanan::with(['syarat' => function ($q) {
+            $q->orderBy('urutan', 'asc');
+        }])->where('slug', $slug)->where('is_aktif', true)->firstOrFail();
+
+        $user = Auth::user();
+
+        return view('warga.permohonan.form', compact('layanan', 'user'));
+    }
+
+    /**
+     * Memproses pengajuan surat baru dan menyimpan dokumen persyaratan.
+     */
+    public function store(Request $request)
+    {
+        $layanan = JenisLayanan::with('syarat')->findOrFail($request->input('jenis_layanan_id'));
+
+        // 1. Validasi Keperluan dan Pernyataan
+        $rules = [
+            'jenis_layanan_id' => 'required|exists:jenis_layanan,id',
+            'catatan_pemohon'  => 'required|string|min:5|max:1000',
+            'pernyataan'       => 'required|accepted',
+        ];
+
+        $messages = [
+            'catatan_pemohon.required' => 'Keperluan pengajuan surat wajib diisi.',
+            'catatan_pemohon.min'      => 'Keperluan pengajuan surat minimal 5 karakter.',
+            'pernyataan.accepted'      => 'Anda wajib mencentang pernyataan kebenaran data.',
+        ];
+
+        // 2. Validasi Dinamis untuk Setiap Dokumen Persyaratan
+        foreach ($layanan->syarat as $syarat) {
+            $fieldName = 'syarat_' . $syarat->id;
+            $maxKb = $syarat->max_size_kb ?? 2048;
+
+            if ($syarat->is_wajib) {
+                $rules[$fieldName] = "required|file|mimes:pdf,jpg,jpeg,png|max:{$maxKb}";
+                $messages["{$fieldName}.required"] = "Berkas '{$syarat->nama_syarat}' wajib diunggah.";
+            } else {
+                $rules[$fieldName] = "nullable|file|mimes:pdf,jpg,jpeg,png|max:{$maxKb}";
+            }
+
+            $messages["{$fieldName}.mimes"] = "Berkas '{$syarat->nama_syarat}' harus berformat PDF, JPG, JPEG, atau PNG.";
+            $messages["{$fieldName}.max"]   = "Ukuran berkas '{$syarat->nama_syarat}' maksimal " . round($maxKb / 1024, 1) . " MB.";
+        }
+
+        $validated = $request->validate($rules, $messages);
+
+        DB::beginTransaction();
+        try {
+            // 3. Generate Nomor Tiket Resmi: PJ-SRV-YYYYMM-XXXX
+            $prefix = 'PJ-SRV-' . date('Ym') . '-';
+            $latestPermohonan = PermohonanLayanan::where('nomor_tiket', 'like', "{$prefix}%")
+                ->lockForUpdate()
+                ->latest('id')
+                ->first();
+
+            $nextSequence = 1;
+            if ($latestPermohonan) {
+                $lastNum = (int) substr($latestPermohonan->nomor_tiket, -4);
+                $nextSequence = $lastNum + 1;
+            }
+            $nomorTiket = $prefix . str_pad($nextSequence, 4, '0', STR_PAD_LEFT);
+
+            // 4. Buat Rekord Permohonan
+            $permohonan = PermohonanLayanan::create([
+                'nomor_tiket'      => $nomorTiket,
+                'user_id'          => Auth::id(),
+                'jenis_layanan_id' => $layanan->id,
+                'catatan_pemohon'  => $validated['catatan_pemohon'],
+                'status'           => 'Diajukan',
+            ]);
+
+            // 5. Upload Dokumen Persyaratan
+            foreach ($layanan->syarat as $syarat) {
+                $fieldName = 'syarat_' . $syarat->id;
+
+                if ($request->hasFile($fieldName)) {
+                    $file = $request->file($fieldName);
+                    $originalName = $file->getClientOriginalName();
+                    $extension = $file->getClientOriginalExtension();
+                    $fileSize = $file->getSize(); // bytes
+                    $mimeType = $file->getMimeType();
+
+                    // Penamaan file yang aman & terstruktur
+                    $storedName = 'syarat_' . $syarat->id . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $extension;
+                    $path = $file->storeAs("dokumen_permohonan/{$nomorTiket}", $storedName, 'public');
+
+                    DokumenPermohonan::create([
+                        'permohonan_layanan_id' => $permohonan->id,
+                        'syarat_layanan_id'     => $syarat->id,
+                        'nama_file_asli'        => $originalName,
+                        'path_file'             => $path,
+                        'ukuran_file'           => $fileSize,
+                        'tipe_mime'             => $mimeType,
+                        'status_validasi'       => 'Menunggu',
+                    ]);
+                }
+            }
+
+            // 6. Buat Log Riwayat Status Pertama
+            RiwayatStatusPermohonan::create([
+                'permohonan_layanan_id' => $permohonan->id,
+                'user_id'               => Auth::id(),
+                'status_sebelumnya'     => null,
+                'status_baru'           => 'Diajukan',
+                'keterangan'            => 'Permohonan berhasil dikirim oleh pemohon. Menunggu pemeriksaan berkas oleh petugas kelurahan.',
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)
+                ->with('success', "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Petugas kami akan segera memverifikasi berkas Anda.");
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withInput()->with('error', 'Terjadi kesalahan sistem saat menyimpan permohonan: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Menampilkan detail status permohonan, riwayat verifikasi, dan dokumen yang diunggah.
+     */
+    public function show(string $nomorTiket)
+    {
+        $permohonan = PermohonanLayanan::with([
+            'pemohon',
+            'petugas',
+            'jenisLayanan.syarat',
+            'dokumen.syarat',
+            'riwayatStatus.user'
+        ])
+        ->where('nomor_tiket', $nomorTiket)
+        ->where('user_id', Auth::id())
+        ->firstOrFail();
+
+        return view('warga.permohonan.show', compact('permohonan'));
+    }
+
+    /**
+     * Tampilan cetak bukti tanda terima resmi untuk dibawa atau disimpan warga.
+     */
+    public function tandaTerima(string $nomorTiket)
+    {
+        $permohonan = PermohonanLayanan::with([
+            'pemohon',
+            'jenisLayanan',
+            'dokumen.syarat'
+        ])
+        ->where('nomor_tiket', $nomorTiket)
+        ->where('user_id', Auth::id())
+        ->firstOrFail();
+
+        return view('warga.permohonan.tanda-terima', compact('permohonan'));
+    }
+}
