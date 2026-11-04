@@ -255,6 +255,8 @@
                             $dashboardUrl = match($roleName) {
                                 'admin' => route('admin.dashboard'),
                                 'petugas' => route('petugas.dashboard'),
+                                'lurah' => route('lurah.dashboard'),
+                                'rt_rw' => route('rtrw.dashboard'),
                                 default => route('warga.dashboard'),
                             };
                         @endphp
@@ -544,5 +546,6 @@
         })();
         @endif
     </script>
+    @include('components.confirm-modal')
 </body>
 </html>

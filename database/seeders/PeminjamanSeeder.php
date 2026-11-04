@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\BarangInventaris;
 use App\Models\PeminjamanInventaris;
+use App\Models\RiwayatStatusPeminjaman;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -25,7 +26,7 @@ class PeminjamanSeeder extends Seeder
 
         // 1. Peminjaman Disetujui (Tenda)
         if ($tenda) {
-            PeminjamanInventaris::updateOrCreate(
+            $pinjam1 = PeminjamanInventaris::updateOrCreate(
                 ['nomor_peminjaman' => 'PINJAM-202610-0001'],
                 [
                     'user_id' => $warga->id,
@@ -39,6 +40,16 @@ class PeminjamanSeeder extends Seeder
                     'catatan_petugas' => 'Disetujui. Pengambilan tenda dapat dilakukan H-1 sore di gudang kelurahan.',
                     'petugas_id' => $petugas->id,
                     'created_at' => now()->subDay(),
+                ]
+            );
+
+            RiwayatStatusPeminjaman::updateOrCreate(
+                ['peminjaman_inventaris_id' => $pinjam1->id, 'status_baru' => 'Disetujui'],
+                [
+                    'user_id' => $petugas->id,
+                    'status_sebelumnya' => 'Diajukan',
+                    'kondisi_barang' => 'Baik & Bersih',
+                    'keterangan' => 'Disetujui. Pengambilan tenda dapat dilakukan H-1 sore di gudang kelurahan.',
                 ]
             );
         }
@@ -83,7 +94,7 @@ class PeminjamanSeeder extends Seeder
 
         // 4. Peminjaman Selesai Dikembalikan (Aula)
         if ($aula) {
-            PeminjamanInventaris::updateOrCreate(
+            $pinjam4 = PeminjamanInventaris::updateOrCreate(
                 ['nomor_peminjaman' => 'PINJAM-202610-0004'],
                 [
                     'user_id' => $warga->id,
@@ -99,6 +110,16 @@ class PeminjamanSeeder extends Seeder
                     'catatan_petugas' => 'Kegiatan selesai tepat waktu. Kondisi aula bersih dan rapi.',
                     'petugas_id' => $petugas->id,
                     'created_at' => now()->subDays(12),
+                ]
+            );
+
+            RiwayatStatusPeminjaman::updateOrCreate(
+                ['peminjaman_inventaris_id' => $pinjam4->id, 'status_baru' => 'Dikembalikan'],
+                [
+                    'user_id' => $petugas->id,
+                    'status_sebelumnya' => 'Sedang Dipinjam',
+                    'kondisi_barang' => 'Ruangan bersih & rapi',
+                    'keterangan' => 'Kegiatan selesai tepat waktu. Kondisi aula bersih dan rapi.',
                 ]
             );
         }

@@ -149,7 +149,10 @@
                     {{-- Tombol Batalkan --}}
                     <form action="{{ route('warga.peminjaman.batal', $peminjaman->nomor_peminjaman) }}"
                           method="POST"
-                          onsubmit="return confirm('Apakah Anda yakin ingin membatalkan permohonan peminjaman ini?')">
+                          data-confirm-title="Batalkan Permohonan Peminjaman?"
+                          data-confirm-message="Permohonan peminjaman fasilitas ini akan dibatalkan dan kuota sarana dikembalikan ke daftar inventaris kelurahan."
+                          data-confirm-btn="Ya, Batalkan Peminjaman"
+                          data-confirm-type="danger">
                         @csrf
                         @method('PUT')
                         <button type="submit"

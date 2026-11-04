@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\DokumenPermohonan;
 use App\Models\JenisLayanan;
+use App\Models\Notifikasi;
 use App\Models\PermohonanLayanan;
 use App\Models\RiwayatStatusPermohonan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +95,7 @@ class PermohonanController extends Controller
 
         // 1. Validasi Keperluan dan Pernyataan
         $rules = [
-            'jenis_layanan_id' => 'required|exists:jenis_layanan,id',
+            'jenis_layanan_id' => 'required|exists:m_jenis_layanan,id',
             'catatan_pemohon'  => 'required|string|min:5|max:1000',
             'pernyataan'       => 'required|accepted',
         ];
@@ -139,11 +142,12 @@ class PermohonanController extends Controller
 
             // 4. Buat Rekord Permohonan
             $permohonan = PermohonanLayanan::create([
-                'nomor_tiket'      => $nomorTiket,
-                'user_id'          => Auth::id(),
-                'jenis_layanan_id' => $layanan->id,
-                'catatan_pemohon'  => $validated['catatan_pemohon'],
-                'status'           => 'Diajukan',
+                'nomor_tiket'       => $nomorTiket,
+                'user_id'           => Auth::id(),
+                'jenis_layanan_id'  => $layanan->id,
+                'catatan_pemohon'   => $validated['catatan_pemohon'],
+                'status'            => 'Diajukan',
+                'rekomendasi_rt_rw' => $layanan->perlu_pengantar_rt_rw ? 'Menunggu Verifikasi RT' : 'Tidak Diperlukan',
             ]);
 
             // 5. Upload Dokumen Persyaratan
@@ -184,6 +188,34 @@ class PermohonanController extends Controller
 
             DB::commit();
 
+            // Audit Log
+            AuditLog::catat(
+                "Pengajuan Surat #{$permohonan->nomor_tiket}",
+                'Pelayanan',
+                "Warga mengajukan permohonan {$layanan->nama_layanan}"
+            );
+
+            // Notifikasi untuk Pemohon
+            Notifikasi::kirim(
+                Auth::id(),
+                "Permohonan Surat #{$permohonan->nomor_tiket} Terkirim",
+                "Permohonan {$layanan->nama_layanan} berhasil dikirim dan menunggu pemeriksaan petugas.",
+                route('warga.permohonan.show', $permohonan->nomor_tiket),
+                'pelayanan'
+            );
+
+            // Notifikasi untuk Petugas
+            $petugasList = User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->get();
+            foreach ($petugasList as $ptg) {
+                Notifikasi::kirim(
+                    $ptg->id,
+                    "Permohonan Surat Baru #{$permohonan->nomor_tiket}",
+                    "Permohonan {$layanan->nama_layanan} baru dari " . Auth::user()->name . " menunggu verifikasi.",
+                    route('petugas.permohonan.show', $permohonan->nomor_tiket),
+                    'pelayanan'
+                );
+            }
+
             return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)
                 ->with('success', "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Petugas kami akan segera memverifikasi berkas Anda.");
 
@@ -203,11 +235,16 @@ class PermohonanController extends Controller
             'petugas',
             'jenisLayanan.syarat',
             'dokumen.syarat',
-            'riwayatStatus.user'
+            'riwayatStatus.user',
+            'arsipSurat',
         ])
         ->where('nomor_tiket', $nomorTiket)
         ->where('user_id', Auth::id())
         ->firstOrFail();
+
+        if ($permohonan->status === 'Selesai') {
+            $permohonan->ensureArsipSurat();
+        }
 
         return view('warga.permohonan.show', compact('permohonan'));
     }
@@ -217,14 +254,18 @@ class PermohonanController extends Controller
      */
     public function tandaTerima(string $nomorTiket)
     {
-        $permohonan = PermohonanLayanan::with([
+        $query = PermohonanLayanan::with([
             'pemohon',
             'jenisLayanan',
-            'dokumen.syarat'
-        ])
-        ->where('nomor_tiket', $nomorTiket)
-        ->where('user_id', Auth::id())
-        ->firstOrFail();
+            'dokumen.syarat',
+            'arsipSurat',
+        ])->where('nomor_tiket', $nomorTiket);
+
+        if (Auth::user()->isWarga()) {
+            $query->where('user_id', Auth::id());
+        }
+
+        $permohonan = $query->firstOrFail();
 
         return view('warga.permohonan.tanda-terima', compact('permohonan'));
     }

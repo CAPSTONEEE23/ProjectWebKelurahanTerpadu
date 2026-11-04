@@ -3,28 +3,55 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
+use App\Models\ArsipSuratKeluar;
+use App\Models\AuditLog;
 use App\Models\DokumenPermohonan;
 use App\Models\JenisLayanan;
+use App\Models\Notifikasi;
+use App\Models\PengaturanKelurahan;
 use App\Models\PermohonanLayanan;
 use App\Models\RiwayatStatusPermohonan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PermohonanController extends Controller
 {
     /**
-     * Alur status yang diizinkan (status sekarang => daftar status tujuan).
-     * Menjaga agar petugas tidak melompati tahapan verifikasi.
+     * Menentukan daftar status tujuan yang diizinkan secara dinamis
+     * berdasarkan apakah jenis layanan memerlukan persetujuan Lurah atau tidak.
      */
-    public const ALUR_STATUS = [
-        'Diajukan'        => ['Diverifikasi', 'Perlu Perbaikan', 'Ditolak'],
-        'Perlu Perbaikan' => ['Diverifikasi', 'Ditolak'],
-        'Diverifikasi'    => ['Diproses', 'Perlu Perbaikan'],
-        'Diproses'        => ['Selesai'],
-        'Selesai'         => [],
-        'Ditolak'         => [],
-    ];
+    public function getStatusTujuan(PermohonanLayanan $permohonan): array
+    {
+        $perluLurah = (bool) ($permohonan->jenisLayanan->perlu_persetujuan_lurah ?? false);
+
+        if ($perluLurah) {
+            $alur = [
+                'Diajukan'                   => ['Diverifikasi', 'Perlu Perbaikan', 'Ditolak'],
+                'Perlu Perbaikan'            => ['Diverifikasi', 'Ditolak'],
+                'Diverifikasi'               => ['Menunggu Persetujuan Lurah', 'Perlu Perbaikan'],
+                'Menunggu Persetujuan Lurah' => [], // Kewenangan Lurah untuk Setujui / Tolak
+                'Disetujui'                  => ['Diproses', 'Selesai'],
+                'Diproses'                   => ['Selesai'],
+                'Selesai'                    => [],
+                'Ditolak'                    => [],
+            ];
+        } else {
+            $alur = [
+                'Diajukan'        => ['Diverifikasi', 'Perlu Perbaikan', 'Ditolak'],
+                'Perlu Perbaikan' => ['Diverifikasi', 'Ditolak'],
+                'Diverifikasi'    => ['Disetujui', 'Diproses', 'Perlu Perbaikan'],
+                'Disetujui'       => ['Diproses', 'Selesai'],
+                'Diproses'        => ['Selesai'],
+                'Selesai'         => [],
+                'Ditolak'         => [],
+            ];
+        }
+
+        return $alur[$permohonan->status] ?? [];
+    }
 
     /**
      * Daftar seluruh permohonan masuk dengan filter status, layanan, dan pencarian.
@@ -38,7 +65,9 @@ class PermohonanController extends Controller
         $query = PermohonanLayanan::with(['pemohon', 'jenisLayanan', 'dokumen']);
 
         if ($status === 'aktif') {
-            $query->whereIn('status', ['Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Diproses']);
+            $query->whereIn('status', [
+                'Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Menunggu Persetujuan Lurah', 'Disetujui', 'Diproses'
+            ]);
         } elseif ($status !== 'semua') {
             $query->where('status', $status);
         }
@@ -84,9 +113,14 @@ class PermohonanController extends Controller
             'jenisLayanan.syarat',
             'dokumen.syarat',
             'riwayatStatus.user',
+            'arsipSurat',
         ])->where('nomor_tiket', $nomorTiket)->firstOrFail();
 
-        $statusTujuan = self::ALUR_STATUS[$permohonan->status] ?? [];
+        if ($permohonan->status === 'Selesai') {
+            $permohonan->ensureArsipSurat();
+        }
+
+        $statusTujuan = $this->getStatusTujuan($permohonan);
 
         return view('petugas.permohonan.show', compact('permohonan', 'statusTujuan'));
     }
@@ -122,12 +156,12 @@ class PermohonanController extends Controller
      */
     public function updateStatus(Request $request, string $nomorTiket)
     {
-        $permohonan = PermohonanLayanan::with('dokumen.syarat')
+        $permohonan = PermohonanLayanan::with(['dokumen.syarat', 'jenisLayanan'])
             ->where('nomor_tiket', $nomorTiket)
             ->firstOrFail();
 
         $statusLama   = $permohonan->status;
-        $statusTujuan = self::ALUR_STATUS[$statusLama] ?? [];
+        $statusTujuan = $this->getStatusTujuan($permohonan);
 
         $validated = $request->validate([
             'status'          => 'required|in:' . implode(',', $statusTujuan ?: ['-']),
@@ -153,11 +187,13 @@ class PermohonanController extends Controller
         }
 
         $keteranganDefault = [
-            'Diverifikasi'    => 'Seluruh berkas persyaratan telah diperiksa dan dinyatakan lengkap serta valid.',
-            'Diproses'        => 'Surat sedang dalam proses pembuatan, penomoran, dan penandatanganan oleh pejabat berwenang.',
-            'Selesai'         => 'Surat telah selesai diterbitkan dan dapat diambil di loket pelayanan Kantor Kelurahan Poris Jaya.',
-            'Perlu Perbaikan' => 'Terdapat berkas yang perlu diperbaiki oleh pemohon.',
-            'Ditolak'         => 'Permohonan ditolak oleh petugas.',
+            'Diverifikasi'               => 'Seluruh berkas persyaratan telah diperiksa dan dinyatakan lengkap serta valid oleh petugas.',
+            'Menunggu Persetujuan Lurah' => 'Berkas telah diverifikasi petugas dan diteruskan ke meja Lurah untuk persetujuan dan pengesahan.',
+            'Disetujui'                  => 'Permohonan layanan telah disetujui dan siap untuk penerbitan surat.',
+            'Diproses'                   => 'Surat sedang dalam proses pembuatan, penomoran, dan pencetakan.',
+            'Selesai'                    => 'Surat telah selesai diterbitkan dan dapat diambil di loket pelayanan Kantor Kelurahan Poris Jaya.',
+            'Perlu Perbaikan'            => 'Terdapat berkas yang perlu diperbaiki oleh pemohon.',
+            'Ditolak'                    => 'Permohonan ditolak oleh petugas.',
         ];
 
         DB::transaction(function () use ($permohonan, $statusLama, $statusBaru, $validated, $keteranganDefault) {
@@ -168,7 +204,7 @@ class PermohonanController extends Controller
                 'tanggal_selesai' => $statusBaru === 'Selesai' ? now() : $permohonan->tanggal_selesai,
             ]);
 
-            $keterangan = $keteranganDefault[$statusBaru];
+            $keterangan = $keteranganDefault[$statusBaru] ?? "Status diubah menjadi {$statusBaru}.";
             if (!empty($validated['catatan_petugas'])) {
                 $keterangan .= ' Catatan: ' . $validated['catatan_petugas'];
             }
@@ -180,7 +216,58 @@ class PermohonanController extends Controller
                 'status_baru'           => $statusBaru,
                 'keterangan'            => $keterangan,
             ]);
+
+            if ($statusBaru === 'Selesai') {
+                $pengaturan = PengaturanKelurahan::getAktif();
+                $kodeLayanan = strtoupper($permohonan->jenisLayanan->kode_layanan ?? 'SRV');
+                $nomorUrut = str_pad((string) $permohonan->id, 4, '0', STR_PAD_LEFT);
+                $nomorSuratResmi = "470/{$nomorUrut}-{$kodeLayanan}/KEL.PJ/" . date('Y');
+
+                ArsipSuratKeluar::updateOrCreate(
+                    ['permohonan_layanan_id' => $permohonan->id],
+                    [
+                        'nomor_surat_resmi'     => $nomorSuratResmi,
+                        'tanggal_terbit'        => now()->toDateString(),
+                        'pejabat_penandatangan' => $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si',
+                        'nip_penandatangan'     => $pengaturan->nip_lurah ?? '19760515 200312 1 005',
+                        'jabatan_penandatangan' => $pengaturan->jabatan_penandatangan ?? 'LURAH PORIS JAYA',
+                        'diterbitkan_oleh'      => Auth::id(),
+                        'kode_verifikasi'       => strtoupper(Str::random(16)),
+                        'keterangan'            => "Arsip resmi surat keluar untuk tiket {$permohonan->nomor_tiket}",
+                    ]
+                );
+            }
         });
+
+        // Catat Audit Log
+        AuditLog::catat(
+            "Update Status Surat #{$permohonan->nomor_tiket}",
+            'Pelayanan',
+            "Status diubah dari {$statusLama} ke {$statusBaru} oleh " . Auth::user()->name
+        );
+
+        // Kirim Notifikasi In-App ke Warga Pemohon
+        Notifikasi::kirim(
+            $permohonan->user_id,
+            "Status Surat {$permohonan->nomor_tiket}: {$statusBaru}",
+            "Permohonan {$permohonan->jenisLayanan->nama_layanan} Anda saat ini berstatus: {$statusBaru}.",
+            route('warga.permohonan.show', $permohonan->nomor_tiket),
+            'pelayanan'
+        );
+
+        // Jika diteruskan ke Lurah, kirim notifikasi ke Lurah
+        if ($statusBaru === 'Menunggu Persetujuan Lurah') {
+            $lurahUsers = User::whereHas('role', fn ($r) => $r->where('nama_role', 'lurah'))->get();
+            foreach ($lurahUsers as $lurah) {
+                Notifikasi::kirim(
+                    $lurah->id,
+                    "Permohonan Butuh Persetujuan Lurah",
+                    "Berkas {$permohonan->nomor_tiket} ({$permohonan->jenisLayanan->nama_layanan}) telah diverifikasi petugas dan menunggu pengesahan Anda.",
+                    route('lurah.permohonan.show', $permohonan->nomor_tiket),
+                    'warning'
+                );
+            }
+        }
 
         return redirect()->route('petugas.permohonan.show', $permohonan->nomor_tiket)
             ->with('success', "Status permohonan {$permohonan->nomor_tiket} berhasil diubah menjadi \"{$statusBaru}\".");

@@ -10,7 +10,7 @@ class Notifikasi extends Model
 {
     use HasFactory;
 
-    protected $table = 'notifikasi';
+    protected $table = 't_notifikasi';
 
     protected $fillable = [
         'user_id',

@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\BarangInventaris;
 use App\Models\Notifikasi;
 use App\Models\PeminjamanInventaris;
+use App\Models\RiwayatStatusPeminjaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -88,7 +89,7 @@ class PeminjamanController extends Controller
      */
     public function show(string $nomorPeminjaman)
     {
-        $peminjaman = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas'])
+        $peminjaman = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas', 'riwayatStatus.user'])
             ->where('nomor_peminjaman', $nomorPeminjaman)
             ->firstOrFail();
 
@@ -160,6 +161,15 @@ class PeminjamanController extends Controller
             }
 
             $peminjaman->update($updateData);
+
+            RiwayatStatusPeminjaman::create([
+                'peminjaman_inventaris_id' => $peminjaman->id,
+                'user_id'                  => Auth::id(),
+                'status_sebelumnya'        => $statusLama,
+                'status_baru'              => $statusBaru,
+                'kondisi_barang'           => $validated['kondisi_sesudah'] ?? $validated['kondisi_sebelum'] ?? $peminjaman->kondisi_sebelum,
+                'keterangan'               => $validated['catatan_petugas'] ?? "Status peminjaman diubah menjadi {$statusBaru} oleh petugas.",
+            ]);
         });
 
         // Audit Log
@@ -215,7 +225,9 @@ class PeminjamanController extends Controller
         $countAktif = BarangInventaris::count();
         $countArsip = BarangInventaris::onlyTrashed()->count();
 
-        $kategoriList = BarangInventaris::withTrashed()->distinct()->pluck('kategori');
+        $masterKat = \App\Models\KategoriInventaris::where('is_aktif', true)->orderBy('nama_kategori')->pluck('nama_kategori');
+        $existingKat = BarangInventaris::withTrashed()->distinct()->pluck('kategori');
+        $kategoriList = $masterKat->merge($existingKat)->unique()->values();
 
         return view('petugas.peminjaman.inventaris', compact(
             'barangList', 'kategoriList', 'kategori', 'kondisi', 'search', 'tab', 'countAktif', 'countArsip'
@@ -228,7 +240,7 @@ class PeminjamanController extends Controller
     public function inventarisStore(Request $request)
     {
         $validated = $request->validate([
-            'kode_barang'        => 'required|string|max:50|unique:barang_inventaris,kode_barang',
+            'kode_barang'        => 'required|string|max:50|unique:m_barang_inventaris,kode_barang',
             'nama_barang'        => 'required|string|max:150',
             'kategori'           => 'required|string|max:100',
             'jumlah_total'       => 'required|integer|min:1',
@@ -238,6 +250,8 @@ class PeminjamanController extends Controller
             'deskripsi'          => 'nullable|string|max:1000',
         ]);
 
+        $katObj = \App\Models\KategoriInventaris::where('nama_kategori', $validated['kategori'])->first();
+        $validated['kategori_inventaris_id'] = $katObj?->id;
         $validated['jumlah_tersedia'] = $validated['jumlah_total'];
         $validated['dapat_dipinjam']  = $request->has('dapat_dipinjam');
 

@@ -5,12 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PeminjamanInventaris extends Model
 {
     use HasFactory;
 
-    protected $table = 'peminjaman_inventaris';
+    protected $table = 't_peminjaman_inventaris';
 
     protected $fillable = [
         'nomor_peminjaman',
@@ -43,6 +44,11 @@ class PeminjamanInventaris extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function warga(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function barang(): BelongsTo
     {
         return $this->belongsTo(BarangInventaris::class, 'barang_inventaris_id');
@@ -51,6 +57,11 @@ class PeminjamanInventaris extends Model
     public function petugas(): BelongsTo
     {
         return $this->belongsTo(User::class, 'petugas_id');
+    }
+
+    public function riwayatStatus(): HasMany
+    {
+        return $this->hasMany(RiwayatStatusPeminjaman::class, 'peminjaman_inventaris_id')->latest();
     }
 
     public function getStatusBadgeAttribute(): string

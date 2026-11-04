@@ -70,7 +70,7 @@
                             Privasi: Dirahasiakan ke Publik (Terbuka untuk Petugas)
                         </span>
                     @else
-                        <span class="text-[11px] font-mono text-slate-400">ID Warga #{{ $pengaduan->pelapor->id ?? '-' }}</span>
+                        <span class="text-[11px] font-mono text-slate-400">Aduan #{{ $pengaduan->nomor_pengaduan }}</span>
                     @endif
                 </div>
 
@@ -318,8 +318,7 @@
                     <form action="{{ route('petugas.pengaduan.tindak-lanjut', $pengaduan->nomor_pengaduan) }}"
                           method="POST"
                           enctype="multipart/form-data"
-                          class="space-y-4"
-                          onsubmit="return confirm('Apakah Anda yakin ingin menyimpan tindak lanjut dan memperbarui status pengaduan ini?')">
+                          class="space-y-4">
                         @csrf
 
                         {{-- Pilihan Status Tujuan --}}

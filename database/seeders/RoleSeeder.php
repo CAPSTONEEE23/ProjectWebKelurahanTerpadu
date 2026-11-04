@@ -37,6 +37,12 @@ class RoleSeeder extends Seeder
                 'display_name' => 'Lurah Poris Jaya',
                 'deskripsi' => 'Kepala Kelurahan Poris Jaya dengan wewenang persetujuan akhir permohonan surat tertentu, dashboard eksekutif, dan pengesahan laporan.',
             ],
+            [
+                'id' => 5,
+                'nama_role' => 'rt_rw',
+                'display_name' => 'Pengurus RT / RW',
+                'deskripsi' => 'Ketua RT / RW mitra kewilayahan kelurahan yang memberikan rekomendasi pengantar lingkungan, memantau pengaduan wilayah, dan melihat data warga di lingkungannya.',
+            ],
         ];
 
         foreach ($roles as $role) {

@@ -51,7 +51,8 @@ class KegiatanController extends Controller
      */
     public function create()
     {
-        return view('petugas.kegiatan.create');
+        $kategoriList = \App\Models\KategoriKegiatan::where('is_aktif', true)->orderBy('nama_kategori')->get();
+        return view('petugas.kegiatan.create', compact('kategoriList'));
     }
 
     /**
@@ -60,15 +61,16 @@ class KegiatanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_kegiatan'    => 'required|string|max:200',
-            'deskripsi'        => 'required|string|min:10',
-            'tanggal_kegiatan' => 'required|date',
-            'waktu_mulai'      => 'nullable|date_format:H:i',
-            'waktu_selesai'    => 'nullable|date_format:H:i|after:waktu_mulai',
-            'lokasi'           => 'required|string|max:255',
-            'penyelenggara'    => 'required|string|max:150',
-            'foto_kegiatan'    => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
-            'is_publikasi'     => 'boolean',
+            'nama_kegiatan'        => 'required|string|max:200',
+            'kategori_kegiatan_id' => 'nullable|exists:m_kategori_kegiatan,id',
+            'deskripsi'            => 'required|string|min:10',
+            'tanggal_kegiatan'     => 'required|date',
+            'waktu_mulai'          => 'nullable|date_format:H:i',
+            'waktu_selesai'        => 'nullable|date_format:H:i|after:waktu_mulai',
+            'lokasi'               => 'required|string|max:255',
+            'penyelenggara'        => 'required|string|max:150',
+            'foto_kegiatan'        => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
+            'is_publikasi'         => 'boolean',
         ], [
             'nama_kegiatan.required'    => 'Nama kegiatan wajib diisi.',
             'deskripsi.required'        => 'Uraian atau deskripsi kegiatan wajib diisi.',
@@ -95,18 +97,24 @@ class KegiatanController extends Controller
             $counter++;
         }
 
+        $katObj = !empty($validated['kategori_kegiatan_id'])
+            ? \App\Models\KategoriKegiatan::find($validated['kategori_kegiatan_id'])
+            : \App\Models\KategoriKegiatan::first();
+
         $kegiatan = KegiatanMasyarakat::create([
-            'nama_kegiatan'    => $validated['nama_kegiatan'],
-            'slug'             => $slug,
-            'deskripsi'        => $validated['deskripsi'],
-            'tanggal_kegiatan' => $validated['tanggal_kegiatan'],
-            'waktu_mulai'      => $validated['waktu_mulai'] ?? null,
-            'waktu_selesai'    => $validated['waktu_selesai'] ?? null,
-            'lokasi'           => $validated['lokasi'],
-            'penyelenggara'    => $validated['penyelenggara'],
-            'foto_kegiatan'    => $fotoPath,
-            'is_publikasi'     => $request->has('is_publikasi'),
-            'penulis_id'       => Auth::id(),
+            'kategori_kegiatan_id' => $katObj?->id,
+            'kategori'             => $katObj?->nama_kategori ?? 'Kemasyarakatan',
+            'nama_kegiatan'        => $validated['nama_kegiatan'],
+            'slug'                 => $slug,
+            'deskripsi'            => $validated['deskripsi'],
+            'tanggal_kegiatan'     => $validated['tanggal_kegiatan'],
+            'waktu_mulai'          => $validated['waktu_mulai'] ?? null,
+            'waktu_selesai'        => $validated['waktu_selesai'] ?? null,
+            'lokasi'               => $validated['lokasi'],
+            'penyelenggara'        => $validated['penyelenggara'],
+            'foto_kegiatan'        => $fotoPath,
+            'is_publikasi'         => $request->has('is_publikasi'),
+            'penulis_id'           => Auth::id(),
         ]);
 
         AuditLog::catat(
@@ -125,7 +133,8 @@ class KegiatanController extends Controller
     public function edit($id)
     {
         $kegiatan = KegiatanMasyarakat::findOrFail($id);
-        return view('petugas.kegiatan.edit', compact('kegiatan'));
+        $kategoriList = \App\Models\KategoriKegiatan::where('is_aktif', true)->orderBy('nama_kategori')->get();
+        return view('petugas.kegiatan.edit', compact('kegiatan', 'kategoriList'));
     }
 
     /**
@@ -136,15 +145,16 @@ class KegiatanController extends Controller
         $kegiatan = KegiatanMasyarakat::findOrFail($id);
 
         $validated = $request->validate([
-            'nama_kegiatan'    => 'required|string|max:200',
-            'deskripsi'        => 'required|string|min:10',
-            'tanggal_kegiatan' => 'required|date',
-            'waktu_mulai'      => 'nullable',
-            'waktu_selesai'    => 'nullable',
-            'lokasi'           => 'required|string|max:255',
-            'penyelenggara'    => 'required|string|max:150',
-            'foto_kegiatan'    => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
-            'is_publikasi'     => 'boolean',
+            'nama_kegiatan'        => 'required|string|max:200',
+            'kategori_kegiatan_id' => 'nullable|exists:m_kategori_kegiatan,id',
+            'deskripsi'            => 'required|string|min:10',
+            'tanggal_kegiatan'     => 'required|date',
+            'waktu_mulai'          => 'nullable',
+            'waktu_selesai'        => 'nullable',
+            'lokasi'               => 'required|string|max:255',
+            'penyelenggara'        => 'required|string|max:150',
+            'foto_kegiatan'        => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
+            'is_publikasi'         => 'boolean',
         ]);
 
         if ($request->hasFile('foto_kegiatan')) {
@@ -153,6 +163,14 @@ class KegiatanController extends Controller
             }
             $file = $request->file('foto_kegiatan');
             $kegiatan->foto_kegiatan = $file->store('kegiatan', 'public');
+        }
+
+        if (!empty($validated['kategori_kegiatan_id'])) {
+            $katObj = \App\Models\KategoriKegiatan::find($validated['kategori_kegiatan_id']);
+            if ($katObj) {
+                $kegiatan->kategori_kegiatan_id = $katObj->id;
+                $kegiatan->kategori = $katObj->nama_kategori;
+            }
         }
 
         $kegiatan->nama_kegiatan    = $validated['nama_kegiatan'];

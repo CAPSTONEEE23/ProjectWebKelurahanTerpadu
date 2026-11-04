@@ -121,7 +121,7 @@
                     <tr>
                         <td class="py-1.5 text-slate-500 font-medium">Estimasi Waktu Proses</td>
                         <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800 font-semibold">{{ $permohonan->jenisLayanan->estimasi_hari ?? 1 }} Hari Kerja (Biaya: Rp 0 / Gratis)</td>
+                        <td class="py-1.5 text-slate-800 font-semibold">{{ $permohonan->jenisLayanan->estimasi_hari ?? 1 }} Hari Kerja (Tidak Dipungut Biaya)</td>
                     </tr>
                     <tr>
                         <td class="py-1.5 text-slate-500 font-medium">Keperluan / Keterangan</td>

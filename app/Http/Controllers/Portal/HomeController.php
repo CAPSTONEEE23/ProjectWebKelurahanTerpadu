@@ -163,9 +163,13 @@ class HomeController extends Controller
 
         if (!empty($query)) {
             // 1. Cek apakah nomor tiket permohonan surat
-            $hasilPermohonan = PermohonanLayanan::with(['jenisLayanan', 'riwayatStatus' => fn($q) => $q->latest()])
+            $hasilPermohonan = PermohonanLayanan::with(['jenisLayanan', 'arsipSurat', 'riwayatStatus' => fn($q) => $q->latest()])
                 ->where('nomor_tiket', $query)
                 ->first();
+
+            if ($hasilPermohonan && $hasilPermohonan->status === 'Selesai') {
+                $hasilPermohonan->ensureArsipSurat();
+            }
 
             if (!$hasilPermohonan) {
                 // 2. Cek apakah nomor pengaduan warga

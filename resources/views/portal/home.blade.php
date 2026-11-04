@@ -224,7 +224,11 @@
                 <a href="{{ route('layanan.show', $layanan->slug) }}" class="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md hover:border-[#144272]/30 transition-all group block">
                     <div class="flex items-center gap-2 mb-3">
                         <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-[#144272]/10 text-[#144272]">{{ $layanan->kode_layanan }}</span>
-                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-emerald-50 text-emerald-600">Gratis</span>
+                        @if($layanan->perlu_pengantar_rt_rw)
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-50 text-amber-800">Pengantar RT/RW</span>
+                        @else
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600">Langsung Kelurahan</span>
+                        @endif
                     </div>
                     <h3 class="text-sm font-bold text-gray-900 group-hover:text-[#144272] transition mb-1">{{ $layanan->nama_layanan }}</h3>
                     <p class="text-[11px] text-gray-400 line-clamp-2 mb-3">{{ $layanan->deskripsi }}</p>

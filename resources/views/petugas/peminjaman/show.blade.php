@@ -57,7 +57,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
                         <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Identitas Pemohon</h2>
                     </div>
-                    <span class="text-[11px] font-mono text-slate-400">ID Warga #{{ $peminjaman->peminjam->id ?? '-' }}</span>
+                    <span class="text-[11px] font-mono text-slate-400">Tiket #{{ $peminjaman->nomor_peminjaman }}</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -242,8 +242,7 @@
 
                     <form action="{{ route('petugas.peminjaman.status.update', $peminjaman->nomor_peminjaman) }}"
                           method="POST"
-                          class="space-y-4"
-                          onsubmit="return confirm('Apakah Anda yakin ingin memproses pembaruan status peminjaman ini?')">
+                          class="space-y-4">
                         @csrf
                         @method('PUT')
 

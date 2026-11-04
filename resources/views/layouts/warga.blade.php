@@ -45,11 +45,11 @@
             
             {{-- Menu Utama --}}
             <div class="space-y-1">
-                <p class="text-[10px] uppercase font-bold text-slate-400 px-3 tracking-wider">Utama</p>
+                <p class="text-[10px] uppercase font-bold text-slate-400 px-3 tracking-wider">Menu Utama</p>
                 <a href="{{ route('warga.dashboard') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.dashboard') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
                     <svg class="w-4 h-4 {{ request()->routeIs('warga.dashboard') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    <span>Dashboard Pelayanan</span>
+                    <span>Dashboard</span>
                 </a>
             </div>
 
@@ -58,12 +58,9 @@
                 <p class="text-[10px] uppercase font-bold text-slate-400 px-3 tracking-wider">Pelayanan Surat</p>
                 
                 <a href="{{ route('warga.permohonan.create') }}"
-                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.permohonan.create') || request()->routeIs('warga.permohonan.form') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('warga.permohonan.create') || request()->routeIs('warga.permohonan.form') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        <span>Ajukan Surat Baru</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Online</span>
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.permohonan.create') || request()->routeIs('warga.permohonan.form') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('warga.permohonan.create') || request()->routeIs('warga.permohonan.form') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Ajukan Surat Baru</span>
                 </a>
 
                 <a href="{{ route('warga.permohonan.index') }}"
@@ -78,12 +75,9 @@
                 <p class="text-[10px] uppercase font-bold text-slate-400 px-3 tracking-wider">Aspirasi & Fasilitas</p>
                 
                 <a href="{{ route('warga.pengaduan.create') }}"
-                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.pengaduan.create') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('warga.pengaduan.create') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                        <span>Buat Pengaduan</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Baru</span>
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.pengaduan.create') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('warga.pengaduan.create') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                    <span>Buat Pengaduan</span>
                 </a>
 
                 <a href="{{ route('warga.pengaduan.index') }}"
@@ -93,21 +87,15 @@
                 </a>
 
                 <a href="{{ route('warga.peminjaman.index') }}"
-                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.peminjaman.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-amber-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('warga.peminjaman.*') ? 'text-amber-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        <span>Peminjaman Fasilitas</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Aktif</span>
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.peminjaman.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('warga.peminjaman.*') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Peminjaman Fasilitas</span>
                 </a>
 
                 <a href="{{ route('warga.kegiatan.index') }}"
-                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.kegiatan.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-sky-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
-                    <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 {{ request()->routeIs('warga.kegiatan.*') ? 'text-sky-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span>Kegiatan Masyarakat</span>
-                    </div>
-                    <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Agenda</span>
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('warga.kegiatan.*') ? 'bg-[#144272] text-white shadow-sm font-bold border-l-4 border-emerald-400' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <svg class="w-4 h-4 {{ request()->routeIs('warga.kegiatan.*') ? 'text-emerald-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Kegiatan Masyarakat</span>
                 </a>
             </div>
 
@@ -190,6 +178,8 @@
             </div>
 
             <div class="flex items-center gap-3 sm:gap-4">
+                @include('components.notification-bell')
+
                 {{-- Chip Identitas NIK --}}
                 <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                     <svg class="w-4 h-4 text-[#144272]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
@@ -198,10 +188,9 @@
                     <span class="text-slate-700 font-semibold text-[11px]">RT {{ auth()->user()->rt ?? '001' }} / RW {{ auth()->user()->rw ?? '001' }}</span>
                 </div>
 
-                {{-- Tombol Cepat Ajukan Surat --}}
-                <a href="{{ route('warga.permohonan.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span class="hidden sm:inline">Ajukan Surat</span>
+                <a href="{{ route('home') }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+                    <span class="hidden sm:inline">Portal Publik</span>
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
             </div>
         </header>
@@ -230,6 +219,7 @@
             backdrop?.addEventListener('click', toggleSidebar);
         })();
     </script>
+    @include('components.confirm-modal')
     @stack('scripts')
 </body>
 </html>

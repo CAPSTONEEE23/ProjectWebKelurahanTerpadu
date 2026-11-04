@@ -16,13 +16,10 @@
                 Ringkasan operasional terpadu: permohonan surat warga, pengaduan lingkungan, peminjaman aset kelurahan, dan tata kelola akun pengguna.
             </p>
         </div>
-        <div class="text-left md:text-right shrink-0 bg-white/10 p-3.5 rounded-2xl border border-white/10 backdrop-blur-xs space-y-1">
-            <div class="text-[11px] text-slate-300">Status Server & Database</div>
-            <div class="text-sm font-bold text-teal-300 flex items-center gap-1.5 justify-start md:justify-end">
-                <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></span>
-                MySQL Database Aktif
-            </div>
-            <div class="text-[10px] text-slate-400">Laravel 11 &bull; Port 8000</div>
+        <div class="text-left md:text-right shrink-0 bg-white/10 p-4 rounded-2xl border border-white/10 backdrop-blur-xs space-y-0.5">
+            <div class="text-[10px] text-teal-300 uppercase tracking-wider font-bold">Waktu Operasional Sistem</div>
+            <div class="text-sm font-extrabold text-white">{{ now()->translatedFormat('l, d F Y') }}</div>
+            <div class="text-[11px] text-slate-300">Kelurahan Poris Jaya &bull; Kec. Batuceper</div>
         </div>
     </div>
 

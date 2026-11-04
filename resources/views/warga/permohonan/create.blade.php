@@ -30,9 +30,9 @@
         <div class="space-y-1 text-xs leading-relaxed text-slate-700">
             <p class="font-bold text-[#0a2647]">Petunjuk Pengajuan Surat Daring:</p>
             <ol class="list-decimal list-inside space-y-1 text-slate-600">
-                <li>Siapkan foto atau scan dokumen asli (KTP, KK, Surat Pengantar RT/RW, dan dokumen pendukung lainnya).</li>
-                <li>Format berkas yang diterima adalah <strong>PDF, JPG, JPEG, atau PNG</strong> dengan ukuran maksimal 2 MB per berkas.</li>
-                <li>Setelah formulir dikirim, Anda akan mendapatkan <strong>Nomor Tiket Resmi</strong> untuk melacak proses verifikasi petugas secara langsung.</li>
+                <li>Siapkan foto atau pindaian dokumen asli (KTP, KK, dan berkas pendukung sesuai jenis layanan).</li>
+                <li>Layanan bertanda <strong>Pengantar RT/RW</strong> akan diverifikasi secara elektronik oleh Ketua RT & RW setempat sebelum diproses Kelurahan, sedangkan layanan <strong>Langsung Kelurahan</strong> langsung masuk ke antrean loket Kelurahan.</li>
+                <li>Format berkas yang diterima adalah <strong>PDF, JPG, JPEG, atau PNG</strong> (maksimal 2 MB per berkas).</li>
             </ol>
         </div>
     </div>
@@ -47,9 +47,15 @@
                         <span class="px-2.5 py-1 text-[11px] font-extrabold rounded-md bg-[#144272]/10 text-[#144272]">
                             {{ $item->kode_layanan }}
                         </span>
-                        <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Gratis (Rp 0)
-                        </span>
+                        @if($item->perlu_pengantar_rt_rw)
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                Pengantar RT/RW
+                            </span>
+                        @else
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                Langsung Kelurahan
+                            </span>
+                        @endif
                     </div>
 
                     {{-- Nama & Deskripsi --}}

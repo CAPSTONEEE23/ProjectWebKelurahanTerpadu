@@ -131,7 +131,10 @@
                                         <span>Edit</span>
                                     </a>
                                     <form action="{{ route('petugas.kegiatan.destroy', $item->id) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Hapus agenda kegiatan {{ $item->nama_kegiatan }}?')">
+                                          data-confirm-title="Hapus Agenda Kegiatan?"
+                                          data-confirm-message="Agenda kegiatan '{{ $item->nama_kegiatan }}' akan dihapus dari jadwal kegiatan kelurahan."
+                                          data-confirm-btn="Ya, Hapus Agenda"
+                                          data-confirm-type="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

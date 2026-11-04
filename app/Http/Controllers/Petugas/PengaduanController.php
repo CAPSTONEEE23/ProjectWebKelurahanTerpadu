@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\DokumenPengaduan;
 use App\Models\Notifikasi;
 use App\Models\PengaduanMasyarakat;
 use App\Models\TindakLanjutPengaduan;
@@ -123,13 +124,23 @@ class PengaduanController extends Controller
 
         // Upload bukti tindak lanjut jika ada
         $fotoBuktiPath = null;
+        $fileMeta = null;
         if ($request->hasFile('foto_bukti_tindak_lanjut')) {
             $file = $request->file('foto_bukti_tindak_lanjut');
-            $storedName = 'tindak_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $originalName = $file->getClientOriginalName();
+            $fileSize = $file->getSize();
+            $mimeType = $file->getMimeType();
+            $storedName = 'tindak_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
             $fotoBuktiPath = $file->storeAs("pengaduan/{$nomorPengaduan}/tindak_lanjut", $storedName, 'public');
+            $fileMeta = [
+                'nama_file_asli' => $originalName,
+                'path_file'      => $fotoBuktiPath,
+                'ukuran_file'    => $fileSize,
+                'tipe_mime'      => $mimeType,
+            ];
         }
 
-        DB::transaction(function () use ($pengaduan, $validated, $fotoBuktiPath) {
+        DB::transaction(function () use ($pengaduan, $validated, $fotoBuktiPath, $fileMeta) {
             $pengaduan->update([
                 'status' => $validated['status'],
             ]);
@@ -142,6 +153,19 @@ class PengaduanController extends Controller
                 'keterangan'                => $validated['keterangan'],
                 'foto_bukti_tindak_lanjut'  => $fotoBuktiPath,
             ]);
+
+            if ($fileMeta) {
+                DokumenPengaduan::create([
+                    'pengaduan_masyarakat_id' => $pengaduan->id,
+                    'diunggah_oleh'           => Auth::id(),
+                    'jenis_dokumen_lampiran'  => 'Bukti Tindak Lanjut Petugas',
+                    'nama_file_asli'          => $fileMeta['nama_file_asli'],
+                    'path_file'               => $fileMeta['path_file'],
+                    'ukuran_file'             => $fileMeta['ukuran_file'],
+                    'tipe_mime'               => $fileMeta['tipe_mime'],
+                    'keterangan'              => "Bukti penanganan: {$validated['tindakan']}",
+                ]);
+            }
         });
 
         // Audit Log

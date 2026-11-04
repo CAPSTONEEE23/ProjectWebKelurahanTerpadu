@@ -10,7 +10,7 @@ class TindakLanjutPengaduan extends Model
 {
     use HasFactory;
 
-    protected $table = 'tindak_lanjut_pengaduan';
+    protected $table = 't_tindak_lanjut_pengaduan';
 
     protected $fillable = [
         'pengaduan_masyarakat_id',

@@ -1,0 +1,378 @@
+<?php
+
+namespace App\Http\Controllers\RtRw;
+
+use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\KegiatanMasyarakat;
+use App\Models\Notifikasi;
+use App\Models\PengaduanMasyarakat;
+use App\Models\PermohonanLayanan;
+use App\Models\RiwayatStatusPermohonan;
+use App\Models\User;
+use App\Models\WilayahRt;
+use App\Models\WilayahRw;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class DashboardController extends Controller
+{
+    /**
+     * Helper untuk mendapatkan nomor RW 3 digit (misal: '005') dari akun Pengurus RT/RW
+     */
+    protected function getNomorRw(): string
+    {
+        $rw = Auth::user()->rw ?: '005';
+        return str_pad(preg_replace('/[^0-9]/', '', (string) $rw), 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Helper untuk mendapatkan nomor RT 3 digit jika yang login adalah Ketua RT (null jika Ketua RW)
+     */
+    protected function getNomorRt(): ?string
+    {
+        $rt = trim((string) (Auth::user()->rt ?? ''));
+        if ($rt === '') {
+            return null;
+        }
+        return str_pad(preg_replace('/[^0-9]/', '', $rt), 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Terapkan Role-Based Data Filtering (Ketua RT spesifik vs Ketua RW cakupan seluruh RT)
+     */
+    protected function applyWargaScope($query, ?WilayahRw $wilayahRw = null)
+    {
+        $nomorRw = $this->getNomorRw();
+        $nomorRwInt = ltrim($nomorRw, '0') ?: '1';
+        $nomorRt = $this->getNomorRt();
+
+        $query->where(function ($q) use ($nomorRw, $nomorRwInt, $wilayahRw) {
+            $q->where('rw', $nomorRw)
+              ->orWhere('rw', $nomorRwInt);
+            if ($wilayahRw) {
+                $q->orWhere('wilayah_rw_id', $wilayahRw->id);
+            }
+        });
+
+        // Jika yang login adalah Ketua RT spesifik, filter hanya warga RT tersebut
+        if ($nomorRt !== null) {
+            $nomorRtInt = ltrim($nomorRt, '0') ?: '1';
+            $query->where(function ($q) use ($nomorRt, $nomorRtInt) {
+                $q->where('rt', $nomorRt)
+                  ->orWhere('rt', $nomorRtInt);
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Dashboard Utama Mitra Kewilayahan Pengurus RT / RW (Satu Template, Beda Judul & Cakupan Data)
+     */
+    public function index()
+    {
+        $user = Auth::user();
+        $nomorRw = $this->getNomorRw();
+        $nomorRwInt = ltrim($nomorRw, '0') ?: '1';
+        $nomorRt = $this->getNomorRt();
+
+        $wilayahRw = WilayahRw::with('rtList')->where('nomor_rw', $nomorRw)->first();
+
+        // Query warga sesuai cakupan jabatan (Ketua RT = 1 RT, Ketua RW = seluruh RT di RW tersebut)
+        $wargaScopeQuery = User::whereHas('role', fn($q) => $q->where('nama_role', 'warga'));
+        $this->applyWargaScope($wargaScopeQuery, $wilayahRw);
+
+        $totalWarga = (clone $wargaScopeQuery)->count();
+
+        // Query permohonan surat dari warga sesuai cakupan RT / RW
+        $permohonanScopeQuery = PermohonanLayanan::with(['pemohon', 'jenisLayanan'])
+            ->whereHas('pemohon', function ($q) use ($wilayahRw) {
+                $this->applyWargaScope($q, $wilayahRw);
+            });
+
+        // Antrean menunggu sesuai level jabatan (RT vs RW)
+        if ($nomorRt !== null) {
+            $menungguCount = (clone $permohonanScopeQuery)
+                ->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT'])
+                ->count();
+            $selesaiCount = (clone $permohonanScopeQuery)
+                ->whereIn('rekomendasi_rt_rw', ['Menunggu Verifikasi RW', 'Disetujui', 'Disetujui RT & RW'])
+                ->count();
+        } else {
+            // Ketua RW melihat antrean yang sudah lolos RT (Menunggu Verifikasi RW) atau menunggu konfirmasi
+            $menungguCount = (clone $permohonanScopeQuery)
+                ->whereIn('rekomendasi_rt_rw', ['Menunggu Verifikasi RW', 'Menunggu', 'Menunggu Verifikasi RT'])
+                ->count();
+            $selesaiCount = (clone $permohonanScopeQuery)
+                ->whereIn('rekomendasi_rt_rw', ['Disetujui', 'Disetujui RT & RW'])
+                ->count();
+        }
+
+        $stats = [
+            'total_warga'          => $totalWarga,
+            'total_rt'             => $nomorRt ? 1 : ($wilayahRw ? $wilayahRw->rtList->count() : WilayahRt::count()),
+            'menunggu_rekomendasi' => $menungguCount,
+            'sudah_direkomendasi'  => $selesaiCount,
+            'total_permohonan'     => (clone $permohonanScopeQuery)->count(),
+        ];
+
+        $permohonanTerbaru = (clone $permohonanScopeQuery)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        // Pengaduan warga di wilayah RT/RW ini
+        $pengaduanWilayah = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut'])
+            ->where(function ($q) use ($nomorRw, $nomorRwInt, $wilayahRw) {
+                $q->whereHas('pelapor', function ($sub) use ($wilayahRw) {
+                    $this->applyWargaScope($sub, $wilayahRw);
+                })
+                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRw}%")
+                ->orWhere('lokasi_kejadian', 'like', "%RW 0{$nomorRwInt}%")
+                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRwInt}%");
+            })
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $stats['total_pengaduan'] = $pengaduanWilayah->count();
+
+        $agendaKegiatan = KegiatanMasyarakat::where('is_publikasi', true)
+            ->latest('tanggal_kegiatan')
+            ->take(3)
+            ->get();
+
+        return view('rtrw.dashboard', compact(
+            'user',
+            'nomorRw',
+            'nomorRt',
+            'wilayahRw',
+            'stats',
+            'permohonanTerbaru',
+            'pengaduanWilayah',
+            'agendaKegiatan'
+        ));
+    }
+
+    /**
+     * Daftar Permohonan Surat Warga di Lingkungan RT/RW (Verifikasi Berjenjang RT -> RW)
+     */
+    public function permohonanIndex(Request $request)
+    {
+        $nomorRw = $this->getNomorRw();
+        $nomorRt = $this->getNomorRt();
+        $wilayahRw = WilayahRw::where('nomor_rw', $nomorRw)->first();
+
+        $filter = $request->query('filter', 'semua');
+        $search = trim($request->query('q', ''));
+
+        $baseQuery = PermohonanLayanan::with(['pemohon', 'jenisLayanan', 'verifikatorRtRw'])
+            ->whereHas('pemohon', function ($q) use ($wilayahRw) {
+                $this->applyWargaScope($q, $wilayahRw);
+            });
+
+        $counts = [
+            'semua'       => (clone $baseQuery)->count(),
+            'menunggu_rt' => (clone $baseQuery)->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT'])->count(),
+            'menunggu_rw' => (clone $baseQuery)->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW')->count(),
+            'selesai'     => (clone $baseQuery)->whereIn('rekomendasi_rt_rw', ['Disetujui', 'Disetujui RT & RW'])->count(),
+            'langsung'    => (clone $baseQuery)->where('rekomendasi_rt_rw', 'Tidak Diperlukan')->count(),
+        ];
+
+        $query = clone $baseQuery;
+
+        if ($filter === 'menunggu' || $filter === 'menunggu_rt') {
+            $query->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT']);
+        } elseif ($filter === 'menunggu_rw') {
+            $query->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW');
+        } elseif ($filter === 'selesai') {
+            $query->whereIn('rekomendasi_rt_rw', ['Disetujui', 'Disetujui RT & RW']);
+        } elseif ($filter === 'langsung') {
+            $query->where('rekomendasi_rt_rw', 'Tidak Diperlukan');
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nomor_tiket', 'like', "%{$search}%")
+                  ->orWhereHas('pemohon', fn($sub) => $sub->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%"));
+            });
+        }
+
+        $permohonanList = $query->latest()->paginate(10)->withQueryString();
+
+        return view('rtrw.permohonan.index', compact(
+            'permohonanList',
+            'counts',
+            'filter',
+            'search',
+            'nomorRw',
+            'nomorRt'
+        ));
+    }
+
+    /**
+     * Detail Permohonan Warga & Form Verifikasi Berjenjang Ketua RT / Ketua RW
+     */
+    public function permohonanShow(string $nomorTiket)
+    {
+        $nomorRw = $this->getNomorRw();
+        $nomorRt = $this->getNomorRt();
+
+        $permohonan = PermohonanLayanan::with([
+            'pemohon',
+            'jenisLayanan',
+            'dokumen.syarat',
+            'riwayatStatus.user',
+            'verifikatorRtRw',
+            'arsipSurat',
+        ])->where('nomor_tiket', $nomorTiket)->firstOrFail();
+
+        return view('rtrw.permohonan.show', compact('permohonan', 'nomorRw', 'nomorRt'));
+    }
+
+    /**
+     * Simpan Keputusan Verifikasi Ketua RT atau Pengesahan Ketua RW
+     */
+    public function permohonanRekomendasi(Request $request, string $nomorTiket)
+    {
+        $permohonan = PermohonanLayanan::with(['pemohon', 'jenisLayanan'])
+            ->where('nomor_tiket', $nomorTiket)
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'keputusan'     => ['required', 'in:setuju,tolak'],
+            'catatan_rt_rw' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'keputusan.required'     => 'Pilih keputusan verifikasi pengantar.',
+            'catatan_rt_rw.required' => 'Catatan atau nomor surat pengantar wajib diisi.',
+            'catatan_rt_rw.min'      => 'Catatan verifikasi minimal 5 karakter.',
+        ]);
+
+        $user = Auth::user();
+        $isRt = $user->isKetuaRt();
+        $jabatan = $user->label_jabatan_wilayah;
+        $statusLama = $permohonan->status;
+
+        if ($validated['keputusan'] === 'setuju') {
+            if ($isRt) {
+                // Ketua RT menyetujui -> naik ke antrean Ketua RW
+                $statusPengantarBaru = 'Menunggu Verifikasi RW';
+                $labelTahap = "Diverifikasi oleh {$jabatan} (Diteruskan ke Ketua RW)";
+                $pesanFlash = "Pengantar tingkat RT berhasil disetujui dan otomatis diteruskan ke antrean Ketua RW " . $this->getNomorRw() . ".";
+            } else {
+                // Ketua RW mengesahkan -> siap diproses Petugas Kelurahan
+                $statusPengantarBaru = 'Disetujui RT & RW';
+                $labelTahap = "Disahkan oleh {$jabatan} (Diteruskan ke Loket Kelurahan)";
+                $pesanFlash = "Pengantar tingkat RW berhasil disahkan dan diteruskan ke Loket Petugas Kelurahan.";
+            }
+            $statusLoketBaru = $permohonan->status;
+        } else {
+            // Ditolak / dikembalikan ke warga untuk perbaikan
+            $statusPengantarBaru = 'Ditolak RT/RW';
+            $statusLoketBaru = 'Perlu Perbaikan';
+            $labelTahap = "Dikembalikan oleh {$jabatan} (Perlu Perbaikan)";
+            $pesanFlash = "Permohonan dikembalikan kepada warga untuk perbaikan data/berkas.";
+        }
+
+        $permohonan->update([
+            'status'                    => $statusLoketBaru,
+            'rekomendasi_rt_rw'         => $statusPengantarBaru,
+            'catatan_rt_rw'             => "[{$jabatan}] " . $validated['catatan_rt_rw'],
+            'diverifikasi_rt_rw_oleh'   => $user->id,
+            'tanggal_rekomendasi_rt_rw' => now(),
+        ]);
+
+        RiwayatStatusPermohonan::create([
+            'permohonan_layanan_id' => $permohonan->id,
+            'status_sebelumnya'     => $statusLama,
+            'status_baru'           => $statusLoketBaru,
+            'diubah_oleh'           => $user->id,
+            'keterangan'            => "[{$labelTahap}] {$validated['catatan_rt_rw']}",
+        ]);
+
+        AuditLog::catat(
+            "Verifikasi {$jabatan} Tiket #{$permohonan->nomor_tiket}",
+            'Kewilayahan RT/RW',
+            "{$user->name} ({$jabatan}) menetapkan status '{$statusPengantarBaru}' untuk permohonan {$permohonan->nomor_tiket}"
+        );
+
+        Notifikasi::kirim(
+            $permohonan->user_id,
+            "Update Pengantar {$jabatan} — Tiket {$permohonan->nomor_tiket}",
+            "{$jabatan} ({$user->name}): {$labelTahap}. Catatan: \"{$validated['catatan_rt_rw']}\"",
+            route('warga.permohonan.show', $permohonan->nomor_tiket),
+            $validated['keputusan'] === 'setuju' ? 'info' : 'warning'
+        );
+
+        return redirect()->route('rtrw.permohonan.show', $permohonan->nomor_tiket)
+            ->with('success', $pesanFlash);
+    }
+
+    /**
+     * Monitoring Laporan Pengaduan Warga di Wilayah RT/RW
+     */
+    public function pengaduanIndex(Request $request)
+    {
+        $nomorRw = $this->getNomorRw();
+        $nomorRwInt = ltrim($nomorRw, '0') ?: '1';
+        $nomorRt = $this->getNomorRt();
+        $wilayahRw = WilayahRw::where('nomor_rw', $nomorRw)->first();
+        $statusFilter = $request->query('status', 'semua');
+
+        $query = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut.petugas', 'dokumenLampiran'])
+            ->where(function ($q) use ($nomorRw, $nomorRwInt, $wilayahRw) {
+                $q->whereHas('pelapor', function ($sub) use ($wilayahRw) {
+                    $this->applyWargaScope($sub, $wilayahRw);
+                })
+                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRw}%")
+                ->orWhere('lokasi_kejadian', 'like', "%RW 0{$nomorRwInt}%")
+                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRwInt}%");
+            });
+
+        if ($statusFilter !== 'semua') {
+            $query->where('status', $statusFilter);
+        }
+
+        $pengaduanList = $query->latest()->paginate(10)->withQueryString();
+
+        return view('rtrw.pengaduan.index', compact('pengaduanList', 'nomorRw', 'nomorRt', 'statusFilter'));
+    }
+
+    /**
+     * Direktori Data Warga yang Berdomisili di Wilayah RT/RW
+     */
+    public function wargaIndex(Request $request)
+    {
+        $nomorRw = $this->getNomorRw();
+        $nomorRt = $this->getNomorRt();
+        $wilayahRw = WilayahRw::with('rtList')->where('nomor_rw', $nomorRw)->first();
+
+        $rtFilter = $nomorRt ?: $request->query('rt');
+        $search = trim($request->query('q', ''));
+
+        $query = User::whereHas('role', fn($q) => $q->where('nama_role', 'warga'))
+            ->withCount(['permohonanLayanan', 'pengaduanMasyarakat']);
+
+        $this->applyWargaScope($query, $wilayahRw);
+
+        if ($nomorRt === null && !empty($rtFilter)) {
+            $rtInt = ltrim($rtFilter, '0') ?: '1';
+            $query->where(function ($q) use ($rtFilter, $rtInt) {
+                $q->where('rt', $rtFilter)->orWhere('rt', $rtInt);
+            });
+        }
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('nik', 'like', "%{$search}%")
+                  ->orWhere('alamat', 'like', "%{$search}%");
+            });
+        }
+
+        $wargaList = $query->orderBy('rt')->orderBy('name')->paginate(12)->withQueryString();
+
+        return view('rtrw.warga.index', compact('wargaList', 'wilayahRw', 'nomorRw', 'nomorRt', 'rtFilter', 'search'));
+    }
+}

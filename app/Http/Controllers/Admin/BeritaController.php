@@ -45,7 +45,8 @@ class BeritaController extends Controller
      */
     public function create()
     {
-        return view('admin.berita.create');
+        $kategoriList = \App\Models\KategoriBerita::where('is_aktif', true)->orderBy('nama_kategori')->pluck('nama_kategori')->toArray();
+        return view('admin.berita.create', compact('kategoriList'));
     }
 
     /**
@@ -62,6 +63,8 @@ class BeritaController extends Controller
             'is_publikasi' => ['nullable', 'boolean'],
         ]);
 
+        $katObj = \App\Models\KategoriBerita::where('nama_kategori', $validated['kategori'])->first();
+        $validated['kategori_berita_id'] = $katObj?->id;
         $validated['penulis_id'] = auth()->id();
         $validated['is_publikasi'] = $request->has('is_publikasi');
         $validated['published_at'] = $validated['is_publikasi'] ? now() : null;
@@ -81,7 +84,8 @@ class BeritaController extends Controller
      */
     public function edit(BeritaKelurahan $berita)
     {
-        return view('admin.berita.edit', compact('berita'));
+        $kategoriList = \App\Models\KategoriBerita::where('is_aktif', true)->orderBy('nama_kategori')->pluck('nama_kategori')->toArray();
+        return view('admin.berita.edit', compact('berita', 'kategoriList'));
     }
 
     /**
@@ -98,6 +102,8 @@ class BeritaController extends Controller
             'is_publikasi' => ['nullable', 'boolean'],
         ]);
 
+        $katObj = \App\Models\KategoriBerita::where('nama_kategori', $validated['kategori'])->first();
+        $validated['kategori_berita_id'] = $katObj?->id;
         $validated['is_publikasi'] = $request->has('is_publikasi');
         if ($validated['is_publikasi'] && !$berita->published_at) {
             $validated['published_at'] = now();

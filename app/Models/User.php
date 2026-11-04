@@ -12,6 +12,8 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    protected $table = 'm_users';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -22,6 +24,8 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
+        'wilayah_rw_id',
+        'wilayah_rt_id',
         'nik',
         'no_hp',
         'alamat',
@@ -60,7 +64,43 @@ class User extends Authenticatable
      */
     public function role(): BelongsTo
     {
-        return $this->belongsTo(Role::class);
+        return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    public function wilayahRw(): BelongsTo
+    {
+        return $this->belongsTo(WilayahRw::class, 'wilayah_rw_id');
+    }
+
+    public function wilayahRt(): BelongsTo
+    {
+        return $this->belongsTo(WilayahRt::class, 'wilayah_rt_id');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            try {
+                if (!empty($user->rw)) {
+                    $nomorRw = str_pad(trim((string) $user->rw), 3, '0', STR_PAD_LEFT);
+                    $rwModel = WilayahRw::where('nomor_rw', $nomorRw)->first();
+                    if ($rwModel) {
+                        $user->wilayah_rw_id = $rwModel->id;
+                        if (!empty($user->rt)) {
+                            $nomorRt = str_pad(trim((string) $user->rt), 3, '0', STR_PAD_LEFT);
+                            $rtModel = WilayahRt::where('wilayah_rw_id', $rwModel->id)
+                                ->where('nomor_rt', $nomorRt)
+                                ->first();
+                            if ($rtModel) {
+                                $user->wilayah_rt_id = $rtModel->id;
+                            }
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Abaikan jika tabel belum dimigrasikan saat proses bootstrap awal
+            }
+        });
     }
 
     /**
@@ -84,6 +124,31 @@ class User extends Authenticatable
     public function isLurah(): bool
     {
         return $this->role && $this->role->nama_role === 'lurah';
+    }
+
+    public function isRtRw(): bool
+    {
+        return $this->role && $this->role->nama_role === 'rt_rw';
+    }
+
+    public function isKetuaRt(): bool
+    {
+        return $this->isRtRw() && !empty(trim((string) $this->rt));
+    }
+
+    public function isKetuaRw(): bool
+    {
+        return $this->isRtRw() && empty(trim((string) $this->rt));
+    }
+
+    public function getLabelJabatanWilayahAttribute(): string
+    {
+        $rw = str_pad(trim((string) ($this->rw ?? '005')), 3, '0', STR_PAD_LEFT);
+        if (!empty(trim((string) $this->rt))) {
+            $rt = str_pad(trim((string) $this->rt), 3, '0', STR_PAD_LEFT);
+            return "Ketua RT {$rt} (RW {$rw})";
+        }
+        return "Ketua RW {$rw}";
     }
 
     public function hasRole(string|array $roles): bool

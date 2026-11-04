@@ -32,9 +32,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <!-- Kategori -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Konten <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Konten (`m_kategori_berita`) <span class="text-rose-500">*</span></label>
                     <select name="kategori" required class="w-full text-xs px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
-                        @foreach(['Pelayanan Publik', 'Kemasyarakatan', 'Kesehatan', 'Pembangunan', 'Pengumuman'] as $kat)
+                        @foreach($kategoriList ?? ['Pelayanan Publik', 'Kemasyarakatan', 'Kesehatan', 'Pembangunan', 'Pengumuman'] as $kat)
                         <option value="{{ $kat }}" {{ old('kategori') == $kat ? 'selected' : '' }}>{{ $kat }}</option>
                         @endforeach
                     </select>

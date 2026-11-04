@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\BarangInventaris;
 use App\Models\Notifikasi;
 use App\Models\PeminjamanInventaris;
+use App\Models\RiwayatStatusPeminjaman;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -122,7 +123,7 @@ class PeminjamanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'barang_inventaris_id'   => 'required|exists:barang_inventaris,id',
+            'barang_inventaris_id'   => 'required|exists:m_barang_inventaris,id',
             'jumlah_pinjam'          => 'required|integer|min:1',
             'tanggal_mulai'          => 'required|date|after_or_equal:today',
             'tanggal_selesai_rencana'=> 'required|date|after_or_equal:tanggal_mulai',
@@ -190,7 +191,7 @@ class PeminjamanController extends Controller
 
             $nomorPeminjaman = $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
-            return PeminjamanInventaris::create([
+            $created = PeminjamanInventaris::create([
                 'nomor_peminjaman'        => $nomorPeminjaman,
                 'user_id'                 => Auth::id(),
                 'barang_inventaris_id'    => $barang->id,
@@ -201,6 +202,17 @@ class PeminjamanController extends Controller
                 'status'                  => 'Diajukan',
                 'kondisi_sebelum'         => $barang->kondisi,
             ]);
+
+            RiwayatStatusPeminjaman::create([
+                'peminjaman_inventaris_id' => $created->id,
+                'user_id'                  => Auth::id(),
+                'status_sebelumnya'        => null,
+                'status_baru'              => 'Diajukan',
+                'kondisi_barang'           => $barang->kondisi,
+                'keterangan'               => 'Permohonan peminjaman fasilitas diajukan oleh warga.',
+            ]);
+
+            return $created;
         });
 
         // Audit Log
@@ -221,7 +233,7 @@ class PeminjamanController extends Controller
 
         // Notifikasi untuk Seluruh Petugas
         $petugasList = User::whereHas('role', function ($r) {
-            $r->where('name', 'petugas');
+            $r->where('nama_role', 'petugas');
         })->get();
 
         foreach ($petugasList as $petugas) {
@@ -243,7 +255,7 @@ class PeminjamanController extends Controller
      */
     public function show(string $nomorPeminjaman)
     {
-        $peminjaman = PeminjamanInventaris::with(['barang', 'petugas'])
+        $peminjaman = PeminjamanInventaris::with(['barang', 'petugas', 'riwayatStatus.user'])
             ->where('nomor_peminjaman', $nomorPeminjaman)
             ->where('user_id', Auth::id())
             ->firstOrFail();
@@ -267,6 +279,15 @@ class PeminjamanController extends Controller
         $peminjaman->update([
             'status'          => 'Ditolak',
             'catatan_petugas' => 'Dibatalkan oleh pemohon secara mandiri.',
+        ]);
+
+        RiwayatStatusPeminjaman::create([
+            'peminjaman_inventaris_id' => $peminjaman->id,
+            'user_id'                  => Auth::id(),
+            'status_sebelumnya'        => 'Diajukan',
+            'status_baru'              => 'Ditolak',
+            'kondisi_barang'           => $peminjaman->kondisi_sebelum,
+            'keterangan'               => 'Permohonan peminjaman dibatalkan secara mandiri oleh pemohon.',
         ]);
 
         return redirect()->route('warga.peminjaman.index')

@@ -176,7 +176,7 @@
                 <span>Ketentuan & SOP Peminjaman Inventaris Kelurahan</span>
             </h3>
             <ul class="text-[11px] text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
-                <li>Peminjaman sarana & prasarana kelurahan tidak dipungut biaya (Gratis / Rp 0).</li>
+                <li>Peminjaman sarana & prasarana kelurahan untuk kegiatan kemasyarakatan tidak dipungut biaya retribusi.</li>
                 <li>Barang inventaris hanya diperuntukkan untuk kegiatan non-komersial dan sosial kemasyarakatan.</li>
                 <li>Peminjam bertanggung jawab penuh atas kebersihan, keutuhan, dan keamanan barang selama masa peminjaman.</li>
                 <li>Pengambilan dan pengembalian barang dilakukan mandiri di Kantor Kelurahan Poris Jaya pada jam operasional kerja.</li>

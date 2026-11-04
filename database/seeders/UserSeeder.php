@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
     {
         $users = [
             [
-                'name' => 'Administrator Poris Jaya',
+                'name' => 'Administrator Sistem',
                 'email' => 'admin@porisjaya.go.id',
                 'password' => Hash::make('password123'),
                 'role_id' => 1,
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
                 'is_aktif' => true,
             ],
             [
-                'name' => 'Ahmad Fauzi (Petugas Layanan)',
+                'name' => 'Ahmad Fauzi',
                 'email' => 'petugas@porisjaya.go.id',
                 'password' => Hash::make('password123'),
                 'role_id' => 2,
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
                 'is_aktif' => true,
             ],
             [
-                'name' => 'Budi Santoso (Warga)',
+                'name' => 'Budi Santoso',
                 'email' => 'warga@porisjaya.go.id',
                 'password' => Hash::make('password123'),
                 'role_id' => 3,
@@ -51,7 +51,7 @@ class UserSeeder extends Seeder
                 'is_aktif' => true,
             ],
             [
-                'name' => 'H. Saiful Anwar, S.Sos, M.Si (Lurah)',
+                'name' => 'H. Saiful Anwar, S.Sos, M.Si',
                 'email' => 'lurah@porisjaya.go.id',
                 'password' => Hash::make('password123'),
                 'role_id' => 4,
@@ -60,6 +60,42 @@ class UserSeeder extends Seeder
                 'alamat' => 'Kantor Kelurahan Poris Jaya, Batuceper, Kota Tangerang',
                 'rt' => '001',
                 'rw' => '001',
+                'is_aktif' => true,
+            ],
+            [
+                'name' => 'H. Hendra Wijaya',
+                'email' => 'rtrw@porisjaya.go.id',
+                'password' => Hash::make('password123'),
+                'role_id' => 5,
+                'nik' => '3671010505780005',
+                'no_hp' => '081288776655',
+                'alamat' => 'Sekretariat RW 005, Komplek Poris Indah Blok C1 No. 1, Poris Jaya',
+                'rt' => null,
+                'rw' => '005',
+                'is_aktif' => true,
+            ],
+            [
+                'name' => 'Bambang Sutrisno',
+                'email' => 'rt@porisjaya.go.id',
+                'password' => Hash::make('password123'),
+                'role_id' => 5,
+                'nik' => '3671010404800004',
+                'no_hp' => '081299887766',
+                'alamat' => 'Pos RT 004 / RW 005, Komplek Poris Indah Blok C4 No. 3, Poris Jaya',
+                'rt' => '004',
+                'rw' => '005',
+                'is_aktif' => true,
+            ],
+            [
+                'name' => 'Siti Rahmawati',
+                'email' => 'warga2@porisjaya.go.id',
+                'password' => Hash::make('password123'),
+                'role_id' => 3,
+                'nik' => '3671010202960008',
+                'no_hp' => '081355667788',
+                'alamat' => 'Komplek Poris Indah Blok A2 No. 8, Poris Jaya',
+                'rt' => '002',
+                'rw' => '005',
                 'is_aktif' => true,
             ],
         ];

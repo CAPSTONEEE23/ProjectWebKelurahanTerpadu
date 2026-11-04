@@ -30,9 +30,9 @@ class RegisterController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'nik' => ['required', 'string', 'digits:16', 'unique:users,nik'],
+            'nik' => ['required', 'string', 'digits:16', 'unique:m_users,nik'],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:m_users,email'],
             'no_hp' => ['required', 'string', 'min:10', 'max:15'],
             'alamat' => ['required', 'string', 'max:500'],
             'rt' => ['required', 'string', 'max:5'],

@@ -148,7 +148,10 @@
                             <td class="py-3.5 px-4 text-center">
                                 @if($tab === 'arsip')
                                     <form action="{{ route('petugas.peminjaman.inventaris.restore', $b->id) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Pulihkan aset fasilitas {{ $b->nama_barang }} ke daftar aktif?')">
+                                          data-confirm-title="Pulihkan Aset Fasilitas?"
+                                          data-confirm-message="Aset {{ $b->nama_barang }} akan dikembalikan ke daftar inventaris aktif dan dapat dipinjam kembali oleh warga."
+                                          data-confirm-btn="Ya, Pulihkan Aset"
+                                          data-confirm-type="primary">
                                         @csrf
                                         <button type="submit"
                                                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs shadow-2xs transition">
@@ -164,7 +167,10 @@
                                             <span>Edit</span>
                                         </button>
                                         <form action="{{ route('petugas.peminjaman.inventaris.destroy', $b->id) }}" method="POST" class="inline"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin mengarsipkan (soft delete) aset {{ $b->nama_barang }}? Riwayat peminjaman tetap tersimpan aman.')">
+                                              data-confirm-title="Arsipkan Aset Inventaris?"
+                                              data-confirm-message="Aset {{ $b->nama_barang }} akan dipindahkan ke tab arsip dan dinonaktifkan dari katalog peminjaman. Riwayat peminjaman sebelumnya tetap tersimpan."
+                                              data-confirm-btn="Ya, Arsipkan Aset"
+                                              data-confirm-type="warning">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"

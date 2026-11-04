@@ -11,11 +11,12 @@ class PengaduanMasyarakat extends Model
 {
     use HasFactory;
 
-    protected $table = 'pengaduan_masyarakat';
+    protected $table = 't_pengaduan_masyarakat';
 
     protected $fillable = [
         'nomor_pengaduan',
         'user_id',
+        'kategori_pengaduan_id',
         'judul_pengaduan',
         'kategori',
         'isi_laporan',
@@ -41,9 +42,34 @@ class PengaduanMasyarakat extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function kategoriPengaduan(): BelongsTo
+    {
+        return $this->belongsTo(KategoriPengaduan::class, 'kategori_pengaduan_id');
+    }
+
     public function tindakLanjut(): HasMany
     {
         return $this->hasMany(TindakLanjutPengaduan::class, 'pengaduan_masyarakat_id')->latest();
+    }
+
+    public function dokumenLampiran(): HasMany
+    {
+        return $this->hasMany(DokumenPengaduan::class, 'pengaduan_masyarakat_id')->latest();
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (PengaduanMasyarakat $pengaduan) {
+            try {
+                if (!empty($pengaduan->kategori) && empty($pengaduan->kategori_pengaduan_id)) {
+                    $kat = KategoriPengaduan::where('nama_kategori', $pengaduan->kategori)->first();
+                    if ($kat) {
+                        $pengaduan->kategori_pengaduan_id = $kat->id;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        });
     }
 
     public function getStatusBadgeAttribute(): string

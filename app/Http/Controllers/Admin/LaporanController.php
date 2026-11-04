@@ -31,8 +31,8 @@ class LaporanController extends Controller
             'pengaduan_proses' => PengaduanMasyarakat::whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
 
             'total_peminjaman' => PeminjamanInventaris::count(),
-            'peminjaman_selesai' => PeminjamanInventaris::where('status', 'Selesai')->count(),
-            'peminjaman_aktif' => PeminjamanInventaris::whereIn('status', ['Menunggu', 'Disetujui', 'Dipinjam'])->count(),
+            'peminjaman_selesai' => PeminjamanInventaris::where('status', 'Dikembalikan')->count(),
+            'peminjaman_aktif' => PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count(),
         ];
 
         return view('admin.laporan.index', compact('stats', 'pengaturan'));
@@ -169,13 +169,13 @@ class LaporanController extends Controller
             $query->whereDate('tanggal_mulai', '>=', $request->start_date);
         }
         if ($request->filled('end_date')) {
-            $query->whereDate('tanggal_selesai', '<=', $request->end_date);
+            $query->whereDate('tanggal_selesai_rencana', '<=', $request->end_date);
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
         if ($request->filled('barang_id')) {
-            $query->where('barang_id', $request->barang_id);
+            $query->where('barang_inventaris_id', $request->barang_id);
         }
 
         $peminjaman = $query->paginate(15)->withQueryString();
@@ -195,23 +195,23 @@ class LaporanController extends Controller
             $query->whereDate('tanggal_mulai', '>=', $request->start_date);
         }
         if ($request->filled('end_date')) {
-            $query->whereDate('tanggal_selesai', '<=', $request->end_date);
+            $query->whereDate('tanggal_selesai_rencana', '<=', $request->end_date);
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
         if ($request->filled('barang_id')) {
-            $query->where('barang_id', $request->barang_id);
+            $query->where('barang_inventaris_id', $request->barang_id);
         }
 
         $items = $query->get();
 
         $rekapStatus = [
             'Total' => $items->count(),
-            'Selesai' => $items->where('status', 'Selesai')->count(),
-            'Dipinjam' => $items->where('status', 'Dipinjam')->count(),
+            'Selesai' => $items->where('status', 'Dikembalikan')->count(),
+            'Dipinjam' => $items->where('status', 'Sedang Dipinjam')->count(),
             'Disetujui' => $items->where('status', 'Disetujui')->count(),
-            'Menunggu' => $items->where('status', 'Menunggu')->count(),
+            'Menunggu' => $items->where('status', 'Diajukan')->count(),
             'Ditolak' => $items->where('status', 'Ditolak')->count(),
         ];
 

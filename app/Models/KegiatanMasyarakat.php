@@ -10,9 +10,11 @@ class KegiatanMasyarakat extends Model
 {
     use HasFactory;
 
-    protected $table = 'kegiatan_masyarakat';
+    protected $table = 't_kegiatan_masyarakat';
 
     protected $fillable = [
+        'kategori_kegiatan_id',
+        'kategori',
         'nama_kegiatan',
         'slug',
         'deskripsi',
@@ -37,6 +39,26 @@ class KegiatanMasyarakat extends Model
     public function penulis(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penulis_id');
+    }
+
+    public function kategoriKegiatan(): BelongsTo
+    {
+        return $this->belongsTo(KategoriKegiatan::class, 'kategori_kegiatan_id');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (KegiatanMasyarakat $kegiatan) {
+            try {
+                if (!empty($kegiatan->kategori) && empty($kegiatan->kategori_kegiatan_id)) {
+                    $kat = KategoriKegiatan::where('nama_kategori', $kegiatan->kategori)->first();
+                    if ($kat) {
+                        $kegiatan->kategori_kegiatan_id = $kat->id;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        });
     }
 }
 

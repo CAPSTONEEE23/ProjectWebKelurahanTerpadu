@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -52,6 +53,12 @@ class LoginController extends Controller
 
             $request->session()->regenerate();
 
+            AuditLog::catat(
+                'Login ke Sistem',
+                'Autentikasi',
+                "Pengguna {$user->name} ({$user->email}) berhasil masuk sebagai " . ($user->role->nama_role ?? 'warga')
+            );
+
             return $this->redirectBasedOnRole($user)
                 ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
@@ -66,6 +73,14 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            AuditLog::catat(
+                'Logout dari Sistem',
+                'Autentikasi',
+                'Pengguna ' . Auth::user()->name . ' keluar dari sesi aplikasi.'
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
@@ -80,9 +95,11 @@ class LoginController extends Controller
     protected function redirectBasedOnRole($user)
     {
         return match ($user->role->nama_role ?? 'warga') {
-            'admin' => redirect()->route('admin.dashboard'),
+            'admin'   => redirect()->route('admin.dashboard'),
             'petugas' => redirect()->route('petugas.dashboard'),
-            default => redirect()->route('warga.dashboard'),
+            'lurah'   => redirect()->route('lurah.dashboard'),
+            'rt_rw'   => redirect()->route('rtrw.dashboard'),
+            default   => redirect()->route('warga.dashboard'),
         };
     }
 }

@@ -65,6 +65,21 @@
                     </div>
                 @endif
 
+                @if($hasilPermohonan->status === 'Selesai' && $hasilPermohonan->arsipSurat)
+                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                        <div class="space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-200/70 text-emerald-900 font-extrabold text-[10px] uppercase tracking-wider">Dokumen Resmi Terbit</span>
+                            <p class="font-bold text-slate-900 text-sm">Nomor Surat: <span class="font-mono">{{ $hasilPermohonan->arsipSurat->nomor_surat_resmi }}</span></p>
+                            <p class="text-emerald-800">Kode Verifikasi QR: <strong class="font-mono">{{ $hasilPermohonan->arsipSurat->kode_verifikasi }}</strong> &bull; Ditandatangani oleh {{ $hasilPermohonan->arsipSurat->penandatangan_nama }}</p>
+                        </div>
+                        <a href="{{ route('verifikasi.surat', $hasilPermohonan->arsipSurat->kode_verifikasi) }}"
+                           class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition shrink-0">
+                            <span>Verifikasi Keaslian Surat</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        </a>
+                    </div>
+                @endif
+
                 <!-- Timeline Riwayat -->
                 <div class="space-y-3 pt-2">
                     <h3 class="text-sm font-bold text-blue-950">Riwayat Perkembangan Berkas</h3>

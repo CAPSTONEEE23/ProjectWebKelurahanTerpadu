@@ -10,7 +10,7 @@ class AuditLog extends Model
 {
     use HasFactory;
 
-    protected $table = 'audit_logs';
+    protected $table = 't_audit_logs';
 
     protected $fillable = [
         'user_id',

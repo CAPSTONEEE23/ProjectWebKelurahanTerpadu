@@ -15,6 +15,7 @@ class KegiatanSeeder extends Seeder
 
         $kegiatan = [
             [
+                'kategori'         => 'Gotong Royong & Lingkungan',
                 'nama_kegiatan'    => 'Kerja Bakti Massal Kebersihan Lingkungan dan Saluran Drainase',
                 'deskripsi'        => 'Kegiatan gotong royong membersihkan saluran air dan pembersihan jalan lingkungan menjelang musim penghujan. Seluruh warga RW 01 s.d RW 08 diharapkan berpartisipasi dengan membawa peralatan kerja bakti masing-masing.',
                 'tanggal_kegiatan' => now()->addDays(3)->toDateString(),
@@ -25,6 +26,7 @@ class KegiatanSeeder extends Seeder
                 'is_publikasi'     => true,
             ],
             [
+                'kategori'         => 'Kesehatan & Posyandu',
                 'nama_kegiatan'    => 'Layanan Posyandu Balita & Lansia Terpadu Dahlia',
                 'deskripsi'        => 'Pemeriksaan kesehatan rutin bulanan balita (penimbangan, imunisasi tambahan, pemberian vitamin A) dan skrining kesehatan lansia (tekanan darah, gula darah). Disediakan makanan tambahan (PMT) bergizi.',
                 'tanggal_kegiatan' => now()->addDays(7)->toDateString(),
@@ -35,6 +37,7 @@ class KegiatanSeeder extends Seeder
                 'is_publikasi'     => true,
             ],
             [
+                'kategori'         => 'Sosialisasi & Pelayanan',
                 'nama_kegiatan'    => 'Sosialisasi Administrasi Kependudukan Digital & Identitas Kependudukan Digital (IKD)',
                 'deskripsi'        => 'Sosialisasi dan pendampingan aktivasi aplikasi IKD (KTP Digital) di smartphone bagi warga Poris Jaya bekerja sama dengan Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang.',
                 'tanggal_kegiatan' => now()->addDays(12)->toDateString(),

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\DokumenPengaduan;
 use App\Models\PengaduanMasyarakat;
 use App\Models\TindakLanjutPengaduan;
 use App\Models\User;
@@ -19,7 +20,7 @@ class PengaduanSeeder extends Seeder
         }
 
         // 1. Aduan Baru (Diajukan)
-        PengaduanMasyarakat::updateOrCreate(
+        $aduan1 = PengaduanMasyarakat::updateOrCreate(
             ['nomor_pengaduan' => 'ADU-202610-0001'],
             [
                 'user_id' => $warga->id,
@@ -32,6 +33,21 @@ class PengaduanSeeder extends Seeder
                 'status' => 'Diajukan',
                 'is_anonim' => false,
                 'created_at' => now()->subHours(5),
+            ]
+        );
+
+        DokumenPengaduan::updateOrCreate(
+            [
+                'pengaduan_masyarakat_id' => $aduan1->id,
+                'nama_file_asli'          => 'foto_lampu_pju_padam_rw03.jpg',
+            ],
+            [
+                'diunggah_oleh'          => $warga->id,
+                'jenis_dokumen_lampiran' => 'Bukti Laporan Awal',
+                'path_file'              => 'pengaduan/ADU-202610-0001/bukti_pju_padam.jpg',
+                'ukuran_file'            => 425984,
+                'tipe_mime'              => 'image/jpeg',
+                'keterangan'             => 'Foto kondisi tiang lampu PJU yang padam di malam hari.',
             ]
         );
 
@@ -105,6 +121,21 @@ class PengaduanSeeder extends Seeder
                 'status_pengaduan' => 'Selesai',
                 'keterangan' => 'Seluruh tumpukan sampah liar telah diangkut menggunakan truk armada DLH. Lokasi telah dipasang spanduk larangan pembuangan sampah berkoordinasi dengan pengurus RT setempat.',
                 'created_at' => now()->subDay(),
+            ]
+        );
+
+        DokumenPengaduan::updateOrCreate(
+            [
+                'pengaduan_masyarakat_id' => $aduan3->id,
+                'nama_file_asli'          => 'bukti_angkut_sampah_dlh_selesai.jpg',
+            ],
+            [
+                'diunggah_oleh'          => $petugas->id,
+                'jenis_dokumen_lampiran' => 'Bukti Tindak Lanjut Petugas',
+                'path_file'              => 'pengaduan/ADU-202610-0003/tindak_lanjut/bukti_bersih.jpg',
+                'ukuran_file'            => 612352,
+                'tipe_mime'              => 'image/jpeg',
+                'keterangan'             => 'Dokumentasi setelah pengangkutan sampah selesai dilakukan bersama petugas DLH.',
             ]
         );
 

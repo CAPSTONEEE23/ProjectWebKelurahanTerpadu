@@ -10,7 +10,7 @@ class JenisLayanan extends Model
 {
     use HasFactory;
 
-    protected $table = 'jenis_layanan';
+    protected $table = 'm_jenis_layanan';
 
     protected $fillable = [
         'kode_layanan',
@@ -20,6 +20,7 @@ class JenisLayanan extends Model
         'estimasi_hari',
         'biaya',
         'perlu_persetujuan_lurah',
+        'perlu_pengantar_rt_rw',
         'icon',
         'is_aktif',
     ];
@@ -29,6 +30,7 @@ class JenisLayanan extends Model
         return [
             'is_aktif' => 'boolean',
             'perlu_persetujuan_lurah' => 'boolean',
+            'perlu_pengantar_rt_rw' => 'boolean',
             'biaya' => 'decimal:2',
             'estimasi_hari' => 'integer',
         ];

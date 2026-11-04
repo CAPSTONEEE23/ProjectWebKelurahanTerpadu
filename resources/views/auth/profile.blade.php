@@ -2,6 +2,8 @@
     $layout = match($roleName) {
         'admin' => 'layouts.admin',
         'petugas' => 'layouts.petugas',
+        'lurah' => 'layouts.lurah',
+        'rt_rw' => 'layouts.rtrw',
         default => 'layouts.warga',
     };
 @endphp

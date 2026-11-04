@@ -10,7 +10,7 @@ class RiwayatStatusPermohonan extends Model
 {
     use HasFactory;
 
-    protected $table = 'riwayat_status_permohonan';
+    protected $table = 't_riwayat_status_permohonan';
 
     protected $fillable = [
         'permohonan_layanan_id',

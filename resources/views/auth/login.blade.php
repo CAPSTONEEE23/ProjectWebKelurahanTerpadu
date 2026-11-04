@@ -59,15 +59,29 @@
             </span>
             <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="fillCredentials('admin@porisjaya.go.id', 'password123')"
-                    class="p-2 text-center rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-xs font-bold transition-all">
+                    class="p-2 text-center rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-xs font-bold transition-all cursor-pointer">
                     Admin
                 </button>
+                <button type="button" onclick="fillCredentials('lurah@porisjaya.go.id', 'password123')"
+                    class="p-2 text-center rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition-all cursor-pointer">
+                    Lurah
+                </button>
                 <button type="button" onclick="fillCredentials('petugas@porisjaya.go.id', 'password123')"
-                    class="p-2 text-center rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-bold transition-all">
+                    class="p-2 text-center rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-bold transition-all cursor-pointer">
                     Petugas
                 </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="fillCredentials('rt@porisjaya.go.id', 'password123')"
+                    class="p-2 text-center rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold transition-all cursor-pointer">
+                    Ketua RT 004
+                </button>
+                <button type="button" onclick="fillCredentials('rtrw@porisjaya.go.id', 'password123')"
+                    class="p-2 text-center rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-bold transition-all cursor-pointer">
+                    Ketua RW 005
+                </button>
                 <button type="button" onclick="fillCredentials('warga@porisjaya.go.id', 'password123')"
-                    class="p-2 text-center rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-bold transition-all">
+                    class="p-2 text-center rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer">
                     Warga
                 </button>
             </div>

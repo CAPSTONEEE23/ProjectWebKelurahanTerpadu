@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth;
+use App\Http\Controllers\Lurah;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Petugas;
 use App\Http\Controllers\Portal;
+use App\Http\Controllers\RtRw;
+use App\Http\Controllers\SuratResmiController;
 use App\Http\Controllers\Warga;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +29,7 @@ Route::get('/profil/program-kegiatan', [Portal\HomeController::class, 'programKe
 Route::get('/layanan', [Portal\LayananPublikController::class, 'index'])->name('layanan.index');
 Route::get('/layanan/{slug}', [Portal\LayananPublikController::class, 'show'])->name('layanan.show');
 Route::get('/tracking', [Portal\HomeController::class, 'tracking'])->name('tracking');
+Route::get('/verifikasi-surat/{kode?}', [SuratResmiController::class, 'verifikasiPublik'])->name('verifikasi.surat');
 
 // Informasi & Konten
 Route::get('/berita', [Portal\HomeController::class, 'berita'])->name('berita');
@@ -51,6 +56,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [Auth\ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [Auth\ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [Auth\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Notifikasi In-App
+    Route::get('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+
+    // Cetak Dokumen Surat Resmi Ber-QR Code & Tanda Terima Lintas Peran
+    Route::get('/surat-resmi/{nomor_tiket}/cetak', [SuratResmiController::class, 'cetakSuratResmi'])->name('surat.cetak-resmi');
+    Route::get('/surat-resmi/{nomor_tiket}/tanda-terima', [SuratResmiController::class, 'tandaTerima'])->name('surat.tanda-terima');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Pusat Rekapitulasi & Laporan Eksekutif (Admin, Lurah, & Petugas)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:admin,lurah,petugas'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/permohonan', [Admin\LaporanController::class, 'permohonan'])->name('laporan.permohonan');
+    Route::get('/laporan/permohonan/cetak', [Admin\LaporanController::class, 'cetakPermohonan'])->name('laporan.permohonan.cetak');
+    Route::get('/laporan/pengaduan', [Admin\LaporanController::class, 'pengaduan'])->name('laporan.pengaduan');
+    Route::get('/laporan/pengaduan/cetak', [Admin\LaporanController::class, 'cetakPengaduan'])->name('laporan.pengaduan.cetak');
+    Route::get('/laporan/peminjaman', [Admin\LaporanController::class, 'peminjaman'])->name('laporan.peminjaman');
+    Route::get('/laporan/peminjaman/cetak', [Admin\LaporanController::class, 'cetakPeminjaman'])->name('laporan.peminjaman.cetak');
 });
 
 /*
@@ -78,15 +106,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/layanan/{layanan}/syarat', [Admin\LayananController::class, 'storeSyarat'])->name('layanan.syarat.store');
     Route::delete('/syarat/{syarat}', [Admin\LayananController::class, 'destroySyarat'])->name('layanan.syarat.destroy');
 
-    // Pusat Rekapitulasi & Laporan Eksekutif
-    Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
-    Route::get('/laporan/permohonan', [Admin\LaporanController::class, 'permohonan'])->name('laporan.permohonan');
-    Route::get('/laporan/permohonan/cetak', [Admin\LaporanController::class, 'cetakPermohonan'])->name('laporan.permohonan.cetak');
-    Route::get('/laporan/pengaduan', [Admin\LaporanController::class, 'pengaduan'])->name('laporan.pengaduan');
-    Route::get('/laporan/pengaduan/cetak', [Admin\LaporanController::class, 'cetakPengaduan'])->name('laporan.pengaduan.cetak');
-    Route::get('/laporan/peminjaman', [Admin\LaporanController::class, 'peminjaman'])->name('laporan.peminjaman');
-    Route::get('/laporan/peminjaman/cetak', [Admin\LaporanController::class, 'cetakPeminjaman'])->name('laporan.peminjaman.cetak');
-
     // CMS Berita & Pengumuman Portal
     Route::get('/berita', [Admin\BeritaController::class, 'index'])->name('berita.index');
     Route::get('/berita/create', [Admin\BeritaController::class, 'create'])->name('berita.create');
@@ -98,6 +117,68 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Pengaturan Identitas & Profil Kelurahan
     Route::get('/pengaturan', [Admin\PengaturanController::class, 'index'])->name('pengaturan.index');
     Route::put('/pengaturan', [Admin\PengaturanController::class, 'update'])->name('pengaturan.update');
+
+    // Audit Log Aktivitas Sistem
+    Route::get('/audit-log', [Admin\AuditLogController::class, 'index'])->name('audit-log.index');
+
+    // Master Wilayah Administratif RW & RT (m_wilayah_rw & m_wilayah_rt)
+    Route::get('/wilayah', [Admin\WilayahController::class, 'index'])->name('wilayah.index');
+    Route::post('/wilayah/rw', [Admin\WilayahController::class, 'storeRw'])->name('wilayah.rw.store');
+    Route::put('/wilayah/rw/{rw}', [Admin\WilayahController::class, 'updateRw'])->name('wilayah.rw.update');
+    Route::delete('/wilayah/rw/{rw}', [Admin\WilayahController::class, 'destroyRw'])->name('wilayah.rw.destroy');
+    Route::post('/wilayah/rt', [Admin\WilayahController::class, 'storeRt'])->name('wilayah.rt.store');
+    Route::put('/wilayah/rt/{rt}', [Admin\WilayahController::class, 'updateRt'])->name('wilayah.rt.update');
+    Route::delete('/wilayah/rt/{rt}', [Admin\WilayahController::class, 'destroyRt'])->name('wilayah.rt.destroy');
+
+    // Master Referensi Kategori, Kamus Dokumen, & Matriks RBAC Hak Akses
+    Route::get('/referensi', [Admin\ReferensiController::class, 'index'])->name('referensi.index');
+    Route::post('/referensi/kategori-pengaduan', [Admin\ReferensiController::class, 'storeKategoriPengaduan'])->name('referensi.pengaduan.store');
+    Route::put('/referensi/kategori-pengaduan/{kategori}', [Admin\ReferensiController::class, 'updateKategoriPengaduan'])->name('referensi.pengaduan.update');
+    Route::delete('/referensi/kategori-pengaduan/{kategori}', [Admin\ReferensiController::class, 'destroyKategoriPengaduan'])->name('referensi.pengaduan.destroy');
+
+    Route::post('/referensi/kategori-inventaris', [Admin\ReferensiController::class, 'storeKategoriInventaris'])->name('referensi.inventaris.store');
+    Route::put('/referensi/kategori-inventaris/{kategori}', [Admin\ReferensiController::class, 'updateKategoriInventaris'])->name('referensi.inventaris.update');
+    Route::delete('/referensi/kategori-inventaris/{kategori}', [Admin\ReferensiController::class, 'destroyKategoriInventaris'])->name('referensi.inventaris.destroy');
+
+    Route::post('/referensi/kategori-kegiatan', [Admin\ReferensiController::class, 'storeKategoriKegiatan'])->name('referensi.kegiatan.store');
+    Route::put('/referensi/kategori-kegiatan/{kategori}', [Admin\ReferensiController::class, 'updateKategoriKegiatan'])->name('referensi.kegiatan.update');
+    Route::delete('/referensi/kategori-kegiatan/{kategori}', [Admin\ReferensiController::class, 'destroyKategoriKegiatan'])->name('referensi.kegiatan.destroy');
+
+    Route::post('/referensi/kategori-berita', [Admin\ReferensiController::class, 'storeKategoriBerita'])->name('referensi.berita.store');
+    Route::put('/referensi/kategori-berita/{kategori}', [Admin\ReferensiController::class, 'updateKategoriBerita'])->name('referensi.berita.update');
+    Route::delete('/referensi/kategori-berita/{kategori}', [Admin\ReferensiController::class, 'destroyKategoriBerita'])->name('referensi.berita.destroy');
+
+    Route::post('/referensi/jenis-dokumen', [Admin\ReferensiController::class, 'storeJenisDokumen'])->name('referensi.dokumen.store');
+    Route::put('/referensi/jenis-dokumen/{dokumen}', [Admin\ReferensiController::class, 'updateJenisDokumen'])->name('referensi.dokumen.update');
+    Route::delete('/referensi/jenis-dokumen/{dokumen}', [Admin\ReferensiController::class, 'destroyJenisDokumen'])->name('referensi.dokumen.destroy');
+
+    Route::put('/referensi/rbac', [Admin\ReferensiController::class, 'updateRoleHakAkses'])->name('referensi.rbac.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Area Pejabat Lurah
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:lurah'])->prefix('lurah')->name('lurah.')->group(function () {
+    Route::get('/dashboard', [Lurah\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/permohonan', [Lurah\PermohonanController::class, 'index'])->name('permohonan.index');
+    Route::get('/permohonan/{nomor_tiket}', [Lurah\PermohonanController::class, 'show'])->name('permohonan.show');
+    Route::put('/permohonan/{nomor_tiket}/keputusan', [Lurah\PermohonanController::class, 'keputusan'])->name('permohonan.keputusan');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Area Mitra Kewilayahan Pengurus RT / RW
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:rt_rw'])->prefix('rt-rw')->name('rtrw.')->group(function () {
+    Route::get('/dashboard', [RtRw\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/permohonan', [RtRw\DashboardController::class, 'permohonanIndex'])->name('permohonan.index');
+    Route::get('/permohonan/{nomor_tiket}', [RtRw\DashboardController::class, 'permohonanShow'])->name('permohonan.show');
+    Route::put('/permohonan/{nomor_tiket}/rekomendasi', [RtRw\DashboardController::class, 'permohonanRekomendasi'])->name('permohonan.rekomendasi');
+    Route::get('/pengaduan', [RtRw\DashboardController::class, 'pengaduanIndex'])->name('pengaduan.index');
+    Route::get('/warga', [RtRw\DashboardController::class, 'wargaIndex'])->name('warga.index');
 });
 
 /*

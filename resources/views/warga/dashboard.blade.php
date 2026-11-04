@@ -39,28 +39,30 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         
         {{-- Permohonan Aktif --}}
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-300 transition-all flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#144272] flex items-center justify-center shrink-0">
+        <a href="{{ route('warga.permohonan.index', ['status' => 'Diajukan']) }}"
+           class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition-all flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#144272] group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Permohonan Aktif</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-[#144272] transition">Permohonan Aktif</p>
                 <p class="text-2xl font-extrabold text-[#0a2647]">{{ $permohonanAktif }}</p>
-                <p class="text-[10px] text-slate-500">Antrean & proses verifikasi</p>
+                <p class="text-[10px] text-slate-500">Antrean & proses verifikasi &rarr;</p>
             </div>
-        </div>
+        </a>
 
         {{-- Surat Selesai Diterbitkan --}}
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-emerald-300 transition-all flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+        <a href="{{ route('warga.permohonan.index', ['status' => 'Selesai']) }}"
+           class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all flex items-center gap-4 group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Surat Selesai</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-emerald-700 transition">Surat Selesai</p>
                 <p class="text-2xl font-extrabold text-emerald-700">{{ $permohonanSelesai }}</p>
-                <p class="text-[10px] text-slate-500">Dokumen telah terbit</p>
+                <p class="text-[10px] text-slate-500">Dokumen telah terbit &rarr;</p>
             </div>
-        </div>
+        </a>
 
         {{-- Pengaduan Warga --}}
         <a href="{{ route('warga.pengaduan.index') }}"
@@ -90,101 +92,27 @@
 
     </div>
 
-    {{-- 3 Kartu Aksi Cepat Terpadu --}}
-    <div class="space-y-3">
-        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0a2647] flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Aksi Layanan Kelurahan Terpadu
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
-            {{-- Modul 1: Pelayanan Surat --}}
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs hover:border-[#144272]/40 transition-all flex flex-col justify-between group">
-                <div class="space-y-3">
-                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#144272] flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    </div>
-                    <div>
-                        <h4 class="text-base font-bold text-slate-900 group-hover:text-[#144272] transition">Pengajuan Surat Online</h4>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Ajukan surat pengantar SKCK, keterangan domisili, keterangan usaha (SKU), tidak mampu (SKTM), dll secara mandiri.
-                        </p>
-                    </div>
-                </div>
-                <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] font-semibold text-emerald-600">Gratis & Resmi</span>
-                    <a href="{{ route('warga.permohonan.create') }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#144272] hover:text-emerald-600 transition">
-                        Ajukan Sekarang &rarr;
-                    </a>
-                </div>
-            </div>
-
-            {{-- Modul 2: Pengaduan Warga --}}
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs hover:border-indigo-400 hover:shadow-sm transition-all flex flex-col justify-between group">
-                <div class="space-y-3">
-                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h4 class="text-base font-bold text-slate-900 group-hover:text-indigo-700 transition">Pengaduan Masyarakat</h4>
-                            <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Laporkan permasalahan lingkungan di sekitar RW Anda seperti jalan rusak, tumpukan sampah, atau gangguan ketertiban.
-                        </p>
-                    </div>
-                </div>
-                <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between">
-                    <a href="{{ route('warga.pengaduan.index') }}" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
-                        Riwayat Aduan
-                    </a>
-                    <a href="{{ route('warga.pengaduan.create') }}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:text-indigo-900 transition">
-                        Buat Aduan &rarr;
-                    </a>
-                </div>
-            </div>
-
-            {{-- Modul 3: Peminjaman Inventaris --}}
-            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs hover:border-amber-400 hover:shadow-sm transition-all flex flex-col justify-between group">
-                <div class="space-y-3">
-                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h4 class="text-base font-bold text-slate-900 group-hover:text-amber-700 transition">Peminjaman Fasilitas</h4>
-                            <span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Fasilitas inventaris kelurahan seperti tenda, kursi, sound system, atau ruang serbaguna untuk keperluan kegiatan warga.
-                        </p>
-                    </div>
-                </div>
-                <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between">
-                    <a href="{{ route('warga.peminjaman.katalog') }}" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition">
-                        Katalog Fasilitas
-                    </a>
-                    <a href="{{ route('warga.peminjaman.create') }}" class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-900 transition">
-                        Pinjam Fasilitas &rarr;
-                    </a>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
     {{-- Bagian Permohonan Surat Terkini Saya --}}
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="px-6 py-4.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h3 class="text-sm font-extrabold text-[#0a2647]">Permohonan Surat Terkini</h3>
+                <h3 class="text-sm font-extrabold text-[#0a2647] flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#144272]"></span>
+                    Permohonan Surat Terkini Saya
+                </h3>
                 <p class="text-xs text-slate-500">Status perkembangan pengajuan surat keterangan Anda</p>
             </div>
-            <a href="{{ route('warga.permohonan.index') }}" class="text-xs font-bold text-[#144272] hover:text-emerald-600 transition flex items-center gap-1">
-                <span>Lihat Semua Permohonan</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('warga.permohonan.create') }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    <span>Ajukan Surat Baru</span>
+                </a>
+                <span class="text-slate-300">|</span>
+                <a href="{{ route('warga.permohonan.index') }}" class="text-xs font-bold text-[#144272] hover:text-emerald-600 transition flex items-center gap-1">
+                    <span>Lihat Semua</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
         </div>
 
         @if($permohonanTerbaru->count() > 0)
@@ -195,7 +123,8 @@
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">No. Tiket</th>
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Jenis Layanan Surat</th>
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Tanggal Pengajuan</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status Berkas</th>
+                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Pengantar RT/RW</th>
+                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status Kelurahan</th>
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px] text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -211,6 +140,11 @@
                                 </td>
                                 <td class="py-3.5 px-6 text-slate-500">
                                     {{ $p->created_at->translatedFormat('d M Y, H:i') }} WIB
+                                </td>
+                                <td class="py-3.5 px-6">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $p->rekomendasi_rt_rw_badge }}">
+                                        {{ $p->label_pengantar_wilayah }}
+                                    </span>
                                 </td>
                                 <td class="py-3.5 px-6">
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $p->status_badge }}">
@@ -410,7 +344,7 @@
                 </div>
                 <h4 class="text-sm font-bold text-slate-800">Belum Ada Peminjaman Fasilitas Aktif</h4>
                 <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                    Kelurahan Poris Jaya menyediakan fasilitas tenda kerucut, kursi lipat, sound system, hingga aula serbaguna gratis untuk kegiatan sosial kemasyarakatan Anda.
+                    Kelurahan Poris Jaya menyediakan fasilitas tenda kerucut, kursi lipat, perangkat audio, hingga aula serbaguna untuk kegiatan sosial kemasyarakatan warga.
                 </p>
                 <div class="pt-1.5">
                     <a href="{{ route('warga.peminjaman.katalog') }}"
@@ -421,39 +355,6 @@
                 </div>
             </div>
         @endif
-    </div>
-
-    {{-- Akses Cepat Katalog Layanan Surat Populer --}}
-    <div class="space-y-3">
-        <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0a2647] flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#144272]"></span>
-                Layanan Surat yang Sering Dibutuhkan Warga
-            </h3>
-            <a href="{{ route('warga.permohonan.create') }}" class="text-xs font-bold text-[#144272] hover:text-emerald-600 transition">
-                Lihat Semua ({{ count($layananPopuler) }}+ Layanan) &rarr;
-            </a>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach($layananPopuler as $item)
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-[#144272]/40 transition-all flex flex-col justify-between group">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#144272]/10 text-[#144272]">{{ $item->kode_layanan }}</span>
-                            <span class="text-[10px] font-medium text-slate-500">Est. {{ $item->estimasi_hari }} hari</span>
-                        </div>
-                        <h4 class="text-sm font-bold text-slate-900 group-hover:text-[#144272] transition">{{ $item->nama_layanan }}</h4>
-                        <p class="text-[11px] text-slate-500 line-clamp-2">{{ $item->deskripsi }}</p>
-                    </div>
-                    <div class="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-[10px] text-emerald-600 font-semibold">Gratis (Rp 0)</span>
-                        <a href="{{ route('warga.permohonan.form', $item->slug) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#144272] hover:text-emerald-600 transition">
-                            Ajukan &rarr;
-                        </a>
-                    </div>
-                </div>
-            @endforeach
-        </div>
     </div>
 
 </div>

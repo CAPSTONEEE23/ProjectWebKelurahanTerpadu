@@ -131,7 +131,11 @@
                             </button>
 
                             @if($u->id !== auth()->id())
-                            <form action="{{ route('admin.users.destroy', $u) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun {{ $u->name }}? Tindakan ini tidak dapat dibatalkan.');">
+                            <form action="{{ route('admin.users.destroy', $u) }}" method="POST" class="inline"
+                                  data-confirm-title="Hapus Akun Pengguna?"
+                                  data-confirm-message="Akun pengguna '{{ $u->name }}' ({{ $u->email }}) akan dihapus dari sistem."
+                                  data-confirm-btn="Ya, Hapus Akun"
+                                  data-confirm-type="danger">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg inline-block transition" title="Hapus Pengguna">

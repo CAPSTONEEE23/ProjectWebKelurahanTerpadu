@@ -1,4 +1,11 @@
-@extends('layouts.admin', ['title' => 'Rekapitulasi Pengaduan Masyarakat'])
+@php
+    $roleLayout = match(auth()->user()->role->nama_role ?? 'admin') {
+        'lurah'   => 'layouts.lurah',
+        'petugas' => 'layouts.petugas',
+        default   => 'layouts.admin',
+    };
+@endphp
+@extends($roleLayout, ['title' => 'Rekapitulasi Pengaduan Masyarakat'])
 
 @section('content')
 <div class="max-w-7xl mx-auto space-y-6">

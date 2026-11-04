@@ -26,7 +26,7 @@
                 </p>
             </div>
             
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <a href="{{ route('warga.permohonan.tanda-terima', $permohonan->nomor_tiket) }}" target="_blank"
                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-[#144272] text-slate-700 hover:text-[#144272] font-bold text-xs shadow-xs transition">
                     <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
@@ -64,14 +64,49 @@
             </p>
         </div>
     @elseif($permohonan->status === 'Selesai')
-        <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
-            <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
-                <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Selamat! Surat Keterangan Anda Telah Selesai Diterbitkan</span>
+        <div class="p-5 sm:p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-4 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 font-extrabold text-sm text-emerald-900">
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Selamat! Dokumen Surat Keterangan Resmi Anda Telah Terbit</span>
+                    </div>
+                    <p class="text-xs text-emerald-800 leading-relaxed">
+                        Anda dapat langsung mengunduh atau mencetak <strong>Surat Keterangan Resmi Ber-QR Code</strong> di bawah ini, atau mengambil salinan fisik berstempel basah di Loket Pelayanan Kantor Kelurahan Poris Jaya.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a href="{{ route('surat.cetak-resmi', $permohonan->nomor_tiket) }}" target="_blank"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Cetak / Unduh Surat Resmi (PDF)</span>
+                    </a>
+                    @if($permohonan->arsipSurat)
+                        <a href="{{ route('verifikasi.surat', $permohonan->arsipSurat->kode_verifikasi) }}" target="_blank"
+                           class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-emerald-100/60 border border-emerald-300 text-emerald-800 font-bold text-xs transition">
+                            <span>Cek Keaslian QR</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    @endif
+                </div>
             </div>
-            <p class="text-xs text-emerald-800 leading-relaxed">
-                Surat fisik yang telah ditandatangani dan dilegalisir dapat diambil di Loket Pelayanan Kantor Kelurahan Poris Jaya pada jam kerja (Senin–Jumat, 08.00–15.00 WIB) dengan menunjukkan <strong>Tanda Terima</strong> ini.
-            </p>
+
+            @if($permohonan->arsipSurat)
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-emerald-200/80 text-xs">
+                    <div class="bg-white/80 p-3 rounded-xl border border-emerald-200/70">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Nomor Register Surat Resmi</span>
+                        <span class="font-mono font-extrabold text-slate-900 mt-0.5 block">{{ $permohonan->arsipSurat->nomor_surat_resmi }}</span>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-emerald-200/70">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Kode Verifikasi Elektronik</span>
+                        <span class="font-mono font-extrabold text-emerald-800 mt-0.5 block">{{ $permohonan->arsipSurat->kode_verifikasi }}</span>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-emerald-200/70">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Pejabat Penandatangan</span>
+                        <span class="font-bold text-slate-900 mt-0.5 block">{{ $permohonan->arsipSurat->penandatangan_nama }}</span>
+                    </div>
+                </div>
+            @endif
         </div>
     @endif
 
@@ -88,6 +123,8 @@
                 'Diajukan' => 1,
                 'Perlu Perbaikan' => 1,
                 'Diverifikasi' => 2,
+                'Menunggu Persetujuan Lurah' => 3,
+                'Disetujui' => 3,
                 'Diproses' => 3,
                 'Selesai' => 4,
                 'Ditolak' => 0,
@@ -183,6 +220,22 @@
                     <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Maksud / Keperluan Surat:</span>
                     <p class="text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-1 leading-relaxed">{{ $permohonan->catatan_pemohon }}</p>
                 </div>
+
+                @if(($permohonan->rekomendasi_rt_rw && $permohonan->rekomendasi_rt_rw !== 'Tidak Diperlukan') || $permohonan->catatan_rt_rw)
+                    <div class="sm:col-span-2 pt-3 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Tahap Pengantar Lingkungan (RT &rarr; RW):</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $permohonan->rekomendasi_rt_rw_badge }}">
+                                {{ $permohonan->label_pengantar_wilayah }}
+                            </span>
+                        </div>
+                        @if($permohonan->catatan_rt_rw)
+                            <p class="text-slate-700 bg-teal-50/60 p-3 rounded-xl border border-teal-200/70 leading-relaxed">
+                                <span class="font-bold text-teal-900">Catatan Ketua RT/RW:</span> "{{ $permohonan->catatan_rt_rw }}"
+                            </p>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
 

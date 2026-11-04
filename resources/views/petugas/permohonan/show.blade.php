@@ -26,14 +26,23 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ route('petugas.permohonan.index') }}"
                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span>Kembali ke Antrean</span>
             </a>
 
-            <a href="{{ route('warga.permohonan.tanda-terima', $permohonan->nomor_tiket) }}" target="_blank"
+            @if(in_array($permohonan->status, ['Disetujui', 'Diproses', 'Selesai']))
+                <a href="{{ route('surat.cetak-resmi', $permohonan->nomor_tiket) }}" target="_blank"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition"
+                   title="Cetak Dokumen Surat Keterangan Resmi Ber-QR Code">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Cetak Surat Resmi (QR)</span>
+                </a>
+            @endif
+
+            <a href="{{ route('surat.tanda-terima', $permohonan->nomor_tiket) }}" target="_blank"
                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-2xs transition"
                title="Buka Cetak Lembar Tanda Terima">
                 <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
@@ -57,7 +66,7 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
                         <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Identitas Pemohon</h2>
                     </div>
-                    <span class="text-[11px] font-mono text-slate-400">ID Warga #{{ $permohonan->pemohon->id ?? '-' }}</span>
+                    <span class="text-[11px] font-mono text-slate-400">Tiket #{{ $permohonan->nomor_tiket }}</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -110,6 +119,33 @@
                             {{ $permohonan->catatan_pemohon ?: 'Tidak ada catatan atau keperluan khusus yang dicantumkan oleh pemohon.' }}
                         </p>
                     </div>
+
+                    @if(($permohonan->rekomendasi_rt_rw && $permohonan->rekomendasi_rt_rw !== 'Tidak Diperlukan') || $permohonan->catatan_rt_rw)
+                        <div class="sm:col-span-2 bg-teal-50/60 p-4 rounded-2xl border border-teal-200/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-teal-900 text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    Status Pengantar Berjenjang (Ketua RT &rarr; Ketua RW):
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $permohonan->rekomendasi_rt_rw_badge }}">
+                                    {{ $permohonan->label_pengantar_wilayah }}
+                                </span>
+                            </div>
+                            @if($permohonan->catatan_rt_rw)
+                                <p class="text-slate-800 font-medium text-xs mt-2 leading-relaxed bg-white/90 p-3 rounded-xl border border-teal-200/60">
+                                    "{{ $permohonan->catatan_rt_rw }}"
+                                </p>
+                            @endif
+                            @if($permohonan->verifikatorRtRw)
+                                <p class="text-[10px] text-teal-800 mt-1.5 font-semibold">
+                                    Dikonfirmasi oleh: {{ $permohonan->verifikatorRtRw->name }}
+                                    @if($permohonan->tanggal_rekomendasi_rt_rw)
+                                        ({{ $permohonan->tanggal_rekomendasi_rt_rw->translatedFormat('d M Y, H:i') }} WIB)
+                                    @endif
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -368,12 +404,14 @@
                                         }
 
                                         $statusClass = match($targetStatus) {
-                                            'Diverifikasi' => 'border-indigo-200 hover:border-indigo-400 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60',
-                                            'Diproses' => 'border-purple-200 hover:border-purple-400 text-purple-900 peer-checked:border-purple-600 peer-checked:bg-purple-50/60',
-                                            'Selesai' => 'border-emerald-200 hover:border-emerald-400 text-emerald-900 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/60',
-                                            'Perlu Perbaikan' => 'border-amber-200 hover:border-amber-400 text-amber-900 peer-checked:border-amber-600 peer-checked:bg-amber-50/60',
-                                            'Ditolak' => 'border-rose-200 hover:border-rose-400 text-rose-900 peer-checked:border-rose-600 peer-checked:bg-rose-50/60',
-                                            default => 'border-slate-200 hover:border-slate-400 text-slate-900',
+                                            'Diverifikasi'               => 'border-indigo-200 hover:border-indigo-400 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60',
+                                            'Menunggu Persetujuan Lurah' => 'border-cyan-200 hover:border-cyan-400 text-cyan-900 peer-checked:border-cyan-600 peer-checked:bg-cyan-50/60',
+                                            'Disetujui'                  => 'border-teal-200 hover:border-teal-400 text-teal-900 peer-checked:border-teal-600 peer-checked:bg-teal-50/60',
+                                            'Diproses'                   => 'border-purple-200 hover:border-purple-400 text-purple-900 peer-checked:border-purple-600 peer-checked:bg-purple-50/60',
+                                            'Selesai'                    => 'border-emerald-200 hover:border-emerald-400 text-emerald-900 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/60',
+                                            'Perlu Perbaikan'            => 'border-amber-200 hover:border-amber-400 text-amber-900 peer-checked:border-amber-600 peer-checked:bg-amber-50/60',
+                                            'Ditolak'                    => 'border-rose-200 hover:border-rose-400 text-rose-900 peer-checked:border-rose-600 peer-checked:bg-rose-50/60',
+                                            default                      => 'border-slate-200 hover:border-slate-400 text-slate-900',
                                         };
                                     @endphp
 
@@ -417,19 +455,47 @@
                         </button>
                     </form>
                 @else
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
-                        <div class="w-10 h-10 mx-auto rounded-full {{ $permohonan->status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }} flex items-center justify-center">
-                            @if($permohonan->status === 'Selesai')
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            @else
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    @if($permohonan->status === 'Menunggu Persetujuan Lurah')
+                        <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200 text-center space-y-2">
+                            <div class="w-10 h-10 mx-auto rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-lg">
+                                ✒️
+                            </div>
+                            <h4 class="text-xs font-extrabold text-cyan-900">Menunggu Persetujuan Lurah</h4>
+                            <p class="text-[11px] text-cyan-800 leading-relaxed">
+                                Berkas ini telah diteruskan ke meja <strong>Lurah Poris Jaya</strong> untuk persetujuan dan pengesahan. Setelah disetujui Lurah, Anda dapat melanjutkan proses penerbitan surat.
+                            </p>
+                        </div>
+                    @else
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                            <div class="w-10 h-10 mx-auto rounded-full {{ $permohonan->status === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }} flex items-center justify-center">
+                                @if($permohonan->status === 'Selesai')
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                @else
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                @endif
+                            </div>
+                            <h4 class="text-xs font-bold text-slate-800">Permohonan Berstatus Akhir</h4>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Permohonan telah berstatus <strong>{{ $permohonan->status }}</strong>. Tidak ada aksi perubahan tahapan status lebih lanjut yang diperlukan.
+                            </p>
+                            @if($permohonan->status === 'Selesai' && $permohonan->arsipSurat)
+                                <div class="pt-2 border-t border-slate-200/80 text-left space-y-1.5 text-[11px]">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">No. Surat:</span>
+                                        <span class="font-mono font-bold text-slate-800">{{ $permohonan->arsipSurat->nomor_surat_resmi }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Kode QR:</span>
+                                        <span class="font-mono font-bold text-emerald-700">{{ $permohonan->arsipSurat->kode_verifikasi }}</span>
+                                    </div>
+                                    <a href="{{ route('surat.cetak-resmi', $permohonan->nomor_tiket) }}" target="_blank"
+                                       class="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                                        <span>🖨️ Cetak Surat Resmi (PDF)</span>
+                                    </a>
+                                </div>
                             @endif
                         </div>
-                        <h4 class="text-xs font-bold text-slate-800">Permohonan Berstatus Akhir</h4>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">
-                            Permohonan telah berstatus <strong>{{ $permohonan->status }}</strong>. Tidak ada aksi perubahan tahapan status lebih lanjut yang diperlukan.
-                        </p>
-                    </div>
+                    @endif
                 @endif
             </div>
 
@@ -453,7 +519,7 @@
 
                     <div>
                         <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Biaya / Tarif Layanan</span>
-                        <p class="font-extrabold text-emerald-700">GRATIS (Rp 0,-)</p>
+                        <p class="font-extrabold text-emerald-700">Tidak Dipungut Biaya</p>
                     </div>
 
                     @if($permohonan->petugas)

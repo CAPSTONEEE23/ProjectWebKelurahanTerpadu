@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -11,9 +12,10 @@ class BarangInventaris extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $table = 'barang_inventaris';
+    protected $table = 'm_barang_inventaris';
 
     protected $fillable = [
+        'kategori_inventaris_id',
         'kode_barang',
         'nama_barang',
         'kategori',
@@ -35,9 +37,29 @@ class BarangInventaris extends Model
         ];
     }
 
+    public function kategoriInventaris(): BelongsTo
+    {
+        return $this->belongsTo(KategoriInventaris::class, 'kategori_inventaris_id');
+    }
+
     public function peminjaman(): HasMany
     {
         return $this->hasMany(PeminjamanInventaris::class, 'barang_inventaris_id');
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (BarangInventaris $barang) {
+            try {
+                if (!empty($barang->kategori) && empty($barang->kategori_inventaris_id)) {
+                    $kat = KategoriInventaris::where('nama_kategori', $barang->kategori)->first();
+                    if ($kat) {
+                        $barang->kategori_inventaris_id = $kat->id;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        });
     }
 
     public function getKondisiBadgeAttribute(): string

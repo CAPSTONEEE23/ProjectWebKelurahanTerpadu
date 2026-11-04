@@ -10,7 +10,7 @@ class DokumenPermohonan extends Model
 {
     use HasFactory;
 
-    protected $table = 'dokumen_permohonan';
+    protected $table = 't_dokumen_permohonan';
 
     protected $fillable = [
         'permohonan_layanan_id',

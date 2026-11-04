@@ -90,7 +90,8 @@
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">No. Tiket</th>
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Jenis Layanan & Keperluan</th>
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Tgl Pengajuan</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status Berkas</th>
+                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Pengantar RT/RW</th>
+                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status Kelurahan</th>
                             <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px] text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -112,6 +113,11 @@
                                     <p class="text-[10px] text-slate-400">{{ $item->created_at->format('H:i') }} WIB</p>
                                 </td>
                                 <td class="py-4 px-6 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $item->rekomendasi_rt_rw_badge }}">
+                                        {{ $item->label_pengantar_wilayah }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6 whitespace-nowrap">
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $item->status_badge }}">
                                         {{ $item->status }}
                                     </span>
@@ -120,6 +126,11 @@
                                     @endif
                                 </td>
                                 <td class="py-4 px-6 text-right whitespace-nowrap space-x-1.5">
+                                    @if($item->status === 'Selesai')
+                                        <a href="{{ route('surat.cetak-resmi', $item->nomor_tiket) }}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition" title="Cetak / Unduh Surat Resmi Ber-QR">
+                                            <span>🖨️ Cetak Surat</span>
+                                        </a>
+                                    @endif
                                     <a href="{{ route('warga.permohonan.show', $item->nomor_tiket) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-[11px] transition">
                                         <span>Lacak & Detail</span>
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>

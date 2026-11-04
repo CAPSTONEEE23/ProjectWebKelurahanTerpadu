@@ -23,9 +23,15 @@
                         <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-900 text-xs font-bold border border-blue-100">
                             {{ $layanan->kode_layanan }}
                         </span>
-                        <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
-                            Biaya: Gratis (Rp 0)
-                        </span>
+                        @if($layanan->perlu_pengantar_rt_rw)
+                            <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+                                Alur: Verifikasi RT/RW &rarr; Kelurahan
+                            </span>
+                        @else
+                            <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                                Alur: Langsung Kelurahan
+                            </span>
+                        @endif
                     </div>
 
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-blue-950">
@@ -102,8 +108,8 @@
 
                 <div class="p-4 rounded-2xl bg-white/10 border border-white/10 space-y-2 text-xs text-slate-200">
                     <div class="flex justify-between">
-                        <span>Biaya Retribusi:</span>
-                        <span class="font-bold text-teal-300">Rp 0 (Gratis)</span>
+                        <span>Biaya Pelayanan:</span>
+                        <span class="font-bold text-teal-300">Tidak Dipungut Biaya</span>
                     </div>
                     <div class="flex justify-between">
                         <span>Waktu Pengerjaan:</span>

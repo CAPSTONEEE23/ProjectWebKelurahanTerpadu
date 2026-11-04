@@ -63,10 +63,10 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'nik' => ['nullable', 'string', 'size:16', 'unique:users,nik'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'nik' => ['nullable', 'string', 'size:16', 'unique:m_users,nik'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:m_users,email'],
             'no_hp' => ['nullable', 'string', 'max:20'],
-            'role_id' => ['required', 'exists:roles,id'],
+            'role_id' => ['required', 'exists:m_roles,id'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'alamat' => ['nullable', 'string'],
             'rt' => ['nullable', 'string', 'max:5'],
@@ -98,10 +98,10 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'nik' => ['nullable', 'string', 'size:16', Rule::unique('users')->ignore($user->id)],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'nik' => ['nullable', 'string', 'size:16', Rule::unique('m_users')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('m_users')->ignore($user->id)],
             'no_hp' => ['nullable', 'string', 'max:20'],
-            'role_id' => ['required', 'exists:roles,id'],
+            'role_id' => ['required', 'exists:m_roles,id'],
             'alamat' => ['nullable', 'string'],
             'rt' => ['nullable', 'string', 'max:5'],
             'rw' => ['nullable', 'string', 'max:5'],

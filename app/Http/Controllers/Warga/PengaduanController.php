@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\DokumenPengaduan;
 use App\Models\Notifikasi;
 use App\Models\PengaduanMasyarakat;
 use Illuminate\Http\Request;
@@ -66,7 +67,8 @@ class PengaduanController extends Controller
      */
     public function create()
     {
-        $kategoriList = self::KATEGORI;
+        $masterKategori = \App\Models\KategoriPengaduan::where('is_aktif', true)->orderBy('id')->pluck('nama_kategori')->toArray();
+        $kategoriList = !empty($masterKategori) ? $masterKategori : self::KATEGORI;
         $user = Auth::user();
 
         return view('warga.pengaduan.create', compact('kategoriList', 'user'));
@@ -77,9 +79,12 @@ class PengaduanController extends Controller
      */
     public function store(Request $request)
     {
+        $masterKategori = \App\Models\KategoriPengaduan::where('is_aktif', true)->pluck('nama_kategori')->toArray();
+        $allowedKategori = array_unique(array_merge(self::KATEGORI, $masterKategori));
+
         $validated = $request->validate([
             'judul_pengaduan' => 'required|string|min:10|max:200',
-            'kategori'        => 'required|in:' . implode(',', self::KATEGORI),
+            'kategori'        => 'required|in:' . implode(',', $allowedKategori),
             'isi_laporan'     => 'required|string|min:20|max:3000',
             'lokasi_kejadian' => 'required|string|min:5|max:500',
             'latitude'        => 'nullable|numeric|between:-90,90',
@@ -117,17 +122,30 @@ class PengaduanController extends Controller
 
             // Upload foto lampiran jika ada
             $fotoPath = null;
+            $fileMeta = null;
             if ($request->hasFile('foto_lampiran')) {
                 $file = $request->file('foto_lampiran');
-                $storedName = 'bukti_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
+                $originalName = $file->getClientOriginalName();
+                $fileSize = $file->getSize();
+                $mimeType = $file->getMimeType();
+                $storedName = 'bukti_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
                 $fotoPath = $file->storeAs("pengaduan/{$nomorPengaduan}", $storedName, 'public');
+                $fileMeta = [
+                    'nama_file_asli' => $originalName,
+                    'path_file'      => $fotoPath,
+                    'ukuran_file'    => $fileSize,
+                    'tipe_mime'      => $mimeType,
+                ];
             }
 
+            $katObj = \App\Models\KategoriPengaduan::where('nama_kategori', $validated['kategori'])->first();
+
             $pengaduan = PengaduanMasyarakat::create([
-                'nomor_pengaduan' => $nomorPengaduan,
-                'user_id'         => Auth::id(),
-                'judul_pengaduan' => $validated['judul_pengaduan'],
-                'kategori'        => $validated['kategori'],
+                'nomor_pengaduan'       => $nomorPengaduan,
+                'user_id'               => Auth::id(),
+                'kategori_pengaduan_id' => $katObj?->id,
+                'judul_pengaduan'       => $validated['judul_pengaduan'],
+                'kategori'              => $validated['kategori'],
                 'isi_laporan'     => $validated['isi_laporan'],
                 'lokasi_kejadian' => $validated['lokasi_kejadian'],
                 'latitude'        => $validated['latitude'] ?? null,
@@ -136,6 +154,19 @@ class PengaduanController extends Controller
                 'status'          => 'Diajukan',
                 'is_anonim'       => $validated['is_anonim'] ?? false,
             ]);
+
+            if ($fileMeta) {
+                DokumenPengaduan::create([
+                    'pengaduan_masyarakat_id' => $pengaduan->id,
+                    'diunggah_oleh'           => Auth::id(),
+                    'jenis_dokumen_lampiran'  => 'Bukti Laporan Awal',
+                    'nama_file_asli'          => $fileMeta['nama_file_asli'],
+                    'path_file'               => $fileMeta['path_file'],
+                    'ukuran_file'             => $fileMeta['ukuran_file'],
+                    'tipe_mime'               => $fileMeta['tipe_mime'],
+                    'keterangan'              => "Lampiran bukti laporan awal pengaduan {$nomorPengaduan}",
+                ]);
+            }
 
             // Catat Audit Log & Notifikasi
             AuditLog::catat('Pengajuan Pengaduan', 'Pengaduan', "Pengaduan {$nomorPengaduan} diajukan oleh " . Auth::user()->name);

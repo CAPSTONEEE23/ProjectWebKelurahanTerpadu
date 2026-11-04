@@ -25,15 +25,30 @@
         @method('PUT')
 
         <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5 text-xs">
-            <div>
-                <label for="nama_kegiatan" class="block font-bold text-slate-700 mb-1.5">
-                    Nama Agenda Kegiatan <span class="text-rose-500">*</span>
-                </label>
-                <input type="text" id="nama_kegiatan" name="nama_kegiatan" value="{{ old('nama_kegiatan', $kegiatan->nama_kegiatan) }}" required
-                       class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
-                @error('nama_kegiatan')
-                    <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
-                @enderror
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="nama_kegiatan" class="block font-bold text-slate-700 mb-1.5">
+                        Nama Agenda Kegiatan <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="nama_kegiatan" name="nama_kegiatan" value="{{ old('nama_kegiatan', $kegiatan->nama_kegiatan) }}" required
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                    @error('nama_kegiatan')
+                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label for="kategori_kegiatan_id" class="block font-bold text-slate-700 mb-1.5">
+                        Kategori Kegiatan (`m_kategori_kegiatan`)
+                    </label>
+                    <select id="kategori_kegiatan_id" name="kategori_kegiatan_id"
+                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                        @foreach($kategoriList ?? [] as $kat)
+                            <option value="{{ $kat->id }}" {{ old('kategori_kegiatan_id', $kegiatan->kategori_kegiatan_id) == $kat->id ? 'selected' : '' }}>
+                                {{ $kat->nama_kategori }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

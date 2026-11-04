@@ -42,9 +42,15 @@
                         <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-900 border border-blue-100">
                             {{ $layanan->kode_layanan }}
                         </span>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-                            {{ $layanan->biaya > 0 ? 'Rp ' . number_format($layanan->biaya, 0, ',', '.') : 'Gratis (Rp 0)' }}
-                        </span>
+                        @if($layanan->perlu_pengantar_rt_rw)
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                                Pengantar RT/RW
+                            </span>
+                        @else
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                                Langsung Kelurahan
+                            </span>
+                        @endif
                     </div>
 
                     <h2 class="text-lg font-bold text-blue-950">

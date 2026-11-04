@@ -49,6 +49,28 @@
                         <div class="font-bold text-teal-700">{{ $l->syarat_count }} Dokumen</div>
                     </div>
                 </div>
+
+                <div class="space-y-1.5">
+                    @if($l->perlu_pengantar_rt_rw)
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 w-full justify-center">
+                            <span>🏘️ Perlu Konfirmasi Fakta Lingkungan RT/RW</span>
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 w-full justify-center">
+                            <span>📄 Tanpa Pengantar RT/RW (Langsung Loket)</span>
+                        </span>
+                    @endif
+
+                    @if($l->perlu_persetujuan_lurah)
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 w-full justify-center">
+                            <span>✒️ Otorisasi Akhir: Persetujuan Lurah</span>
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 w-full justify-center">
+                            <span>⚡ Otorisasi Cepat: Verifikasi & Penerbitan Petugas</span>
+                        </span>
+                    @endif
+                </div>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between">

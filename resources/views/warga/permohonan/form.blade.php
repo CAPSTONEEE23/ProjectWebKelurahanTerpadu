@@ -20,9 +20,15 @@
                 <h2 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] mt-1">{{ $layanan->nama_layanan }}</h2>
             </div>
             <div class="flex items-center gap-2 text-xs">
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-                    Gratis (Rp 0)
-                </span>
+                @if($layanan->perlu_pengantar_rt_rw)
+                    <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                        Alur: Verifikasi RT/RW &rarr; Kelurahan
+                    </span>
+                @else
+                    <span class="px-3 py-1 rounded-full bg-blue-50 text-[#144272] font-bold border border-blue-200">
+                        Alur: Langsung Kelurahan
+                    </span>
+                @endif
                 <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium border border-slate-200">
                     Est. {{ $layanan->estimasi_hari }} Hari Kerja
                 </span>
