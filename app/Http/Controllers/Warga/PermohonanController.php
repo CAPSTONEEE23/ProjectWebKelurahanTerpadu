@@ -27,10 +27,19 @@ class PermohonanController extends Controller
         $statusFilter = $request->query('status', 'semua');
         $search = trim($request->query('q', ''));
 
+        $statusDiproses = [
+            'Diverifikasi',
+            'Menunggu Persetujuan Lurah',
+            'Disetujui',
+            'Diproses',
+        ];
+
         $query = PermohonanLayanan::with(['jenisLayanan', 'dokumen'])
             ->where('user_id', $userId);
 
-        if ($statusFilter !== 'semua' && !empty($statusFilter)) {
+        if ($statusFilter === 'Diproses') {
+            $query->whereIn('status', $statusDiproses);
+        } elseif ($statusFilter !== 'semua' && !empty($statusFilter)) {
             $query->where('status', $statusFilter);
         }
 
@@ -45,16 +54,16 @@ class PermohonanController extends Controller
             });
         }
 
-        $permohonanList = $query->latest()->paginate(8)->withQueryString();
+        $permohonanList = $query->latest()->paginate(10)->withQueryString();
 
-        // Statistik ringkas untuk tab filter
+        // Statistik ringkas untuk tab filter (sinkron 100% dengan query filter)
         $counts = [
-            'semua' => PermohonanLayanan::where('user_id', $userId)->count(),
-            'Diajukan' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Diajukan')->count(),
-            'Diproses' => PermohonanLayanan::where('user_id', $userId)->whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
-            'Selesai' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Selesai')->count(),
+            'semua'     => PermohonanLayanan::where('user_id', $userId)->count(),
+            'Diajukan'  => PermohonanLayanan::where('user_id', $userId)->where('status', 'Diajukan')->count(),
+            'Diproses'  => PermohonanLayanan::where('user_id', $userId)->whereIn('status', $statusDiproses)->count(),
+            'Selesai'   => PermohonanLayanan::where('user_id', $userId)->where('status', 'Selesai')->count(),
             'Perbaikan' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Perlu Perbaikan')->count(),
-            'Ditolak' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Ditolak')->count(),
+            'Ditolak'   => PermohonanLayanan::where('user_id', $userId)->where('status', 'Ditolak')->count(),
         ];
 
         return view('warga.permohonan.index', compact('permohonanList', 'statusFilter', 'search', 'counts'));
@@ -63,13 +72,16 @@ class PermohonanController extends Controller
     /**
      * Katalog pemilihan jenis surat yang ingin diajukan.
      */
-    public function create()
+    public function create(Request $request)
     {
+        $search = trim((string) $request->query('q', ''));
+        $alurFilter = (string) $request->query('alur', 'semua');
+
         $layananList = JenisLayanan::with('syarat')
             ->where('is_aktif', true)
             ->get();
 
-        return view('warga.permohonan.create', compact('layananList'));
+        return view('warga.permohonan.create', compact('layananList', 'search', 'alurFilter'));
     }
 
     /**

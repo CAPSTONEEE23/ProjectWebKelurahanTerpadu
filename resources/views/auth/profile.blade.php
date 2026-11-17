@@ -1,38 +1,46 @@
 @php
     $layout = match($roleName) {
-        'admin' => 'layouts.admin',
+        'admin'   => 'layouts.admin',
         'petugas' => 'layouts.petugas',
-        'lurah' => 'layouts.lurah',
-        'rt_rw' => 'layouts.rtrw',
-        default => 'layouts.warga',
+        'lurah'   => 'layouts.lurah',
+        'rt_rw'   => 'layouts.rtrw',
+        default   => 'layouts.warga',
+    };
+
+    $dashboardRoute = match($roleName) {
+        'admin'   => route('admin.dashboard'),
+        'petugas' => route('petugas.dashboard'),
+        'lurah'   => route('lurah.dashboard'),
+        'rt_rw'   => route('rtrw.dashboard'),
+        default   => route('warga.dashboard'),
     };
 @endphp
 
-@extends($layout, ['title' => 'Pengaturan Profil Saya'])
+@extends($layout, ['title' => 'Profil Saya'])
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-8">
+<div class="max-w-5xl mx-auto space-y-6">
 
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-extrabold text-blue-950">Profil Pengguna</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Kelola data identitas akun dan keamanan kata sandi Anda.</p>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-200">
-            Peran: {{ ucfirst($user->role->display_name ?? 'Warga') }}
-        </span>
-    </div>
+    {{-- Page Header Standar --}}
+    <x-page-header
+        :breadcrumbs="[
+            ['label' => 'Dashboard', 'url' => $dashboardRoute],
+            ['label' => 'Profil Saya'],
+        ]"
+        title="Profil Saya"
+        description="Kelola informasi kontak, alamat domisili, dan kata sandi akun Anda."
+    />
 
     @include('components.alert')
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        
-        <!-- Update Data Diri -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-            <h2 class="text-lg font-bold text-blue-950 flex items-center gap-2">
-                <svg class="w-5 h-5 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                Data Identitas Diri
-            </h2>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+        {{-- Kartu Data Identitas Diri --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="pb-3 border-b border-slate-200">
+                <h2 class="text-base font-bold text-slate-900">Data Identitas & Domisili</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Pastikan nomor kontak dan wilayah RT/RW sesuai dengan domisili saat ini.</p>
+            </div>
 
             <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
                 @csrf
@@ -40,78 +48,108 @@
 
                 @if($user->nik)
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Induk Kependudukan (NIK)</label>
-                        <input type="text" value="{{ $user->nik }}" disabled class="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-500 cursor-not-allowed">
-                        <span class="text-[10px] text-slate-400">NIK terverifikasi resmi dan tidak dapat diubah sembarangan.</span>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Induk Kependudukan (NIK)</label>
+                        <input type="text" value="{{ $user->masked_nik }}" disabled
+                               class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-lg text-sm text-slate-600 cursor-not-allowed">
+                        <span class="block text-[11px] text-slate-500 mt-1">
+                            NIK disamarkan untuk melindungi data pribadi dan tidak dapat diubah secara mandiri.
+                        </span>
                     </div>
                 @endif
 
                 <div>
-                    <label for="name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                    <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">
+                    <label for="name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Nama Lengkap <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                 </div>
 
                 <div>
-                    <label for="email" class="block text-xs font-bold text-slate-700 mb-1">Alamat Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">
+                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Alamat Email <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                 </div>
 
                 <div>
-                    <label for="no_hp" class="block text-xs font-bold text-slate-700 mb-1">Nomor Kontak WhatsApp/HP</label>
-                    <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">
+                    <label for="no_hp" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor HP / WhatsApp</label>
+                    <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" placeholder="Contoh: 081234567890"
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
+                    <span class="block text-[11px] text-slate-500 mt-1">Digunakan petugas untuk menghubungi Anda terkait pelayanan.</span>
                 </div>
 
                 <div>
-                    <label for="alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat Domisili</label>
-                    <textarea id="alamat" name="alamat" rows="2" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">{{ old('alamat', $user->alamat) }}</textarea>
+                    <label for="alamat" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Domisili</label>
+                    <textarea id="alamat" name="alamat" rows="2" placeholder="Nama jalan, gang, dan nomor rumah"
+                              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">{{ old('alamat', $user->alamat) }}</textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label for="rt" class="block text-xs font-bold text-slate-700 mb-1">RT</label>
-                        <input type="text" id="rt" name="rt" value="{{ old('rt', $user->rt) }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">
+                        <label for="rt" class="block text-xs font-semibold text-slate-700 mb-1.5">RT</label>
+                        <input type="text" id="rt" name="rt" value="{{ old('rt', $user->rt) }}" placeholder="001"
+                               class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                     </div>
                     <div>
-                        <label for="rw" class="block text-xs font-bold text-slate-700 mb-1">RW</label>
-                        <input type="text" id="rw" name="rw" value="{{ old('rw', $user->rw) }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">
+                        <label for="rw" class="block text-xs font-semibold text-slate-700 mb-1.5">RW</label>
+                        <input type="text" id="rw" name="rw" value="{{ old('rw', $user->rw) }}" placeholder="001"
+                               class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-blue-900 text-white font-bold text-sm hover:bg-blue-800 transition-all shadow-xs">
-                    Simpan Perubahan Profil
-                </button>
+                <div class="pt-2">
+                    <button type="submit"
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer">
+                        Simpan Perubahan Profil
+                    </button>
+                </div>
             </form>
         </div>
 
-        <!-- Update Kata Sandi -->
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-            <h2 class="text-lg font-bold text-blue-950 flex items-center gap-2">
-                <svg class="w-5 h-5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                Ganti Kata Sandi
-            </h2>
+        {{-- Kartu Keamanan Kata Sandi --}}
+        <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="pb-3 border-b border-slate-200">
+                <h2 class="text-base font-bold text-slate-900">Ubah Kata Sandi</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui kata sandi secara berkala untuk menjaga keamanan akun Anda.</p>
+            </div>
 
             <form method="POST" action="{{ route('profile.password') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
 
                 <div>
-                    <label for="current_password" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Saat Ini</label>
-                    <input type="password" id="current_password" name="current_password" required placeholder="••••••••" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-teal-600 focus:outline-hidden">
+                    <label for="current_password" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Kata Sandi Saat Ini <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="password" id="current_password" name="current_password" required placeholder="Masukkan kata sandi saat ini"
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru</label>
-                    <input type="password" id="password" name="password" required placeholder="Min. 8 karakter" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-teal-600 focus:outline-hidden">
+                    <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Kata Sandi Baru <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="password" id="password" name="password" required placeholder="Minimal 8 karakter"
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
+                    <span class="block text-[11px] text-slate-500 mt-1">Gunakan minimal 8 karakter kombinasi huruf dan angka.</span>
                 </div>
 
                 <div>
-                    <label for="password_confirmation" class="block text-xs font-bold text-slate-700 mb-1">Ulangi Kata Sandi Baru</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi sandi baru" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-teal-600 focus:outline-hidden">
+                    <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Konfirmasi Kata Sandi Baru <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ketik ulang kata sandi baru"
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                 </div>
 
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-teal-700 text-white font-bold text-sm hover:bg-teal-600 transition-all shadow-xs">
-                    Perbarui Kata Sandi
-                </button>
+                <div class="pt-2">
+                    <button type="submit"
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer">
+                        Perbarui Kata Sandi
+                    </button>
+                </div>
             </form>
         </div>
 

@@ -22,7 +22,7 @@ class PeminjamanController extends Controller
     public function index(Request $request)
     {
         $userId = Auth::id();
-        $status = $request->query('status', 'aktif');
+        $status = $request->query('status', 'semua');
         $search = trim($request->query('q', ''));
 
         $query = PeminjamanInventaris::with(['barang', 'petugas'])
@@ -30,7 +30,7 @@ class PeminjamanController extends Controller
 
         if ($status === 'aktif') {
             $query->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam']);
-        } elseif ($status !== 'semua') {
+        } elseif ($status !== 'semua' && !empty($status)) {
             $query->where('status', $status);
         }
 
@@ -45,7 +45,7 @@ class PeminjamanController extends Controller
             });
         }
 
-        $peminjamanList = $query->latest()->paginate(8)->withQueryString();
+        $peminjamanList = $query->latest()->paginate(10)->withQueryString();
 
         $counts = [
             'semua' => PeminjamanInventaris::where('user_id', $userId)->count(),
@@ -67,14 +67,35 @@ class PeminjamanController extends Controller
     }
 
     /**
-     * Katalog barang fasilitas kelurahan yang dapat dipinjam.
+     * Katalog barang fasilitas kelurahan yang dapat dipinjam beserta kalender jadwal terdaftar.
      */
     public function katalog(Request $request)
     {
         $kategori = $request->query('kategori');
         $search = trim($request->query('q', ''));
+        $bulanParam = $request->query('bulan');
+        $today = now()->toDateString();
 
-        $query = BarangInventaris::where('dapat_dipinjam', true);
+        if ($bulanParam && preg_match('/^\d{4}-\d{2}$/', $bulanParam)) {
+            try {
+                $kalenderBulan = Carbon::createFromFormat('Y-m-d', $bulanParam . '-01')->startOfMonth();
+            } catch (\Throwable $e) {
+                $kalenderBulan = now()->startOfMonth();
+            }
+        } else {
+            $kalenderBulan = now()->startOfMonth();
+        }
+
+        $awalBulan = $kalenderBulan->copy()->startOfMonth()->toDateString();
+        $akhirBulan = $kalenderBulan->copy()->endOfMonth()->toDateString();
+
+        $query = BarangInventaris::where('dapat_dipinjam', true)
+            ->withCount([
+                'peminjaman as jadwal_aktif_count' => function ($q) use ($today) {
+                    $q->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+                      ->where('tanggal_selesai_rencana', '>=', $today);
+                },
+            ]);
 
         if (!empty($kategori)) {
             $query->where('kategori', $kategori);
@@ -88,13 +109,48 @@ class PeminjamanController extends Controller
             });
         }
 
-        $barangList = $query->orderBy('nama_barang')->paginate(12)->withQueryString();
+        $barangList = $query->orderBy('nama_barang')->paginate(10)->withQueryString();
 
         $kategoriList = BarangInventaris::where('dapat_dipinjam', true)
             ->distinct()
             ->pluck('kategori');
 
-        return view('warga.peminjaman.katalog', compact('barangList', 'kategoriList', 'kategori', 'search'));
+        // Jadwal peminjaman pada bulan kalender terpilih (tanpa mengekspos identitas peminjam lain)
+        $jadwalBulanIni = PeminjamanInventaris::with('barang:id,nama_barang,kode_barang,kategori,jumlah_total')
+            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->where('tanggal_mulai', '<=', $akhirBulan)
+            ->where('tanggal_selesai_rencana', '>=', $awalBulan)
+            ->orderBy('tanggal_mulai')
+            ->get([
+                'id',
+                'barang_inventaris_id',
+                'jumlah_pinjam',
+                'tanggal_mulai',
+                'tanggal_selesai_rencana',
+                'status',
+            ]);
+
+        // Peta tanggal terisi dalam bulan kalender (YYYY-MM-DD => jumlah reservasi)
+        $tanggalTerisi = [];
+        foreach ($jadwalBulanIni as $j) {
+            $cursor = $j->tanggal_mulai->copy()->max($kalenderBulan->copy()->startOfMonth());
+            $batas = $j->tanggal_selesai_rencana->copy()->min($kalenderBulan->copy()->endOfMonth());
+            while ($cursor->lte($batas)) {
+                $key = $cursor->toDateString();
+                $tanggalTerisi[$key] = ($tanggalTerisi[$key] ?? 0) + 1;
+                $cursor->addDay();
+            }
+        }
+
+        return view('warga.peminjaman.katalog', compact(
+            'barangList',
+            'kategoriList',
+            'kategori',
+            'search',
+            'kalenderBulan',
+            'jadwalBulanIni',
+            'tanggalTerisi'
+        ));
     }
 
     /**
@@ -103,6 +159,8 @@ class PeminjamanController extends Controller
     public function create(Request $request)
     {
         $barangTerpilihId = $request->query('barang_id');
+        $user = Auth::user();
+        $today = now()->toDateString();
 
         $barangList = BarangInventaris::where('dapat_dipinjam', true)
             ->where('jumlah_tersedia', '>', 0)
@@ -114,7 +172,24 @@ class PeminjamanController extends Controller
             $barangTerpilih = BarangInventaris::find($barangTerpilihId);
         }
 
-        return view('warga.peminjaman.create', compact('barangList', 'barangTerpilih'));
+        $jadwalAktif = PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->where('tanggal_selesai_rencana', '>=', $today)
+            ->orderBy('tanggal_mulai')
+            ->get(['barang_inventaris_id', 'jumlah_pinjam', 'tanggal_mulai', 'tanggal_selesai_rencana', 'status']);
+
+        $jadwalAktifMap = [];
+        foreach ($jadwalAktif as $j) {
+            $jadwalAktifMap[$j->barang_inventaris_id][] = [
+                'mulai'         => $j->tanggal_mulai->toDateString(),
+                'selesai'       => $j->tanggal_selesai_rencana->toDateString(),
+                'mulai_label'   => $j->tanggal_mulai->translatedFormat('d M Y'),
+                'selesai_label' => $j->tanggal_selesai_rencana->translatedFormat('d M Y'),
+                'jumlah'        => (int) $j->jumlah_pinjam,
+                'status'        => $j->status,
+            ];
+        }
+
+        return view('warga.peminjaman.create', compact('barangList', 'barangTerpilih', 'user', 'jadwalAktifMap'));
     }
 
     /**
@@ -255,7 +330,7 @@ class PeminjamanController extends Controller
      */
     public function show(string $nomorPeminjaman)
     {
-        $peminjaman = PeminjamanInventaris::with(['barang', 'petugas', 'riwayatStatus.user'])
+        $peminjaman = PeminjamanInventaris::with(['barang', 'peminjam', 'petugas', 'riwayatStatus.user'])
             ->where('nomor_peminjaman', $nomorPeminjaman)
             ->where('user_id', Auth::id())
             ->firstOrFail();

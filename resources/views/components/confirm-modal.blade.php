@@ -198,7 +198,14 @@
             };
         }
 
-        // 7. Logout & Profil
+        // 7. Registrasi, Logout, & Profil
+        if (action.includes('/register')) {
+            return {
+                message: 'Pastikan NIK, nama lengkap, dan wilayah RT/RW sudah sesuai KTP-el. Lanjutkan pendaftaran akun warga?',
+                type: 'primary'
+            };
+        }
+
         if (action.includes('/logout')) {
             return {
                 message: 'Apakah Anda yakin ingin keluar dari akun?',
@@ -206,14 +213,14 @@
             };
         }
 
-        if (action.includes('/profil/password')) {
+        if (action.includes('/profile/password') || action.includes('/profil/password')) {
             return {
                 message: 'Apakah Anda yakin ingin mengubah kata sandi akun Anda?',
                 type: 'primary'
             };
         }
 
-        if (action.includes('/profil')) {
+        if (action.includes('/profile') || action.includes('/profil')) {
             return {
                 message: 'Apakah Anda yakin ingin menyimpan perubahan profil ini?',
                 type: 'primary'
@@ -333,7 +340,6 @@
         const action = (form.getAttribute('action') || '').toLowerCase();
         if (
             action.endsWith('/login') ||
-            action.endsWith('/register') ||
             action.includes('/notifikasi/baca-semua')
         ) {
             return;

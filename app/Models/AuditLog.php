@@ -29,10 +29,10 @@ class AuditLog extends Model
     /**
      * Helper cepat untuk merekam aktivitas
      */
-    public static function catat(string $aktivitas, string $modul, ?string $deskripsi = null): self
+    public static function catat(string $aktivitas, string $modul, ?string $deskripsi = null, ?int $userId = null): self
     {
         return self::create([
-            'user_id' => auth()->id(),
+            'user_id' => $userId ?? auth()->id(),
             'aktivitas' => $aktivitas,
             'modul' => $modul,
             'deskripsi' => $deskripsi,

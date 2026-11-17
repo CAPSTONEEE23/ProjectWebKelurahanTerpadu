@@ -35,10 +35,22 @@ class PengaduanController extends Controller
         $statusFilter = $request->query('status', 'semua');
         $search = trim($request->query('q', ''));
 
+        $statusDiproses = [
+            'Diverifikasi',
+            'Ditindaklanjuti',
+            'Diteruskan ke Instansi Terkait',
+        ];
+
+        $statusAktif = array_merge(['Diajukan'], $statusDiproses);
+
         $query = PengaduanMasyarakat::with('tindakLanjut')
             ->where('user_id', $userId);
 
-        if ($statusFilter !== 'semua' && !empty($statusFilter)) {
+        if ($statusFilter === 'Diproses') {
+            $query->whereIn('status', $statusDiproses);
+        } elseif ($statusFilter === 'aktif') {
+            $query->whereIn('status', $statusAktif);
+        } elseif ($statusFilter !== 'semua' && !empty($statusFilter)) {
             $query->where('status', $statusFilter);
         }
 
@@ -46,17 +58,20 @@ class PengaduanController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nomor_pengaduan', 'like', "%{$search}%")
                   ->orWhere('judul_pengaduan', 'like', "%{$search}%")
+                  ->orWhere('kategori', 'like', "%{$search}%")
                   ->orWhere('lokasi_kejadian', 'like', "%{$search}%");
             });
         }
 
-        $pengaduanList = $query->latest()->paginate(8)->withQueryString();
+        $pengaduanList = $query->latest()->paginate(10)->withQueryString();
 
         $counts = [
-            'semua'     => PengaduanMasyarakat::where('user_id', $userId)->count(),
-            'aktif'     => PengaduanMasyarakat::where('user_id', $userId)->whereIn('status', ['Diajukan', 'Diverifikasi', 'Ditindaklanjuti'])->count(),
-            'Selesai'   => PengaduanMasyarakat::where('user_id', $userId)->where('status', 'Selesai')->count(),
-            'Ditolak'   => PengaduanMasyarakat::where('user_id', $userId)->where('status', 'Ditolak')->count(),
+            'semua'    => PengaduanMasyarakat::where('user_id', $userId)->count(),
+            'Diajukan' => PengaduanMasyarakat::where('user_id', $userId)->where('status', 'Diajukan')->count(),
+            'Diproses' => PengaduanMasyarakat::where('user_id', $userId)->whereIn('status', $statusDiproses)->count(),
+            'aktif'    => PengaduanMasyarakat::where('user_id', $userId)->whereIn('status', $statusAktif)->count(),
+            'Selesai'  => PengaduanMasyarakat::where('user_id', $userId)->where('status', 'Selesai')->count(),
+            'Ditolak'  => PengaduanMasyarakat::where('user_id', $userId)->where('status', 'Ditolak')->count(),
         ];
 
         return view('warga.pengaduan.index', compact('pengaduanList', 'statusFilter', 'search', 'counts'));
@@ -194,7 +209,7 @@ class PengaduanController extends Controller
      */
     public function show(string $nomorPengaduan)
     {
-        $pengaduan = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut.petugas'])
+        $pengaduan = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut.petugas', 'dokumenLampiran'])
             ->where('nomor_pengaduan', $nomorPengaduan)
             ->where('user_id', Auth::id())
             ->firstOrFail();

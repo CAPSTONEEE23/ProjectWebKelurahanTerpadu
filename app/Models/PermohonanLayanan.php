@@ -107,20 +107,19 @@ class PermohonanLayanan extends Model
     }
 
     /**
-     * Badge status color helper
+     * Standar warna badge status:
+     * Menunggu = kuning, Diproses = biru, Disetujui = hijau, Selesai = hijau tua, Ditolak = merah, Perlu Revisi = oranye
      */
     public function getStatusBadgeAttribute(): string
     {
         return match($this->status) {
-            'Diajukan'                   => 'bg-blue-100 text-blue-800 border-blue-200',
-            'Perlu Perbaikan'            => 'bg-amber-100 text-amber-800 border-amber-200',
-            'Diverifikasi'               => 'bg-indigo-100 text-indigo-800 border-indigo-200',
-            'Menunggu Persetujuan Lurah' => 'bg-cyan-100 text-cyan-800 border-cyan-200',
-            'Disetujui'                  => 'bg-teal-100 text-teal-800 border-teal-200',
-            'Diproses'                   => 'bg-purple-100 text-purple-800 border-purple-200',
-            'Selesai'                    => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            'Ditolak'                    => 'bg-rose-100 text-rose-800 border-rose-200',
-            default                      => 'bg-slate-100 text-slate-800 border-slate-200',
+            'Diajukan'                                               => 'bg-amber-50 text-amber-800 border-amber-200',
+            'Perlu Perbaikan'                                        => 'bg-orange-50 text-orange-800 border-orange-200',
+            'Diverifikasi', 'Menunggu Persetujuan Lurah', 'Diproses' => 'bg-blue-50 text-blue-800 border-blue-200',
+            'Disetujui'                                              => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'Selesai'                                                => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+            'Ditolak'                                                => 'bg-rose-50 text-rose-800 border-rose-200',
+            default                                                  => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 
@@ -130,25 +129,26 @@ class PermohonanLayanan extends Model
     public function getRekomendasiRtRwBadgeAttribute(): string
     {
         return match($this->rekomendasi_rt_rw) {
-            'Disetujui RT & RW', 'Disetujui' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            'Menunggu Verifikasi RW'         => 'bg-indigo-100 text-indigo-800 border-indigo-200',
-            'Menunggu Verifikasi RT', 'Menunggu' => 'bg-amber-100 text-amber-800 border-amber-200',
-            'Ditolak RT/RW', 'Catatan Khusus' => 'bg-rose-100 text-rose-800 border-rose-200',
-            default                          => 'bg-slate-100 text-slate-600 border-slate-200',
+            'Menunggu', 'Menunggu Verifikasi RT', 'Menunggu Verifikasi RW' => 'bg-amber-50 text-amber-800 border-amber-200',
+            'Disetujui', 'Disetujui RT & RW'                               => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'Catatan Khusus'                                               => 'bg-orange-50 text-orange-800 border-orange-200',
+            'Ditolak RT/RW'                                                => 'bg-rose-50 text-rose-800 border-rose-200',
+            default                                                        => 'bg-slate-100 text-slate-600 border-slate-200',
         };
     }
 
     /**
-     * Label status pengantar RT -> RW yang ramah dibaca
+     * Label status pengantar RT -> RW yang konsisten
      */
     public function getLabelPengantarWilayahAttribute(): string
     {
         return match($this->rekomendasi_rt_rw) {
             'Menunggu', 'Menunggu Verifikasi RT' => 'Menunggu Verifikasi RT',
-            'Menunggu Verifikasi RW'             => 'Lolos RT • Menunggu RW',
-            'Disetujui', 'Disetujui RT & RW'     => 'Disahkan RT & RW',
-            'Catatan Khusus', 'Ditolak RT/RW'    => 'Perlu Perbaikan (RT/RW)',
-            default                              => 'Langsung Kelurahan',
+            'Menunggu Verifikasi RW'             => 'Menunggu Verifikasi RW',
+            'Disetujui', 'Disetujui RT & RW'     => 'Disetujui RT/RW',
+            'Catatan Khusus'                     => 'Perlu Revisi RT/RW',
+            'Ditolak RT/RW'                      => 'Ditolak RT/RW',
+            default                              => 'Langsung ke Kelurahan',
         };
     }
 }

@@ -35,13 +35,17 @@ class KegiatanController extends Controller
             });
         }
 
-        $kegiatanList = $query->paginate(9)->withQueryString();
+        $kegiatanList = $query->paginate(10)->withQueryString();
 
-        $countMendatang = KegiatanMasyarakat::where('is_publikasi', true)
-            ->where('tanggal_kegiatan', '>=', now()->toDateString())
-            ->count();
+        $today = now()->toDateString();
+        $counts = [
+            'semua'     => KegiatanMasyarakat::where('is_publikasi', true)->count(),
+            'mendatang' => KegiatanMasyarakat::where('is_publikasi', true)->where('tanggal_kegiatan', '>=', $today)->count(),
+            'lampau'    => KegiatanMasyarakat::where('is_publikasi', true)->where('tanggal_kegiatan', '<', $today)->count(),
+        ];
+        $countMendatang = $counts['mendatang'];
 
-        return view('warga.kegiatan.index', compact('kegiatanList', 'filter', 'search', 'countMendatang'));
+        return view('warga.kegiatan.index', compact('kegiatanList', 'filter', 'search', 'counts', 'countMendatang'));
     }
 
     /**
@@ -49,7 +53,8 @@ class KegiatanController extends Controller
      */
     public function show(string $slug)
     {
-        $kegiatan = KegiatanMasyarakat::where('slug', $slug)
+        $kegiatan = KegiatanMasyarakat::with('penulis')
+            ->where('slug', $slug)
             ->where('is_publikasi', true)
             ->firstOrFail();
 

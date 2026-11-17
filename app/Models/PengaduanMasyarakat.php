@@ -75,13 +75,11 @@ class PengaduanMasyarakat extends Model
     public function getStatusBadgeAttribute(): string
     {
         return match($this->status) {
-            'Diajukan' => 'bg-blue-100 text-blue-800 border-blue-200',
-            'Diverifikasi' => 'bg-indigo-100 text-indigo-800 border-indigo-200',
-            'Ditindaklanjuti' => 'bg-purple-100 text-purple-800 border-purple-200',
-            'Diteruskan ke Instansi Terkait' => 'bg-amber-100 text-amber-800 border-amber-200',
-            'Selesai' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            'Ditolak' => 'bg-rose-100 text-rose-800 border-rose-200',
-            default => 'bg-slate-100 text-slate-800 border-slate-200',
+            'Diajukan'                                                       => 'bg-amber-50 text-amber-800 border-amber-200',
+            'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 'bg-blue-50 text-blue-800 border-blue-200',
+            'Selesai'                                                        => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+            'Ditolak'                                                        => 'bg-rose-50 text-rose-800 border-rose-200',
+            default                                                          => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 }

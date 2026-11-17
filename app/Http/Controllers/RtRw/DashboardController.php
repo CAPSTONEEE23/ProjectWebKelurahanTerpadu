@@ -285,9 +285,9 @@ class DashboardController extends Controller
 
         RiwayatStatusPermohonan::create([
             'permohonan_layanan_id' => $permohonan->id,
+            'user_id'               => $user->id,
             'status_sebelumnya'     => $statusLama,
             'status_baru'           => $statusLoketBaru,
-            'diubah_oleh'           => $user->id,
             'keterangan'            => "[{$labelTahap}] {$validated['catatan_rt_rw']}",
         ]);
 

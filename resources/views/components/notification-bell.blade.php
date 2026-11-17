@@ -30,7 +30,7 @@
 
     {{-- Dropdown Panel --}}
     <div id="notif-dropdown-menu"
-         class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 overflow-hidden">
+         class="hidden fixed sm:absolute inset-x-4 sm:inset-x-auto top-16 sm:top-auto sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-xl border border-slate-200 shadow-lg z-50 overflow-hidden">
         <div class="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="text-xs font-extrabold text-[#0a2647] uppercase tracking-wider">Notifikasi</span>
@@ -43,7 +43,7 @@
             @if($unreadCount > 0)
                 <form action="{{ route('notifikasi.baca-semua') }}" method="POST">
                     @csrf
-                    <button type="submit" class="text-[11px] font-bold text-teal-700 hover:underline cursor-pointer">
+                    <button type="submit" class="text-[11px] font-bold text-[#0a2647] hover:text-[#b58942] hover:underline cursor-pointer">
                         Tandai Semua Dibaca
                     </button>
                 </form>

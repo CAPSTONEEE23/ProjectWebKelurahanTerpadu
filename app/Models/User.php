@@ -151,6 +151,24 @@ class User extends Authenticatable
         return "Ketua RW {$rw}";
     }
 
+    /**
+     * Format NIK tersamarkan untuk keamanan tampilan informasi (contoh: 3671********0003)
+     */
+    public function getMaskedNikAttribute(): string
+    {
+        $nik = trim((string) ($this->nik ?? ''));
+        if ($nik === '') {
+            return '-';
+        }
+
+        $len = strlen($nik);
+        if ($len <= 8) {
+            return substr($nik, 0, 2) . str_repeat('*', max(0, $len - 4)) . substr($nik, -2);
+        }
+
+        return substr($nik, 0, 4) . str_repeat('*', $len - 8) . substr($nik, -4);
+    }
+
     public function hasRole(string|array $roles): bool
     {
         if (is_array($roles)) {

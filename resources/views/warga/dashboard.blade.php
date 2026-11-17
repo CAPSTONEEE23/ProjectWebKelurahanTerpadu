@@ -1,360 +1,290 @@
-@extends('layouts.warga', ['title' => 'Dashboard Pelayanan Warga'])
+@extends('layouts.warga', ['title' => 'Dashboard'])
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6 sm:space-y-8">
+<div class="max-w-7xl mx-auto space-y-6">
 
     {{-- Alert Notifikasi Sistem --}}
     @include('components.alert')
 
-    {{-- Welcome Banner Elegan --}}
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0a2647] via-[#144272] to-[#0a2647] text-white p-6 sm:p-8 shadow-md">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="space-y-2 max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold uppercase tracking-wider border border-emerald-400/30">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    Sistem Pelayanan Terpadu Kelurahan
-                </div>
-                <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
-                    Selamat Datang, {{ auth()->user()->name }}
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                    Ajukan surat pengantar dan keterangan kependudukan secara daring tanpa perlu antre di kantor kelurahan. Pantau status verifikasi berkas Anda secara transparan.
+    {{-- Page Header Standar + Sapaan Pengguna --}}
+    <x-page-header
+        :breadcrumbs="[['label' => 'Dashboard']]"
+        title="Dashboard"
+        :description="'Selamat datang, ' . auth()->user()->name . '. Pantau pengajuan surat, pengaduan masyarakat, dan peminjaman fasilitas Anda.'"
+    >
+        <x-slot:actions>
+            <a href="{{ route('warga.permohonan.create') }}"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>Ajukan Surat Baru</span>
+            </a>
+        </x-slot:actions>
+    </x-page-header>
+
+    {{-- Pemberitahuan Revisi Berkas (Hanya muncul jika ada permohonan Perlu Perbaikan) --}}
+    @if($permohonanRevisi > 0)
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <svg class="w-5 h-5 text-orange-600 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <p class="text-xs sm:text-sm text-orange-900">
+                    Terdapat <strong>{{ $permohonanRevisi }} pengajuan surat</strong> yang memerlukan perbaikan dokumen sesuai catatan petugas.
                 </p>
             </div>
-            <div class="shrink-0 flex flex-col sm:flex-row gap-3">
-                <a href="{{ route('warga.permohonan.create') }}" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>Ajukan Surat Baru</span>
-                </a>
-                <a href="{{ route('warga.permohonan.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Riwayat Permohonan</span>
-                </a>
-            </div>
+            <a href="{{ route('warga.permohonan.index', ['status' => 'Perlu Perbaikan']) }}"
+               class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs shrink-0 transition-colors">
+                Periksa Pengajuan
+            </a>
         </div>
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
-    </div>
+    @endif
 
-    {{-- Kartu Statistik Ringkas --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        
-        {{-- Permohonan Aktif --}}
-        <a href="{{ route('warga.permohonan.index', ['status' => 'Diajukan']) }}"
-           class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition-all flex items-center gap-4 group">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#144272] group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-[#144272] transition">Permohonan Aktif</p>
-                <p class="text-2xl font-extrabold text-[#0a2647]">{{ $permohonanAktif }}</p>
-                <p class="text-[10px] text-slate-500">Antrean & proses verifikasi &rarr;</p>
-            </div>
+    {{-- Ringkasan Aktivitas Warga (Panel Terpadu Bersih) --}}
+    <div class="bg-white rounded-xl border border-slate-200 grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+
+        {{-- Pengajuan Surat Aktif --}}
+        <a href="{{ route('warga.permohonan.index') }}"
+           class="p-5 hover:bg-slate-50/70 transition-colors border-b lg:border-b-0 border-r border-slate-200 space-y-1 min-w-0 block">
+            <p class="text-xs font-medium text-slate-500">Pengajuan Surat Aktif</p>
+            <p class="text-2xl font-bold text-slate-900">{{ $permohonanAktif }}</p>
+            <p class="text-[11px] text-slate-500 truncate">Dari {{ $totalPermohonan }} total pengajuan</p>
         </a>
 
-        {{-- Surat Selesai Diterbitkan --}}
+        {{-- Surat Selesai / Terbit --}}
         <a href="{{ route('warga.permohonan.index', ['status' => 'Selesai']) }}"
-           class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition-all flex items-center gap-4 group">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-emerald-700 transition">Surat Selesai</p>
-                <p class="text-2xl font-extrabold text-emerald-700">{{ $permohonanSelesai }}</p>
-                <p class="text-[10px] text-slate-500">Dokumen telah terbit &rarr;</p>
-            </div>
+           class="p-5 hover:bg-slate-50/70 transition-colors border-b lg:border-b-0 lg:border-r border-slate-200 space-y-1 min-w-0 block">
+            <p class="text-xs font-medium text-slate-500">Surat Selesai Terbit</p>
+            <p class="text-2xl font-bold text-emerald-700">{{ $permohonanSelesai }}</p>
+            <p class="text-[11px] text-slate-500 truncate">Dokumen telah diterbitkan</p>
         </a>
 
-        {{-- Pengaduan Warga --}}
+        {{-- Ringkasan Pengaduan Masyarakat --}}
         <a href="{{ route('warga.pengaduan.index') }}"
-           class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-indigo-400 hover:shadow-md transition-all flex items-center gap-4 group">
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-indigo-700 transition">Pengaduan Saya</p>
-                <p class="text-2xl font-extrabold text-indigo-700">{{ $totalPengaduan }}</p>
-                <p class="text-[10px] text-slate-500">Laporan aspirasi dikirim &rarr;</p>
-            </div>
+           class="p-5 hover:bg-slate-50/70 transition-colors border-r border-slate-200 space-y-1 min-w-0 block">
+            <p class="text-xs font-medium text-slate-500">Pengaduan Masyarakat</p>
+            <p class="text-2xl font-bold text-slate-900">{{ $totalPengaduan }}</p>
+            <p class="text-[11px] text-slate-500 truncate">{{ $pengaduanAktif }} laporan sedang diproses</p>
         </a>
 
-        {{-- Peminjaman Fasilitas --}}
+        {{-- Ringkasan Peminjaman Fasilitas --}}
         <a href="{{ route('warga.peminjaman.index') }}"
-           class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:border-amber-400 hover:shadow-md transition-all flex items-center gap-4 group">
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-            </div>
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-amber-700 transition">Fasilitas Dipinjam</p>
-                <p class="text-2xl font-extrabold text-amber-700">{{ $peminjamanAktif }}</p>
-                <p class="text-[10px] text-slate-500">Alat/fasilitas aktif &rarr;</p>
-            </div>
+           class="p-5 hover:bg-slate-50/70 transition-colors space-y-1 min-w-0 block">
+            <p class="text-xs font-medium text-slate-500">Peminjaman Fasilitas</p>
+            <p class="text-2xl font-bold text-slate-900">{{ $peminjamanAktif }}</p>
+            <p class="text-[11px] text-slate-500 truncate">Dari {{ $totalPeminjaman }} riwayat peminjaman</p>
         </a>
 
     </div>
 
-    {{-- Bagian Permohonan Surat Terkini Saya --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="px-6 py-4.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-extrabold text-[#0a2647] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#144272]"></span>
-                    Permohonan Surat Terkini Saya
-                </h3>
-                <p class="text-xs text-slate-500">Status perkembangan pengajuan surat keterangan Anda</p>
+    {{-- Konten Utama: Status Aktivitas Terbaru & Notifikasi Terbaru --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        {{-- Kolom Kiri (2/3): Aktivitas Terbaru --}}
+        <div class="lg:col-span-2 space-y-6">
+
+            {{-- 1. Pengajuan Surat Terbaru --}}
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Pengajuan Surat Terbaru</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Perkembangan permohonan surat keterangan terakhir Anda</p>
+                    </div>
+                    <a href="{{ route('warga.permohonan.index') }}"
+                       class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0">
+                        Lihat Semua
+                    </a>
+                </div>
+
+                @if($permohonanTerbaru->isNotEmpty())
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200">
+                                    <th class="py-3 px-5 font-semibold">Nomor Tiket</th>
+                                    <th class="py-3 px-5 font-semibold">Jenis Surat</th>
+                                    <th class="py-3 px-5 font-semibold">Status</th>
+                                    <th class="py-3 px-5 font-semibold text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach($permohonanTerbaru as $p)
+                                    <tr class="hover:bg-slate-50/70 transition-colors">
+                                        <td class="py-3.5 px-5 whitespace-nowrap">
+                                            <span class="font-semibold text-slate-900">{{ $p->nomor_tiket }}</span>
+                                            <span class="block text-[11px] text-slate-400 mt-0.5">{{ $p->created_at->translatedFormat('d M Y') }}</span>
+                                        </td>
+                                        <td class="py-3.5 px-5 min-w-[200px]">
+                                            <p class="font-semibold text-slate-800">{{ $p->jenisLayanan->nama_layanan ?? '-' }}</p>
+                                            @if($p->catatan_pemohon)
+                                                <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{{ $p->catatan_pemohon }}</p>
+                                            @endif
+                                        </td>
+                                        <td class="py-3.5 px-5 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold border {{ $p->status_badge }}">
+                                                {{ $p->status }}
+                                            </span>
+                                        </td>
+                                        <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                                            <a href="{{ route('warga.permohonan.show', $p->nomor_tiket) }}"
+                                               class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+                                                Detail
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="py-10 px-5 text-center space-y-2">
+                        <p class="text-sm font-semibold text-slate-700">Belum ada pengajuan surat</p>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto">
+                            Pengajuan surat pengantar dan keterangan yang Anda kirimkan akan tampil di sini.
+                        </p>
+                    </div>
+                @endif
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('warga.permohonan.create') }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 transition flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>Ajukan Surat Baru</span>
-                </a>
-                <span class="text-slate-300">|</span>
-                <a href="{{ route('warga.permohonan.index') }}" class="text-xs font-bold text-[#144272] hover:text-emerald-600 transition flex items-center gap-1">
-                    <span>Lihat Semua</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
+
+            {{-- 2. Ringkasan Pengaduan & Peminjaman Terbaru --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                {{-- Pengaduan Terbaru --}}
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold text-slate-900">Pengaduan Terbaru</h2>
+                        <a href="{{ route('warga.pengaduan.index') }}" class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0">
+                            Lihat Semua
+                        </a>
+                    </div>
+
+                    @if($pengaduanTerbaru->isNotEmpty())
+                        <div class="divide-y divide-slate-100">
+                            @foreach($pengaduanTerbaru as $aduan)
+                                <a href="{{ route('warga.pengaduan.show', $aduan->nomor_pengaduan) }}"
+                                   class="block px-5 py-3.5 hover:bg-slate-50 transition-colors space-y-1.5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <p class="text-xs font-semibold text-slate-800 line-clamp-1">{{ $aduan->judul_pengaduan }}</p>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 {{ $aduan->status_badge }}">
+                                            {{ $aduan->status }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                        <span>{{ $aduan->nomor_pengaduan }}</span>
+                                        <span>{{ $aduan->created_at->translatedFormat('d M Y') }}</span>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="p-6 text-center space-y-2 flex-1 flex flex-col justify-center">
+                            <p class="text-xs font-semibold text-slate-700">Belum ada laporan pengaduan</p>
+                            <p class="text-[11px] text-slate-500">Sampaikan keluhan lingkungan atau fasilitas umum di wilayah Anda.</p>
+                            <div class="pt-1">
+                                <a href="{{ route('warga.pengaduan.create') }}"
+                                   class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+                                    Buat Pengaduan
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Peminjaman Fasilitas Terbaru --}}
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold text-slate-900">Peminjaman Fasilitas</h2>
+                        <a href="{{ route('warga.peminjaman.index') }}" class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0">
+                            Lihat Semua
+                        </a>
+                    </div>
+
+                    @if($peminjamanTerbaru->isNotEmpty())
+                        <div class="divide-y divide-slate-100">
+                            @foreach($peminjamanTerbaru as $pinjam)
+                                <a href="{{ route('warga.peminjaman.show', $pinjam->nomor_peminjaman) }}"
+                                   class="block px-5 py-3.5 hover:bg-slate-50 transition-colors space-y-1.5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <p class="text-xs font-semibold text-slate-800 line-clamp-1">
+                                            {{ $pinjam->barang->nama_barang ?? '-' }} ({{ $pinjam->jumlah_pinjam }} unit)
+                                        </p>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 {{ $pinjam->status_badge }}">
+                                            {{ $pinjam->status }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                        <span>{{ $pinjam->nomor_peminjaman }}</span>
+                                        <span>{{ $pinjam->tanggal_mulai->translatedFormat('d M') }} &ndash; {{ $pinjam->tanggal_selesai_rencana->translatedFormat('d M Y') }}</span>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="p-6 text-center space-y-2 flex-1 flex flex-col justify-center">
+                            <p class="text-xs font-semibold text-slate-700">Belum ada peminjaman fasilitas</p>
+                            <p class="text-[11px] text-slate-500">Lihat ketersediaan sarana dan prasarana sosial kelurahan.</p>
+                            <div class="pt-1">
+                                <a href="{{ route('warga.peminjaman.katalog') }}"
+                                   class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+                                    Lihat Katalog Fasilitas
+                                </a>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
             </div>
         </div>
 
-        @if($permohonanTerbaru->count() > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-100">
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">No. Tiket</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Jenis Layanan Surat</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Tanggal Pengajuan</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Pengantar RT/RW</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status Kelurahan</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px] text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach($permohonanTerbaru as $p)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="py-3.5 px-6 font-mono font-bold text-[#144272]">
-                                    {{ $p->nomor_tiket }}
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <p class="font-bold text-slate-800">{{ $p->jenisLayanan->nama_layanan ?? '-' }}</p>
-                                    <p class="text-[11px] text-slate-500 line-clamp-1">{{ $p->catatan_pemohon }}</p>
-                                </td>
-                                <td class="py-3.5 px-6 text-slate-500">
-                                    {{ $p->created_at->translatedFormat('d M Y, H:i') }} WIB
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $p->rekomendasi_rt_rw_badge }}">
-                                        {{ $p->label_pengantar_wilayah }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $p->status_badge }}">
-                                        {{ $p->status }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-6 text-right">
-                                    <a href="{{ route('warga.permohonan.show', $p->nomor_tiket) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 text-[#144272] hover:bg-[#144272] hover:text-white font-bold text-[11px] transition">
-                                        Detail & Lacak &rarr;
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div class="text-center py-12 px-4 space-y-3">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-[#144272] flex items-center justify-center">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        {{-- Kolom Kanan (1/3): Notifikasi Terbaru --}}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-bold text-slate-900">Notifikasi Terbaru</h2>
+                    @if($unreadNotifikasiCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                            {{ $unreadNotifikasiCount }} baru
+                        </span>
+                    @endif
                 </div>
-                <h4 class="text-sm font-bold text-slate-800">Belum Ada Pengajuan Surat</h4>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                    Anda belum pernah mengajukan surat keterangan. Klik tombol di bawah ini untuk memulai pengajuan secara online.
-                </p>
-                <div class="pt-2">
-                    <a href="{{ route('warga.permohonan.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#144272] hover:bg-[#0a2647] text-white text-xs font-bold shadow-xs transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Mulai Pengajuan Pertama
-                    </a>
-                </div>
+                @if($unreadNotifikasiCount > 0)
+                    <form action="{{ route('notifikasi.baca-semua') }}" method="POST" data-no-confirm="true">
+                        @csrf
+                        <button type="submit" class="text-[11px] font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors cursor-pointer">
+                            Tandai dibaca
+                        </button>
+                    </form>
+                @endif
             </div>
-        @endif
-    </div>
 
-    {{-- Bagian Pengaduan Masyarakat Terkini Saya --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="px-6 py-4.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-extrabold text-[#0a2647] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                    Pengaduan & Aspirasi Terkini Saya
-                </h3>
-                <p class="text-xs text-slate-500">Status penanganan laporan lingkungan dan ketertiban yang Anda sampaikan</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('warga.pengaduan.create') }}" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 transition flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    <span>Buat Aduan Baru</span>
-                </a>
-                <span class="text-slate-300">|</span>
-                <a href="{{ route('warga.pengaduan.index') }}" class="text-xs font-bold text-[#144272] hover:text-emerald-600 transition flex items-center gap-1">
-                    <span>Lihat Semua ({{ $totalPengaduan }})</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
+            @if($notifikasiTerbaru->isNotEmpty())
+                <div class="divide-y divide-slate-100">
+                    @foreach($notifikasiTerbaru as $notif)
+                        <a href="{{ route('notifikasi.baca', $notif->id) }}"
+                           class="block px-5 py-3.5 hover:bg-slate-50 transition-colors {{ !$notif->is_dibaca ? 'bg-amber-50/20' : '' }}">
+                            <div class="flex items-start gap-2.5">
+                                <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ !$notif->is_dibaca ? 'bg-[#b58942]' : 'bg-slate-300' }}"></span>
+                                <div class="min-w-0 flex-1 space-y-0.5">
+                                    <p class="text-xs font-semibold text-slate-800 line-clamp-1">{{ $notif->judul }}</p>
+                                    <p class="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">{{ $notif->pesan }}</p>
+                                    <span class="block text-[10px] text-slate-400 pt-0.5">{{ $notif->created_at->diffForHumans() }}</span>
+                                </div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <div class="py-10 px-5 text-center space-y-2">
+                    <svg class="w-6 h-6 text-slate-400 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <p class="text-xs font-semibold text-slate-700">Belum ada notifikasi</p>
+                    <p class="text-[11px] text-slate-500">Pemberitahuan pembaruan status layanan akan muncul di sini.</p>
+                </div>
+            @endif
         </div>
 
-        @if($pengaduanTerbaru->count() > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-100">
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">No. Aduan</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Judul & Kategori</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Lokasi Kejadian</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Tanggal Lapor</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px] text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach($pengaduanTerbaru as $aduan)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="py-3.5 px-6 font-mono font-bold text-indigo-700">
-                                    {{ $aduan->nomor_pengaduan }}
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <p class="font-bold text-slate-800">{{ $aduan->judul_pengaduan }}</p>
-                                    <span class="text-[10px] font-semibold text-slate-500">{{ $aduan->kategori }}</span>
-                                </td>
-                                <td class="py-3.5 px-6 text-slate-600">
-                                    <span class="line-clamp-1">{{ $aduan->lokasi_kejadian }}</span>
-                                </td>
-                                <td class="py-3.5 px-6 text-slate-500">
-                                    {{ $aduan->created_at->isoFormat('D MMM Y, HH:mm') }} WIB
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $aduan->status_badge }}">
-                                        {{ $aduan->status }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-6 text-right">
-                                    <a href="{{ route('warga.pengaduan.show', $aduan->nomor_pengaduan) }}"
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-700 hover:text-white font-bold text-[11px] transition">
-                                        Detail & Lacak &rarr;
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div class="text-center py-10 px-4 space-y-2.5">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
-                </div>
-                <h4 class="text-sm font-bold text-slate-800">Belum Ada Pengaduan yang Dikirim</h4>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                    Menemukan fasilitas rusak, tumpukan sampah, atau keluhan lingkungan di sekitar RW Anda? Sampaikan laporan Anda kepada pihak kelurahan secara langsung.
-                </p>
-                <div class="pt-1.5">
-                    <a href="{{ route('warga.pengaduan.create') }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-xs transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Laporkan Keluhan Lingkungan
-                    </a>
-                </div>
-            </div>
-        @endif
-    </div>
-
-    {{-- Bagian Peminjaman Fasilitas & Inventaris Terkini Saya --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="px-6 py-4.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-extrabold text-[#0a2647] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                    Peminjaman Sarana & Fasilitas Terkini Saya
-                </h3>
-                <p class="text-xs text-slate-500">Status penggunaan tenda, kursi, audio, atau aula kelurahan yang Anda ajukan</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('warga.peminjaman.katalog') }}" class="text-xs font-bold text-amber-700 hover:text-amber-900 transition flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                    <span>Katalog Fasilitas</span>
-                </a>
-                <span class="text-slate-300">|</span>
-                <a href="{{ route('warga.peminjaman.index') }}" class="text-xs font-bold text-[#144272] hover:text-emerald-600 transition flex items-center gap-1">
-                    <span>Riwayat Peminjaman</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-        </div>
-
-        @if($peminjamanTerbaru->count() > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-100">
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">No. Peminjaman</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Fasilitas / Barang</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Jumlah</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Jadwal Acara</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px]">Status</th>
-                            <th class="py-3.5 px-6 font-bold uppercase tracking-wider text-[10px] text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach($peminjamanTerbaru as $pinjam)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="py-3.5 px-6 font-mono font-bold text-amber-800">
-                                    {{ $pinjam->nomor_peminjaman }}
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <p class="font-bold text-slate-800">{{ $pinjam->barang->nama_barang ?? '-' }}</p>
-                                    <span class="text-[10px] text-slate-400">{{ $pinjam->barang->kategori ?? 'Umum' }}</span>
-                                </td>
-                                <td class="py-3.5 px-6 font-bold text-slate-700">
-                                    {{ $pinjam->jumlah_pinjam }} Unit
-                                </td>
-                                <td class="py-3.5 px-6 text-slate-600">
-                                    {{ $pinjam->tanggal_mulai->isoFormat('D MMM') }} s/d {{ $pinjam->tanggal_selesai_rencana->isoFormat('D MMM Y') }}
-                                    <span class="text-[10px] text-teal-700 font-bold block">({{ $pinjam->durasi_hari }} Hari)</span>
-                                </td>
-                                <td class="py-3.5 px-6">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $pinjam->status_badge }}">
-                                        {{ $pinjam->status }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-6 text-right">
-                                    <a href="{{ route('warga.peminjaman.show', $pinjam->nomor_peminjaman) }}"
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-600 hover:text-white font-bold text-[11px] transition">
-                                        Detail & Lacak &rarr;
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
-            <div class="text-center py-10 px-4 space-y-2.5">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                </div>
-                <h4 class="text-sm font-bold text-slate-800">Belum Ada Peminjaman Fasilitas Aktif</h4>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto">
-                    Kelurahan Poris Jaya menyediakan fasilitas tenda kerucut, kursi lipat, perangkat audio, hingga aula serbaguna untuk kegiatan sosial kemasyarakatan warga.
-                </p>
-                <div class="pt-1.5">
-                    <a href="{{ route('warga.peminjaman.katalog') }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                        Jelajahi Katalog Fasilitas
-                    </a>
-                </div>
-            </div>
-        @endif
     </div>
 
 </div>

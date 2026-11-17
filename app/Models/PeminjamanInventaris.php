@@ -67,12 +67,12 @@ class PeminjamanInventaris extends Model
     public function getStatusBadgeAttribute(): string
     {
         return match($this->status) {
-            'Diajukan' => 'bg-blue-100 text-blue-800 border-blue-200',
-            'Disetujui' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            'Ditolak' => 'bg-rose-100 text-rose-800 border-rose-200',
-            'Sedang Dipinjam' => 'bg-amber-100 text-amber-800 border-amber-200',
-            'Dikembalikan' => 'bg-slate-100 text-slate-800 border-slate-200',
-            default => 'bg-slate-100 text-slate-800 border-slate-200',
+            'Diajukan'                   => 'bg-amber-50 text-amber-800 border-amber-200',
+            'Sedang Dipinjam'            => 'bg-blue-50 text-blue-800 border-blue-200',
+            'Disetujui'                  => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            'Dikembalikan', 'Selesai'    => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+            'Ditolak', 'Dibatalkan'      => 'bg-rose-50 text-rose-800 border-rose-200',
+            default                      => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 
