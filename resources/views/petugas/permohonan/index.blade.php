@@ -6,21 +6,21 @@
     {{-- Breadcrumb & Title Header --}}
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs text-slate-400 mb-1">
+            <nav class="flex items-center gap-2 text-sm text-slate-400 mb-1">
                 <a href="{{ route('petugas.dashboard') }}" class="hover:text-teal-700 transition">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Verifikasi Permohonan</span>
             </nav>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] tracking-tight">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight">
                 Meja Verifikasi Berkas Pelayanan Surat
             </h1>
-            <p class="text-xs text-slate-500 mt-0.5">
+            <p class="text-sm text-slate-500 mt-0.5">
                 Pemeriksaan kelengkapan dokumen persyaratan dan pembaharuan status pengajuan surat warga Poris Jaya.
             </p>
         </div>
 
         <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200 shadow-2xs">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 text-sm font-bold border border-teal-200 shadow-2xs">
                 <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
                 Total {{ $permohonanList->total() }} Permohonan Ditemukan
             </span>
@@ -55,13 +55,13 @@
                     };
                 @endphp
                 <a href="{{ route('petugas.permohonan.index', array_merge(request()->query(), ['status' => $key, 'page' => 1])) }}"
-                   class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ $isActive ? 'bg-[#0a2647] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
+                   class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all {{ $isActive ? 'bg-navy-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
                     <svg class="w-3.5 h-3.5 {{ $isActive ? 'text-teal-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $tab['icon'] }}"/>
                     </svg>
                     <span>{{ $tab['label'] }}</span>
                     @if($countVal > 0)
-                        <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold {{ $isActive ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' : 'bg-slate-200 text-slate-700' }}">
+                        <span class="px-1.5 py-0.2 rounded-md text-xs font-extrabold {{ $isActive ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' : 'bg-slate-200 text-slate-700' }}">
                             {{ $countVal }}
                         </span>
                     @endif
@@ -84,13 +84,13 @@
                        name="q"
                        value="{{ $search }}"
                        placeholder="Cari nomor tiket (contoh: PJ-SRV-...), nama pemohon, atau NIK..."
-                       class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700">
+                       class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700">
             </div>
 
             {{-- Filter Jenis Layanan --}}
             <div class="md:col-span-4">
                 <select name="layanan"
-                        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700">
+                        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700">
                     <option value="">-- Semua Jenis Surat Layanan --</option>
                     @foreach($layananList as $lay)
                         <option value="{{ $lay->id }}" {{ (string)$layananId === (string)$lay->id ? 'selected' : '' }}>
@@ -103,7 +103,7 @@
             {{-- Tombol Aksi --}}
             <div class="md:col-span-2 flex items-center gap-2">
                 <button type="submit"
-                        class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs transition">
+                        class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-xs transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                     <span>Filter</span>
                 </button>
@@ -124,17 +124,17 @@
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                <h3 class="text-sm font-extrabold text-[#0a2647]">Daftar Berkas Permohonan Masuk</h3>
+                <h3 class="text-[0.9375rem] font-extrabold text-navy-900">Daftar Berkas Permohonan Masuk</h3>
             </div>
-            <span class="text-xs text-slate-400">
+            <span class="text-sm text-slate-400">
                 Menampilkan {{ $permohonanList->firstItem() ?? 0 }} - {{ $permohonanList->lastItem() ?? 0 }} dari {{ $permohonanList->total() }} berkas
             </span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
+            <table class="w-full text-left text-sm border-collapse">
                 <thead>
-                    <tr class="bg-slate-50/80 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-200/80">
+                    <tr class="bg-slate-50/80 text-slate-400 uppercase tracking-wider text-xs border-b border-slate-200/80">
                         <th class="py-3.5 px-4 font-bold">Tiket & Tanggal</th>
                         <th class="py-3.5 px-4 font-bold">Pemohon</th>
                         <th class="py-3.5 px-4 font-bold">Jenis Surat</th>
@@ -154,10 +154,10 @@
                         <tr class="hover:bg-teal-50/20 transition-colors">
                             {{-- Tiket & Tanggal --}}
                             <td class="py-4 px-4 align-top">
-                                <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}" class="font-mono font-extrabold text-[#0a2647] hover:text-teal-700 transition block">
+                                <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}" class="font-mono font-extrabold text-navy-900 hover:text-teal-700 transition block">
                                     {{ $item->nomor_tiket }}
                                 </a>
-                                <span class="text-[11px] text-slate-400 block mt-0.5">
+                                <span class="text-xs text-slate-400 block mt-0.5">
                                     {{ $item->created_at->isoFormat('D MMM Y, HH:mm') }} WIB
                                 </span>
                                 @if($item->created_at->diffInDays(now()) >= 2 && in_array($item->status, ['Diajukan', 'Perlu Perbaikan']))
@@ -170,8 +170,8 @@
                             {{-- Pemohon --}}
                             <td class="py-4 px-4 align-top">
                                 <div class="font-bold text-slate-800">{{ $item->pemohon->name ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-500 font-mono">NIK: {{ $item->pemohon->nik ?? '-' }}</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">
+                                <div class="text-xs text-slate-500 font-mono">NIK: {{ $item->pemohon->nik ?? '-' }}</div>
+                                <div class="text-xs text-slate-400 mt-0.5">
                                     RT {{ $item->pemohon->rt ?? '001' }}/RW {{ $item->pemohon->rw ?? '001' }} &bull; {{ $item->pemohon->no_hp ?? '-' }}
                                 </div>
                             </td>
@@ -181,7 +181,7 @@
                                 <span class="font-semibold text-slate-800 block">
                                     {{ $item->jenisLayanan->nama_layanan ?? '-' }}
                                 </span>
-                                <span class="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title="{{ $item->catatan_pemohon }}">
+                                <span class="text-xs text-slate-400 line-clamp-1 mt-0.5" title="{{ $item->catatan_pemohon }}">
                                     Keperluan: {{ $item->catatan_pemohon ?: 'Tidak dicantumkan' }}
                                 </span>
                             </td>
@@ -189,7 +189,7 @@
                             {{-- Status Dokumen --}}
                             <td class="py-4 px-4 align-top">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
+                                    <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
                                         {{ $dokumenTotal }} Berkas
                                     </span>
                                     @if($dokumenValid > 0)
@@ -212,11 +212,9 @@
 
                             {{-- Status Permohonan --}}
                             <td class="py-4 px-4 align-top">
-                                <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-extrabold border {{ $item->status_badge }}">
-                                    {{ $item->status }}
-                                </span>
+                                <x-status-badge :status="$item->status" />
                                 @if($item->petugas)
-                                    <span class="block text-[10px] text-slate-400 mt-1">
+                                    <span class="block text-xs text-slate-400 mt-1">
                                         Petugas: {{ Str::words($item->petugas->name, 2, '') }}
                                     </span>
                                 @endif
@@ -225,7 +223,7 @@
                             {{-- Aksi --}}
                             <td class="py-4 px-4 align-middle text-center">
                                 <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-xs transition">
+                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-700 text-white font-bold text-sm shadow-xs transition">
                                     <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     <span>Periksa</span>
                                 </a>
@@ -238,12 +236,12 @@
                                     <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     </div>
-                                    <h4 class="text-sm font-bold text-slate-700">Tidak Ada Permohonan Ditemukan</h4>
-                                    <p class="text-xs text-slate-400">
+                                    <h4 class="text-[0.9375rem] font-bold text-slate-700">Tidak Ada Permohonan Ditemukan</h4>
+                                    <p class="text-sm text-slate-400">
                                         Tidak ada berkas permohonan yang sesuai dengan filter atau kata kunci pencarian yang dipilih.
                                     </p>
                                     @if($status !== 'aktif' || !empty($search) || !empty($layananId))
-                                        <a href="{{ route('petugas.permohonan.index') }}" class="inline-block text-xs font-bold text-teal-700 hover:underline">
+                                        <a href="{{ route('petugas.permohonan.index') }}" class="inline-block text-sm font-bold text-teal-700 hover:underline">
                                             Kembali ke Antrean Aktif
                                         </a>
                                     @endif

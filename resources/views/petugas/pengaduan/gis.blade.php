@@ -36,22 +36,22 @@
     {{-- Breadcrumb & Title --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs text-slate-400 mb-1">
+            <nav class="flex items-center gap-2 text-sm text-slate-400 mb-1">
                 <a href="{{ route('petugas.dashboard') }}" class="hover:text-teal-700 transition">Dashboard</a>
                 <span>/</span>
                 <a href="{{ route('petugas.pengaduan.index') }}" class="hover:text-teal-700 transition">Pengaduan Masyarakat</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Peta GIS Sebaran Pengaduan</span>
             </nav>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] tracking-tight flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight flex items-center gap-2">
                 <span>🗺️ Peta GIS Sebaran Titik Pengaduan</span>
             </h1>
-            <p class="text-xs text-slate-500 mt-0.5">Pemetaan spasial aduan warga Kelurahan Poris Jaya untuk monitoring penanganan wilayah.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Pemetaan spasial aduan warga Kelurahan Poris Jaya untuk monitoring penanganan wilayah.</p>
         </div>
 
         <div class="flex items-center gap-2">
             <a href="{{ route('petugas.pengaduan.index') }}"
-               class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs shadow-2xs transition inline-flex items-center gap-1.5">
+               class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-sm shadow-2xs transition inline-flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
                 <span>Tampilan Daftar Tabel</span>
             </a>
@@ -62,9 +62,9 @@
     <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-4">
         <form method="GET" action="{{ route('petugas.pengaduan.gis') }}" class="flex flex-wrap items-center gap-3">
             <div class="w-full sm:w-auto">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Status Pengaduan</span>
+                <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Status Pengaduan</span>
                 <select name="status" onchange="this.form.submit()"
-                        class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600/30">
+                        class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600/30">
                     <option value="semua" {{ $status === 'semua' ? 'selected' : '' }}>Semua Status</option>
                     @foreach($statusList as $st)
                         <option value="{{ $st }}" {{ $status === $st ? 'selected' : '' }}>{{ $st }}</option>
@@ -73,9 +73,9 @@
             </div>
 
             <div class="w-full sm:w-auto">
-                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Kategori Masalah</span>
+                <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider block mb-1">Kategori Masalah</span>
                 <select name="kategori" onchange="this.form.submit()"
-                        class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600/30">
+                        class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600/30">
                     <option value="">Semua Kategori</option>
                     @foreach($kategoriList as $kat)
                         <option value="{{ $kat }}" {{ $kategori === $kat ? 'selected' : '' }}>{{ $kat }}</option>
@@ -85,13 +85,13 @@
 
             @if($status !== 'semua' || !empty($kategori))
                 <div class="sm:self-end">
-                    <a href="{{ route('petugas.pengaduan.gis') }}" class="text-xs text-rose-600 hover:underline font-bold px-2 py-2 inline-block">
+                    <a href="{{ route('petugas.pengaduan.gis') }}" class="text-sm text-rose-600 hover:underline font-bold px-2 py-2 inline-block">
                         Reset Filter
                     </a>
                 </div>
             @endif
 
-            <div class="ml-auto hidden lg:flex items-center gap-3 text-[11px] text-slate-500 pt-2 sm:pt-0">
+            <div class="ml-auto hidden lg:flex items-center gap-3 text-xs text-slate-500 pt-2 sm:pt-0">
                 <span class="font-extrabold text-slate-700">Legenda Status:</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Diajukan</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Diverifikasi</span>
@@ -111,7 +111,7 @@
             <div id="map-gis" class="w-full h-[540px] sm:h-[620px] rounded-2xl overflow-hidden border border-slate-200"></div>
 
             {{-- Floating Counter Info --}}
-            <div class="absolute top-6 right-6 z-10 bg-white/95 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-md text-xs">
+            <div class="absolute top-6 right-6 z-10 bg-white/95 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-md text-sm">
                 <span class="text-slate-500">Titik di Peta:</span>
                 <strong class="text-emerald-700 font-extrabold ml-1">{{ count($points) }}</strong>
                 <span class="text-slate-300 mx-1.5">|</span>
@@ -128,13 +128,13 @@
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        <h2 class="text-xs font-extrabold text-[#0a2647] uppercase tracking-wider">Aduan Alamat Tertulis</h2>
+                        <h2 class="text-sm font-extrabold text-navy-900 uppercase tracking-wider">Aduan Alamat Tertulis</h2>
                     </div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         {{ count($tanpaKoordinat) }} Laporan
                     </span>
                 </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
+                <p class="text-xs text-slate-500 leading-relaxed">
                     Pengaduan di bawah tidak menyertakan koordinat GPS oleh warga, namun memiliki deskripsi alamat tertulis:
                 </p>
 
@@ -142,7 +142,7 @@
                     @forelse($tanpaKoordinat as $item)
                         <div class="p-3 rounded-2xl border border-slate-200 hover:border-teal-400 bg-slate-50/50 hover:bg-white transition space-y-1.5">
                             <div class="flex items-center justify-between">
-                                <span class="font-mono text-[10px] font-bold text-slate-500">{{ $item->nomor_pengaduan }}</span>
+                                <span class="font-mono text-xs font-bold text-slate-500">{{ $item->nomor_pengaduan }}</span>
                                 <span class="px-2 py-0.5 rounded text-[9px] font-extrabold {{ match($item->status) {
                                     'Diajukan' => 'bg-rose-100 text-rose-800',
                                     'Diverifikasi' => 'bg-indigo-100 text-indigo-800',
@@ -154,12 +154,12 @@
                                     {{ $item->status }}
                                 </span>
                             </div>
-                            <h3 class="text-xs font-bold text-slate-900 line-clamp-1">{{ $item->judul_pengaduan }}</h3>
-                            <p class="text-[11px] text-slate-600 flex items-start gap-1">
+                            <h3 class="text-sm font-bold text-slate-900 line-clamp-1">{{ $item->judul_pengaduan }}</h3>
+                            <p class="text-xs text-slate-600 flex items-start gap-1">
                                 <span class="shrink-0 text-slate-400">📍</span>
                                 <span class="line-clamp-2">{{ $item->lokasi_kejadian }}</span>
                             </p>
-                            <div class="pt-1 flex items-center justify-between text-[10px] text-slate-400">
+                            <div class="pt-1 flex items-center justify-between text-xs text-slate-400">
                                 <span>{{ $item->created_at->diffForHumans() }}</span>
                                 <a href="{{ route('petugas.pengaduan.show', $item->nomor_pengaduan) }}"
                                    class="font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-0.5">
@@ -170,7 +170,7 @@
                     @empty
                         <div class="text-center py-8 text-slate-400">
                             <svg class="w-8 h-8 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <p class="text-xs font-semibold">Semua pengaduan memiliki koordinat peta!</p>
+                            <p class="text-sm font-semibold">Semua pengaduan memiliki koordinat peta!</p>
                         </div>
                     @endforelse
                 </div>
@@ -178,9 +178,9 @@
 
             {{-- Info Petunjuk GIS --}}
             <div class="bg-gradient-to-br from-[#0a2647] to-[#144272] text-white rounded-3xl p-5 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-extrabold text-teal-300 tracking-wider">Fitur Spasial GIS</span>
-                <h3 class="text-xs font-bold">Pemetaan Berbasis Wilayah</h3>
-                <p class="text-[11px] text-slate-200 leading-relaxed">
+                <span class="text-xs uppercase font-extrabold text-teal-300 tracking-wider">Fitur Spasial GIS</span>
+                <h3 class="text-sm font-bold">Pemetaan Berbasis Wilayah</h3>
+                <p class="text-xs text-slate-200 leading-relaxed">
                     Klik pin pada peta untuk menampilkan jendela informasi ringkas dan langsung menuju ke formulir tindak lanjut di meja petugas.
                 </p>
             </div>

@@ -6,11 +6,11 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Tulis Berita / Pengumuman Baru</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            <p class="text-sm sm:text-[0.9375rem] text-slate-500 mt-1">
                 Buat artikel kegiatan kemasyarakatan atau rilis pengumuman resmi ke portal publik Kelurahan Poris Jaya.
             </p>
         </div>
-        <a href="{{ route('admin.berita.index') }}" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <a href="{{ route('admin.berita.index') }}" class="px-3.5 py-2 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
             &larr; Kembali
         </a>
     </div>
@@ -23,17 +23,17 @@
 
             <!-- Judul -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Artikel / Pengumuman <span class="text-rose-500">*</span></label>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Judul Artikel / Pengumuman <span class="text-rose-500">*</span></label>
                 <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Kerja Bakti Massal Menyambut HUT Kota Tangerang"
-                       class="w-full text-xs px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 @error('judul') border-rose-300 @enderror">
-                @error('judul')<p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p>@enderror
+                       class="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 @error('judul') border-rose-300 @enderror">
+                @error('judul')<p class="text-xs text-rose-500 mt-1">{{ $message }}</p>@enderror
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <!-- Kategori -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Konten (`m_kategori_berita`) <span class="text-rose-500">*</span></label>
-                    <select name="kategori" required class="w-full text-xs px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Kategori Konten (`m_kategori_berita`) <span class="text-rose-500">*</span></label>
+                    <select name="kategori" required class="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">
                         @foreach($kategoriList ?? ['Pelayanan Publik', 'Kemasyarakatan', 'Kesehatan', 'Pembangunan', 'Pengumuman'] as $kat)
                         <option value="{{ $kat }}" {{ old('kategori') == $kat ? 'selected' : '' }}>{{ $kat }}</option>
                         @endforeach
@@ -42,39 +42,39 @@
 
                 <!-- Foto Sampul -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Foto Sampul (Opsional)</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Foto Sampul (Opsional)</label>
                     <input type="file" name="gambar" accept="image/*"
-                           class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 border border-slate-200 rounded-xl">
+                           class="w-full text-sm file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 border border-slate-200 rounded-xl">
                 </div>
             </div>
 
             <!-- Ringkasan -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Singkat (Lead)</label>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Ringkasan Singkat (Lead)</label>
                 <textarea name="ringkasan" rows="2" placeholder="Satu atau dua kalimat ringkasan yang menarik pembaca..."
-                          class="w-full text-xs px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">{{ old('ringkasan') }}</textarea>
+                          class="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500">{{ old('ringkasan') }}</textarea>
             </div>
 
             <!-- Konten Lengkap -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Isi Artikel Lengkap <span class="text-rose-500">*</span></label>
+                <label class="block text-sm font-bold text-slate-700 mb-1">Isi Artikel Lengkap <span class="text-rose-500">*</span></label>
                 <textarea name="konten" rows="8" required placeholder="Tuliskan berita lengkap di sini (mendukung paragraf dan format teks)..."
-                          class="w-full text-xs px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 font-sans leading-relaxed">{{ old('konten') }}</textarea>
+                          class="w-full text-sm px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 font-sans leading-relaxed">{{ old('konten') }}</textarea>
             </div>
 
             <!-- Status Publikasi -->
             <div>
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="is_publikasi" value="1" checked class="w-4 h-4 text-teal-600 rounded-sm border-slate-300">
-                    <span class="text-xs font-bold text-slate-700">Langsung Publikasikan ke Portal Publik</span>
+                    <span class="text-sm font-bold text-slate-700">Langsung Publikasikan ke Portal Publik</span>
                 </label>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
-                <a href="{{ route('admin.berita.index') }}" class="px-5 py-2.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+                <a href="{{ route('admin.berita.index') }}" class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
                     Batal
                 </a>
-                <button type="submit" class="px-5 py-2.5 text-xs font-bold rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-xs">
+                <button type="submit" class="px-5 py-2.5 text-sm font-bold rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-xs">
                     Terbitkan Berita
                 </button>
             </div>

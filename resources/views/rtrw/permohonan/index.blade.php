@@ -9,13 +9,13 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#144272]">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#144272]">
                 Layanan Administrasi Kewilayahan
             </span>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
                 Verifikasi Permohonan Surat
             </h1>
-            <p class="text-xs text-slate-500 mt-1">
+            <p class="text-sm text-slate-500 mt-1">
                 Periksa kelengkapan data permohonan surat pengantar warga dan pantau tahapan prosesnya di kelurahan.
             </p>
         </div>
@@ -25,9 +25,9 @@
 
     {{-- Filter Tabs & Search --}}
     <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-4">
-        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <div class="flex flex-wrap items-center gap-2 text-sm font-bold">
             <a href="{{ route('rtrw.permohonan.index', ['filter' => 'semua', 'q' => $search]) }}"
-               class="px-3.5 py-2 rounded-xl transition {{ $filter === 'semua' ? 'bg-[#0a2647] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-2 rounded-xl transition {{ $filter === 'semua' ? 'bg-navy-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Semua ({{ $counts['semua'] }})
             </a>
 
@@ -37,7 +37,7 @@
                     Perlu Verifikasi ({{ $counts['menunggu_rt'] }})
                 </a>
                 <a href="{{ route('rtrw.permohonan.index', ['filter' => 'menunggu_rw', 'q' => $search]) }}"
-                   class="px-3.5 py-2 rounded-xl transition {{ $filter === 'menunggu_rw' ? 'bg-[#144272] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                   class="px-3.5 py-2 rounded-xl transition {{ $filter === 'menunggu_rw' ? 'bg-navy-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                     Diteruskan ke RW ({{ $counts['menunggu_rw'] }})
                 </a>
             @else
@@ -46,7 +46,7 @@
                     Perlu Pengesahan RW ({{ $counts['menunggu_rw'] }})
                 </a>
                 <a href="{{ route('rtrw.permohonan.index', ['filter' => 'menunggu_rt', 'q' => $search]) }}"
-                   class="px-3.5 py-2 rounded-xl transition {{ in_array($filter, ['menunggu', 'menunggu_rt']) ? 'bg-[#144272] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                   class="px-3.5 py-2 rounded-xl transition {{ in_array($filter, ['menunggu', 'menunggu_rt']) ? 'bg-navy-700 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                     Tahap Verifikasi RT ({{ $counts['menunggu_rt'] }})
                 </a>
             @endif
@@ -65,8 +65,8 @@
         <form method="GET" action="{{ route('rtrw.permohonan.index') }}" class="flex items-center gap-2 pt-2 border-t border-slate-100">
             <input type="hidden" name="filter" value="{{ $filter }}">
             <input type="text" name="q" value="{{ $search }}" placeholder="Cari nomor tiket, nama pemohon, atau NIK..."
-                   class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:ring-2 focus:ring-[#144272] focus:outline-hidden">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs cursor-pointer">
+                   class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:ring-2 focus:ring-[#144272] focus:outline-hidden">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-700 text-white font-bold text-sm cursor-pointer">
                 Cari
             </button>
         </form>
@@ -75,15 +75,15 @@
     {{-- Tabel Permohonan --}}
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full text-left border-collapse text-sm">
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 border-b border-slate-100">
-                        <th class="py-3.5 px-5 font-bold uppercase text-[10px]">No. Tiket & Tanggal</th>
-                        <th class="py-3.5 px-5 font-bold uppercase text-[10px]">Identitas Pemohon</th>
-                        <th class="py-3.5 px-5 font-bold uppercase text-[10px]">Jenis Layanan & Keperluan</th>
-                        <th class="py-3.5 px-5 font-bold uppercase text-[10px]">Status Pengantar</th>
-                        <th class="py-3.5 px-5 font-bold uppercase text-[10px]">Status Kelurahan</th>
-                        <th class="py-3.5 px-5 font-bold uppercase text-[10px] text-right">Aksi</th>
+                        <th class="py-3.5 px-5 font-bold uppercase text-xs">No. Tiket & Tanggal</th>
+                        <th class="py-3.5 px-5 font-bold uppercase text-xs">Identitas Pemohon</th>
+                        <th class="py-3.5 px-5 font-bold uppercase text-xs">Jenis Layanan & Keperluan</th>
+                        <th class="py-3.5 px-5 font-bold uppercase text-xs">Status Pengantar</th>
+                        <th class="py-3.5 px-5 font-bold uppercase text-xs">Status Kelurahan</th>
+                        <th class="py-3.5 px-5 font-bold uppercase text-xs text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -95,30 +95,28 @@
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-4 px-5 whitespace-nowrap">
-                                <span class="font-mono font-extrabold text-[#0a2647] block">{{ $item->nomor_tiket }}</span>
-                                <span class="text-[11px] text-slate-400">{{ $item->created_at->translatedFormat('d M Y, H:i') }}</span>
+                                <span class="font-mono font-extrabold text-navy-900 block">{{ $item->nomor_tiket }}</span>
+                                <span class="text-xs text-slate-400">{{ $item->created_at->translatedFormat('d M Y, H:i') }}</span>
                             </td>
                             <td class="py-4 px-5">
                                 <span class="font-bold text-slate-900 block">{{ trim(preg_replace('/\s*\(.*?\)\s*/', '', $item->pemohon->name ?? '-')) }}</span>
-                                <span class="text-[11px] text-slate-500 font-mono">NIK: {{ $item->pemohon->nik ?? '-' }} &bull; RT {{ $item->pemohon->rt ?? '-' }}/RW {{ $item->pemohon->rw ?? '-' }}</span>
+                                <span class="text-xs text-slate-500 font-mono">NIK: {{ $item->pemohon->nik ?? '-' }} &bull; RT {{ $item->pemohon->rt ?? '-' }}/RW {{ $item->pemohon->rw ?? '-' }}</span>
                             </td>
                             <td class="py-4 px-5 max-w-xs">
                                 <span class="font-extrabold text-slate-900 block">{{ $item->jenisLayanan->nama_layanan ?? '-' }}</span>
-                                <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{{ $item->catatan_pemohon }}</p>
+                                <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">{{ $item->catatan_pemohon }}</p>
                             </td>
                             <td class="py-4 px-5 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $item->rekomendasi_rt_rw_badge }}">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border {{ $item->rekomendasi_rt_rw_badge }}">
                                     {{ $item->label_pengantar_wilayah }}
                                 </span>
                             </td>
                             <td class="py-4 px-5 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $item->status_badge }}">
-                                    {{ $item->status }}
-                                </span>
+                                <x-status-badge :status="$item->status" />
                             </td>
                             <td class="py-4 px-5 text-right whitespace-nowrap">
                                 <a href="{{ route('rtrw.permohonan.show', $item->nomor_tiket) }}"
-                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl {{ $butuhAksi ? 'bg-[#0a2647] hover:bg-[#144272] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800' }} font-bold text-[11px] transition">
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl {{ $butuhAksi ? 'bg-navy-900 hover:bg-navy-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800' }} font-bold text-xs transition">
                                     <span>{{ $butuhAksi ? 'Periksa Berkas' : 'Lihat Detail' }}</span>
                                 </a>
                             </td>

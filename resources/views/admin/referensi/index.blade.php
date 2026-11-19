@@ -5,11 +5,11 @@
 
     {{-- Header --}}
     <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Tata Kelola Master Data & Konfigurasi Hak Akses (m_* & c_*)</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Tata Kelola Master Data & Konfigurasi Hak Akses (m_* & c_*)</span>
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
             Master Kategori Referensi, Kamus Dokumen, & Matriks RBAC
         </h1>
-        <p class="text-xs text-slate-500 mt-1">
+        <p class="text-sm text-slate-500 mt-1">
             Pusat pengaturan tabel referensi master (`m_kategori_*`, `m_jenis_dokumen`) serta matriks otorisasi hak akses peran (`c_hak_akses` & `c_role_hak_akses`).
         </p>
     </div>
@@ -17,36 +17,36 @@
     @include('components.alert')
 
     {{-- Navigation Tabs --}}
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-2xs flex flex-wrap items-center gap-1.5 text-xs font-bold">
+    <div class="bg-white rounded-2xl border border-slate-200/90 p-2 shadow-2xs flex flex-wrap items-center gap-1.5 text-sm font-bold">
         <a href="{{ route('admin.referensi.index', ['tab' => 'pengaduan']) }}"
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'pengaduan' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>📢 Kategori Pengaduan</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'pengaduan' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriPengaduan->count() }}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs {{ $tab === 'pengaduan' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriPengaduan->count() }}</span>
         </a>
         <a href="{{ route('admin.referensi.index', ['tab' => 'inventaris']) }}"
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'inventaris' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>📦 Kategori Inventaris</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'inventaris' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriInventaris->count() }}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs {{ $tab === 'inventaris' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriInventaris->count() }}</span>
         </a>
         <a href="{{ route('admin.referensi.index', ['tab' => 'kegiatan']) }}"
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'kegiatan' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>📅 Kategori Kegiatan</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'kegiatan' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriKegiatan->count() }}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs {{ $tab === 'kegiatan' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriKegiatan->count() }}</span>
         </a>
         <a href="{{ route('admin.referensi.index', ['tab' => 'berita']) }}"
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'berita' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>📰 Kategori Berita</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'berita' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriBerita->count() }}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs {{ $tab === 'berita' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $kategoriBerita->count() }}</span>
         </a>
         <a href="{{ route('admin.referensi.index', ['tab' => 'dokumen']) }}"
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'dokumen' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>🗂️ Kamus Jenis Dokumen</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'dokumen' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $jenisDokumen->count() }}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs {{ $tab === 'dokumen' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $jenisDokumen->count() }}</span>
         </a>
         <a href="{{ route('admin.referensi.index', ['tab' => 'rbac']) }}"
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'rbac' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>🛡️ Matriks Hak Akses (RBAC)</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'rbac' ? 'bg-teal-500 text-slate-950' : 'bg-slate-200 text-slate-700' }}">{{ $hakAksesList->count() }}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs {{ $tab === 'rbac' ? 'bg-teal-500 text-slate-950' : 'bg-slate-200 text-slate-700' }}">{{ $hakAksesList->count() }}</span>
         </a>
     </div>
 
@@ -55,10 +55,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Tambah Kategori Pengaduan</h2>
-                    <p class="text-[11px] text-slate-400 font-mono">Tabel: m_kategori_pengaduan</p>
+                    <h2 class="text-[0.9375rem] font-extrabold text-slate-900">Tambah Kategori Pengaduan</h2>
+                    <p class="text-xs text-slate-400 font-mono">Tabel: m_kategori_pengaduan</p>
                 </div>
-                <form action="{{ route('admin.referensi.pengaduan.store') }}" method="POST" class="space-y-3 text-xs">
+                <form action="{{ route('admin.referensi.pengaduan.store') }}" method="POST" class="space-y-3 text-sm">
                     @csrf
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Kode Kategori <span class="text-rose-500">*</span></label>
@@ -92,8 +92,8 @@
 
             <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-sm font-extrabold text-slate-900">Daftar Master Kategori Pengaduan Masyarakat</h3>
-                    <span class="text-xs text-slate-400">{{ $kategoriPengaduan->count() }} Kategori</span>
+                    <h3 class="text-[0.9375rem] font-extrabold text-slate-900">Daftar Master Kategori Pengaduan Masyarakat</h3>
+                    <span class="text-sm text-slate-400">{{ $kategoriPengaduan->count() }} Kategori</span>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach($kategoriPengaduan as $item)
@@ -101,16 +101,16 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
-                                        <span class="font-extrabold text-sm text-slate-900">{{ $item->nama_kategori }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">SLA: {{ $item->estimasi_tl_hari }} Hari</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
+                                        <span class="font-extrabold text-[0.9375rem] text-slate-900">{{ $item->nama_kategori }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">SLA: {{ $item->estimasi_tl_hari }} Hari</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1">{{ $item->deskripsi ?: 'Tidak ada deskripsi.' }} &bull; <strong class="text-slate-700">{{ $item->pengaduan_count }} laporan terkait</strong></p>
+                                    <p class="text-sm text-slate-500 mt-1">{{ $item->deskripsi ?: 'Tidak ada deskripsi.' }} &bull; <strong class="text-slate-700">{{ $item->pengaduan_count }} laporan terkait</strong></p>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0 text-xs">
+                                <div class="flex items-center gap-1.5 shrink-0 text-sm">
                                     <button type="button" onclick="document.getElementById('edit-pengaduan-{{ $item->id }}').classList.toggle('hidden')"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px]">Edit</button>
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">Edit</button>
                                     @if($item->pengaduan_count === 0)
                                         <form action="{{ route('admin.referensi.pengaduan.destroy', $item->id) }}" method="POST"
                                               data-confirm-title="Hapus Kategori Pengaduan?"
@@ -119,31 +119,31 @@
                                               data-confirm-type="danger">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px]">Hapus</button>
+                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Hapus</button>
                                         </form>
                                     @endif
                                 </div>
                             </div>
                             <div id="edit-pengaduan-{{ $item->id }}" class="hidden pt-2 border-t border-slate-100">
-                                <form action="{{ route('admin.referensi.pengaduan.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                                <form action="{{ route('admin.referensi.pengaduan.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-sm">
                                     @csrf
                                     @method('PUT')
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Kode</label>
+                                            <label class="block text-xs font-bold text-slate-600">Kode</label>
                                             <input type="text" name="kode_kategori" value="{{ $item->kode_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Nama Kategori</label>
+                                            <label class="block text-xs font-bold text-slate-600">Nama Kategori</label>
                                             <input type="text" name="nama_kategori" value="{{ $item->nama_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">SLA (Hari)</label>
+                                            <label class="block text-xs font-bold text-slate-600">SLA (Hari)</label>
                                             <input type="number" name="estimasi_tl_hari" value="{{ $item->estimasi_tl_hari }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-600">Deskripsi</label>
+                                        <label class="block text-xs font-bold text-slate-600">Deskripsi</label>
                                         <input type="text" name="deskripsi" value="{{ $item->deskripsi }}" class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                     </div>
                                     <div class="flex items-center justify-between">
@@ -166,10 +166,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Tambah Kategori Inventaris</h2>
-                    <p class="text-[11px] text-slate-400 font-mono">Tabel: m_kategori_inventaris</p>
+                    <h2 class="text-[0.9375rem] font-extrabold text-slate-900">Tambah Kategori Inventaris</h2>
+                    <p class="text-xs text-slate-400 font-mono">Tabel: m_kategori_inventaris</p>
                 </div>
-                <form action="{{ route('admin.referensi.inventaris.store') }}" method="POST" class="space-y-3 text-xs">
+                <form action="{{ route('admin.referensi.inventaris.store') }}" method="POST" class="space-y-3 text-sm">
                     @csrf
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Kode Kategori <span class="text-rose-500">*</span></label>
@@ -195,8 +195,8 @@
 
             <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-sm font-extrabold text-slate-900">Daftar Master Kategori Sarana & Inventaris</h3>
-                    <span class="text-xs text-slate-400">{{ $kategoriInventaris->count() }} Kategori</span>
+                    <h3 class="text-[0.9375rem] font-extrabold text-slate-900">Daftar Master Kategori Sarana & Inventaris</h3>
+                    <span class="text-sm text-slate-400">{{ $kategoriInventaris->count() }} Kategori</span>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach($kategoriInventaris as $item)
@@ -204,15 +204,15 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
-                                        <span class="font-extrabold text-sm text-slate-900">{{ $item->nama_kategori }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
+                                        <span class="font-extrabold text-[0.9375rem] text-slate-900">{{ $item->nama_kategori }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1">{{ $item->deskripsi ?: '-' }} &bull; <strong class="text-slate-700">{{ $item->barang_count }} barang inventaris</strong></p>
+                                    <p class="text-sm text-slate-500 mt-1">{{ $item->deskripsi ?: '-' }} &bull; <strong class="text-slate-700">{{ $item->barang_count }} barang inventaris</strong></p>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <button type="button" onclick="document.getElementById('edit-inv-{{ $item->id }}').classList.toggle('hidden')"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px]">Edit</button>
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">Edit</button>
                                     @if($item->barang_count === 0)
                                         <form action="{{ route('admin.referensi.inventaris.destroy', $item->id) }}" method="POST"
                                               data-confirm-title="Hapus Kategori Inventaris?"
@@ -221,27 +221,27 @@
                                               data-confirm-type="danger">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px]">Hapus</button>
+                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Hapus</button>
                                         </form>
                                     @endif
                                 </div>
                             </div>
                             <div id="edit-inv-{{ $item->id }}" class="hidden pt-2 border-t border-slate-100">
-                                <form action="{{ route('admin.referensi.inventaris.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                                <form action="{{ route('admin.referensi.inventaris.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-sm">
                                     @csrf
                                     @method('PUT')
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Kode</label>
+                                            <label class="block text-xs font-bold text-slate-600">Kode</label>
                                             <input type="text" name="kode_kategori" value="{{ $item->kode_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Nama Kategori</label>
+                                            <label class="block text-xs font-bold text-slate-600">Nama Kategori</label>
                                             <input type="text" name="nama_kategori" value="{{ $item->nama_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-600">Deskripsi</label>
+                                        <label class="block text-xs font-bold text-slate-600">Deskripsi</label>
                                         <input type="text" name="deskripsi" value="{{ $item->deskripsi }}" class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                     </div>
                                     <div class="flex items-center justify-between">
@@ -264,10 +264,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Tambah Kategori Kegiatan</h2>
-                    <p class="text-[11px] text-slate-400 font-mono">Tabel: m_kategori_kegiatan</p>
+                    <h2 class="text-[0.9375rem] font-extrabold text-slate-900">Tambah Kategori Kegiatan</h2>
+                    <p class="text-xs text-slate-400 font-mono">Tabel: m_kategori_kegiatan</p>
                 </div>
-                <form action="{{ route('admin.referensi.kegiatan.store') }}" method="POST" class="space-y-3 text-xs">
+                <form action="{{ route('admin.referensi.kegiatan.store') }}" method="POST" class="space-y-3 text-sm">
                     @csrf
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Kode Kategori <span class="text-rose-500">*</span></label>
@@ -300,8 +300,8 @@
 
             <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-sm font-extrabold text-slate-900">Daftar Master Kategori Agenda Kegiatan</h3>
-                    <span class="text-xs text-slate-400">{{ $kategoriKegiatan->count() }} Kategori</span>
+                    <h3 class="text-[0.9375rem] font-extrabold text-slate-900">Daftar Master Kategori Agenda Kegiatan</h3>
+                    <span class="text-sm text-slate-400">{{ $kategoriKegiatan->count() }} Kategori</span>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach($kategoriKegiatan as $item)
@@ -309,16 +309,16 @@
                             <div class="flex items-center justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
-                                        <span class="font-extrabold text-sm text-slate-900">{{ $item->nama_kategori }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Warna: {{ $item->warna_badge }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
+                                        <span class="font-extrabold text-[0.9375rem] text-slate-900">{{ $item->nama_kategori }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Warna: {{ $item->warna_badge }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1"><strong class="text-slate-700">{{ $item->kegiatan_count }} agenda kegiatan</strong> terdaftar</p>
+                                    <p class="text-sm text-slate-500 mt-1"><strong class="text-slate-700">{{ $item->kegiatan_count }} agenda kegiatan</strong> terdaftar</p>
                                 </div>
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="document.getElementById('edit-keg-{{ $item->id }}').classList.toggle('hidden')"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px]">Edit</button>
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">Edit</button>
                                     @if($item->kegiatan_count === 0)
                                         <form action="{{ route('admin.referensi.kegiatan.destroy', $item->id) }}" method="POST"
                                               data-confirm-title="Hapus Kategori Kegiatan?"
@@ -327,26 +327,26 @@
                                               data-confirm-type="danger">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px]">Hapus</button>
+                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Hapus</button>
                                         </form>
                                     @endif
                                 </div>
                             </div>
                             <div id="edit-keg-{{ $item->id }}" class="hidden pt-2 border-t border-slate-100">
-                                <form action="{{ route('admin.referensi.kegiatan.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                                <form action="{{ route('admin.referensi.kegiatan.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-sm">
                                     @csrf
                                     @method('PUT')
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Kode</label>
+                                            <label class="block text-xs font-bold text-slate-600">Kode</label>
                                             <input type="text" name="kode_kategori" value="{{ $item->kode_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Nama Kategori</label>
+                                            <label class="block text-xs font-bold text-slate-600">Nama Kategori</label>
                                             <input type="text" name="nama_kategori" value="{{ $item->nama_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Warna Badge</label>
+                                            <label class="block text-xs font-bold text-slate-600">Warna Badge</label>
                                             <input type="text" name="warna_badge" value="{{ $item->warna_badge }}" class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                     </div>
@@ -370,10 +370,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Tambah Kategori Berita</h2>
-                    <p class="text-[11px] text-slate-400 font-mono">Tabel: m_kategori_berita</p>
+                    <h2 class="text-[0.9375rem] font-extrabold text-slate-900">Tambah Kategori Berita</h2>
+                    <p class="text-xs text-slate-400 font-mono">Tabel: m_kategori_berita</p>
                 </div>
-                <form action="{{ route('admin.referensi.berita.store') }}" method="POST" class="space-y-3 text-xs">
+                <form action="{{ route('admin.referensi.berita.store') }}" method="POST" class="space-y-3 text-sm">
                     @csrf
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Kode Kategori <span class="text-rose-500">*</span></label>
@@ -395,8 +395,8 @@
 
             <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-sm font-extrabold text-slate-900">Daftar Master Kategori Berita & Pengumuman</h3>
-                    <span class="text-xs text-slate-400">{{ $kategoriBerita->count() }} Kategori</span>
+                    <h3 class="text-[0.9375rem] font-extrabold text-slate-900">Daftar Master Kategori Berita & Pengumuman</h3>
+                    <span class="text-sm text-slate-400">{{ $kategoriBerita->count() }} Kategori</span>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach($kategoriBerita as $item)
@@ -404,15 +404,15 @@
                             <div class="flex items-center justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
-                                        <span class="font-extrabold text-sm text-slate-900">{{ $item->nama_kategori }}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $item->kode_kategori }}</span>
+                                        <span class="font-extrabold text-[0.9375rem] text-slate-900">{{ $item->nama_kategori }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $item->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1">Slug: <code class="font-mono">{{ $item->slug }}</code> &bull; <strong class="text-slate-700">{{ $item->berita_count }} artikel berita</strong></p>
+                                    <p class="text-sm text-slate-500 mt-1">Slug: <code class="font-mono">{{ $item->slug }}</code> &bull; <strong class="text-slate-700">{{ $item->berita_count }} artikel berita</strong></p>
                                 </div>
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="document.getElementById('edit-ber-{{ $item->id }}').classList.toggle('hidden')"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px]">Edit</button>
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">Edit</button>
                                     @if($item->berita_count === 0)
                                         <form action="{{ route('admin.referensi.berita.destroy', $item->id) }}" method="POST"
                                               data-confirm-title="Hapus Kategori Berita?"
@@ -421,22 +421,22 @@
                                               data-confirm-type="danger">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px]">Hapus</button>
+                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Hapus</button>
                                         </form>
                                     @endif
                                 </div>
                             </div>
                             <div id="edit-ber-{{ $item->id }}" class="hidden pt-2 border-t border-slate-100">
-                                <form action="{{ route('admin.referensi.berita.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                                <form action="{{ route('admin.referensi.berita.update', $item->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-sm">
                                     @csrf
                                     @method('PUT')
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Kode</label>
+                                            <label class="block text-xs font-bold text-slate-600">Kode</label>
                                             <input type="text" name="kode_kategori" value="{{ $item->kode_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Nama Kategori</label>
+                                            <label class="block text-xs font-bold text-slate-600">Nama Kategori</label>
                                             <input type="text" name="nama_kategori" value="{{ $item->nama_kategori }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                     </div>
@@ -460,10 +460,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Tambah Jenis Dokumen</h2>
-                    <p class="text-[11px] text-slate-400 font-mono">Tabel: m_jenis_dokumen</p>
+                    <h2 class="text-[0.9375rem] font-extrabold text-slate-900">Tambah Jenis Dokumen</h2>
+                    <p class="text-xs text-slate-400 font-mono">Tabel: m_jenis_dokumen</p>
                 </div>
-                <form action="{{ route('admin.referensi.dokumen.store') }}" method="POST" class="space-y-3 text-xs">
+                <form action="{{ route('admin.referensi.dokumen.store') }}" method="POST" class="space-y-3 text-sm">
                     @csrf
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Kode Dokumen <span class="text-rose-500">*</span></label>
@@ -500,10 +500,10 @@
             <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Kamus Standar Jenis Dokumen Persyaratan (`m_jenis_dokumen`)</h3>
-                        <p class="text-[11px] text-slate-400">Digunakan sebagai referensi baku syarat berkas pada berbagai jenis layanan surat</p>
+                        <h3 class="text-[0.9375rem] font-extrabold text-slate-900">Kamus Standar Jenis Dokumen Persyaratan (`m_jenis_dokumen`)</h3>
+                        <p class="text-xs text-slate-400">Digunakan sebagai referensi baku syarat berkas pada berbagai jenis layanan surat</p>
                     </div>
-                    <span class="text-xs text-slate-400">{{ $jenisDokumen->count() }} Dokumen</span>
+                    <span class="text-sm text-slate-400">{{ $jenisDokumen->count() }} Dokumen</span>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @foreach($jenisDokumen as $dok)
@@ -511,16 +511,16 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">{{ $dok->kode_dokumen }}</span>
-                                        <span class="font-extrabold text-sm text-slate-900">{{ $dok->nama_dokumen }}</span>
-                                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">{{ $dok->tipe_file_default }} (Maks {{ $dok->max_size_kb_default }} KB)</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $dok->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $dok->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">{{ $dok->kode_dokumen }}</span>
+                                        <span class="font-extrabold text-[0.9375rem] text-slate-900">{{ $dok->nama_dokumen }}</span>
+                                        <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 uppercase">{{ $dok->tipe_file_default }} (Maks {{ $dok->max_size_kb_default }} KB)</span>
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $dok->is_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600' }}">{{ $dok->is_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1">{{ $dok->deskripsi ?: '-' }} &bull; Dipakai di <strong class="text-slate-700">{{ $dok->syarat_layanan_count }} syarat layanan</strong></p>
+                                    <p class="text-sm text-slate-500 mt-1">{{ $dok->deskripsi ?: '-' }} &bull; Dipakai di <strong class="text-slate-700">{{ $dok->syarat_layanan_count }} syarat layanan</strong></p>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <button type="button" onclick="document.getElementById('edit-dok-{{ $dok->id }}').classList.toggle('hidden')"
-                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[11px]">Edit</button>
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">Edit</button>
                                     @if($dok->syarat_layanan_count === 0)
                                         <form action="{{ route('admin.referensi.dokumen.destroy', $dok->id) }}" method="POST"
                                               data-confirm-title="Hapus Jenis Dokumen?"
@@ -529,35 +529,35 @@
                                               data-confirm-type="danger">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px]">Hapus</button>
+                                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Hapus</button>
                                         </form>
                                     @endif
                                 </div>
                             </div>
                             <div id="edit-dok-{{ $dok->id }}" class="hidden pt-2 border-t border-slate-100">
-                                <form action="{{ route('admin.referensi.dokumen.update', $dok->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-xs">
+                                <form action="{{ route('admin.referensi.dokumen.update', $dok->id) }}" method="POST" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5 text-sm">
                                     @csrf
                                     @method('PUT')
                                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Kode</label>
+                                            <label class="block text-xs font-bold text-slate-600">Kode</label>
                                             <input type="text" name="kode_dokumen" value="{{ $dok->kode_dokumen }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Nama Dokumen</label>
+                                            <label class="block text-xs font-bold text-slate-600">Nama Dokumen</label>
                                             <input type="text" name="nama_dokumen" value="{{ $dok->nama_dokumen }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Format File</label>
+                                            <label class="block text-xs font-bold text-slate-600">Format File</label>
                                             <input type="text" name="tipe_file_default" value="{{ $dok->tipe_file_default }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-slate-600">Maks KB</label>
+                                            <label class="block text-xs font-bold text-slate-600">Maks KB</label>
                                             <input type="number" name="max_size_kb_default" value="{{ $dok->max_size_kb_default }}" required class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300 font-mono">
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-600">Deskripsi</label>
+                                        <label class="block text-xs font-bold text-slate-600">Deskripsi</label>
                                         <input type="text" name="deskripsi" value="{{ $dok->deskripsi }}" class="w-full px-2.5 py-1.5 bg-white rounded-lg border border-slate-300">
                                     </div>
                                     <div class="flex items-center justify-between">
@@ -583,23 +583,23 @@
 
             <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Matriks Konfigurasi Hak Akses Role (`c_hak_akses` & `c_role_hak_akses`)</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                    <h2 class="text-[0.9375rem] font-extrabold text-slate-900">Matriks Konfigurasi Hak Akses Role (`c_hak_akses` & `c_role_hak_akses`)</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">
                         Atur kewenangan granular (<strong class="text-slate-700">V</strong>=View, <strong class="text-slate-700">C</strong>=Create, <strong class="text-slate-700">U</strong>=Update, <strong class="text-slate-700">D</strong>=Delete, <strong class="text-slate-700">A</strong>=Approve) untuk masing-masing peran pengguna.
                     </p>
                 </div>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-sm transition shrink-0 cursor-pointer">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm transition shrink-0 cursor-pointer">
                     💾 Simpan Matriks RBAC
                 </button>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
+                <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-900 text-white">
-                            <th class="py-3.5 px-4 font-bold uppercase tracking-wider text-[10px]">Modul Sistem (`c_hak_akses`)</th>
+                            <th class="py-3.5 px-4 font-bold uppercase tracking-wider text-xs">Modul Sistem (`c_hak_akses`)</th>
                             @foreach($roles as $role)
-                                <th class="py-3.5 px-4 font-bold uppercase tracking-wider text-[10px] text-center border-l border-slate-700">
+                                <th class="py-3.5 px-4 font-bold uppercase tracking-wider text-xs text-center border-l border-slate-700">
                                     <span class="block text-teal-300">{{ strtoupper($role->nama_role) }}</span>
                                     <span class="text-[9px] text-slate-400 font-normal">V / C / U / D / A</span>
                                 </th>
@@ -611,10 +611,10 @@
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="py-3.5 px-4">
                                     <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $hak->kode_akses }}</span>
+                                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $hak->kode_akses }}</span>
                                         <span class="font-extrabold text-slate-900">{{ $hak->nama_modul }}</span>
                                     </div>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $hak->grup_menu }} &bull; <code class="font-mono text-[10px] text-teal-700">{{ $hak->url_path }}</code></p>
+                                    <p class="text-xs text-slate-500 mt-0.5">{{ $hak->grup_menu }} &bull; <code class="font-mono text-xs text-teal-700">{{ $hak->url_path }}</code></p>
                                 </td>
 
                                 @foreach($roles as $role)

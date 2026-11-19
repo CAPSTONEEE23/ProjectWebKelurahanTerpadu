@@ -21,14 +21,14 @@
     >
         <x-slot:actions>
             <a href="{{ route('warga.permohonan.tanda-terima', $permohonan->nomor_tiket) }}" target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors">
                 <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                 </svg>
                 <span>Cetak Tanda Terima</span>
             </a>
             <a href="{{ route('warga.permohonan.index') }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors">
                 <span>Kembali</span>
             </a>
         </x-slot:actions>
@@ -39,25 +39,25 @@
     {{-- Pemberitahuan Revisi / Penolakan / Penerbitan Surat --}}
     @if($permohonan->status === 'Perlu Perbaikan')
         <div class="p-4 sm:p-5 rounded-xl bg-orange-50 border border-orange-200 text-orange-950 space-y-1.5">
-            <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-orange-900">
+            <div class="flex items-center gap-2 font-bold text-sm sm:text-[0.9375rem] text-orange-900">
                 <svg class="w-5 h-5 text-orange-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                 </svg>
                 <span>Permohonan Memerlukan Revisi Dokumen</span>
             </div>
-            <p class="text-xs text-orange-900 leading-relaxed">
+            <p class="text-sm text-orange-900 leading-relaxed">
                 Catatan Petugas: <strong>{{ $permohonan->catatan_petugas ?? 'Silakan periksa kembali kesesuaian dokumen persyaratan yang diunggah.' }}</strong>
             </p>
         </div>
     @elseif($permohonan->status === 'Ditolak')
         <div class="p-4 sm:p-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1.5">
-            <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-rose-900">
+            <div class="flex items-center gap-2 font-bold text-sm sm:text-[0.9375rem] text-rose-900">
                 <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <span>Permohonan Ditolak</span>
             </div>
-            <p class="text-xs text-rose-900 leading-relaxed">
+            <p class="text-sm text-rose-900 leading-relaxed">
                 Alasan Penolakan: <strong>{{ $permohonan->catatan_petugas ?? ($permohonan->catatan_rt_rw ?? 'Dokumen tidak memenuhi persyaratan pelayanan.') }}</strong>
             </p>
         </div>
@@ -65,19 +65,19 @@
         <div class="p-5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
-                    <div class="flex items-center gap-2 font-bold text-sm text-emerald-900">
+                    <div class="flex items-center gap-2 font-bold text-[0.9375rem] text-emerald-900">
                         <svg class="w-5 h-5 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         <span>Surat Keterangan Resmi Telah Terbit</span>
                     </div>
-                    <p class="text-xs text-emerald-800 leading-relaxed">
+                    <p class="text-sm text-emerald-800 leading-relaxed">
                         Anda dapat mengunduh dokumen surat resmi ber-QR Code di bawah ini atau mengambil salinan fisik di loket pelayanan Kelurahan Poris Jaya.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <a href="{{ route('surat.cetak-resmi', $permohonan->nomor_tiket) }}" target="_blank"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors">
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-700 text-white font-semibold text-sm transition-colors">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                         </svg>
@@ -85,7 +85,7 @@
                     </a>
                     @if($permohonan->arsipSurat)
                         <a href="{{ route('verifikasi.surat', $permohonan->arsipSurat->kode_verifikasi) }}" target="_blank"
-                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold text-xs transition-colors">
+                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold text-sm transition-colors">
                             <span>Verifikasi QR</span>
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -96,17 +96,17 @@
             </div>
 
             @if($permohonan->arsipSurat)
-                <div class="bg-white rounded-lg border border-emerald-200/80 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-emerald-100 text-xs">
+                <div class="bg-white rounded-lg border border-emerald-200/80 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-emerald-100 text-sm">
                     <div class="p-3.5">
-                        <span class="text-[11px] text-slate-500 block">Nomor Surat Resmi</span>
+                        <span class="text-xs text-slate-500 block">Nomor Surat Resmi</span>
                         <span class="font-bold text-slate-900 mt-0.5 block">{{ $permohonan->arsipSurat->nomor_surat_resmi }}</span>
                     </div>
                     <div class="p-3.5">
-                        <span class="text-[11px] text-slate-500 block">Kode Verifikasi</span>
+                        <span class="text-xs text-slate-500 block">Kode Verifikasi</span>
                         <span class="font-bold text-emerald-700 mt-0.5 block">{{ $permohonan->arsipSurat->kode_verifikasi }}</span>
                     </div>
                     <div class="p-3.5">
-                        <span class="text-[11px] text-slate-500 block">Pejabat Penandatangan</span>
+                        <span class="text-xs text-slate-500 block">Pejabat Penandatangan</span>
                         <span class="font-semibold text-slate-900 mt-0.5 block">{{ $permohonan->arsipSurat->pejabat_penandatangan ?? '-' }}</span>
                     </div>
                 </div>
@@ -159,7 +159,7 @@
 
     <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
         <div>
-            <h2 class="text-sm font-bold text-slate-900">Tahapan Proses Pelayanan</h2>
+            <h2 class="text-[0.9375rem] font-bold text-slate-900">Tahapan Proses Pelayanan</h2>
         </div>
 
         <div class="grid grid-cols-1 {{ $perluRtRw ? 'sm:grid-cols-5' : 'sm:grid-cols-4' }} gap-3">
@@ -171,7 +171,7 @@
                 @endphp
                 <div class="p-3.5 rounded-lg border {{ $isDone ? 'border-emerald-200 bg-emerald-50/50' : ($isActive ? 'border-[#144272]/30 bg-slate-50' : 'border-slate-200 bg-white') }} space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs {{ $isDone ? 'bg-emerald-600 text-white' : ($isActive ? 'bg-[#0a2647] text-white' : 'bg-slate-200 text-slate-600') }}">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-sm {{ $isDone ? 'bg-emerald-600 text-white' : ($isActive ? 'bg-navy-900 text-white' : 'bg-slate-200 text-slate-600') }}">
                             {{ $num }}
                         </span>
                         @if($isDone)
@@ -180,8 +180,8 @@
                             </svg>
                         @endif
                     </div>
-                    <p class="text-xs font-bold text-slate-900 pt-0.5">{{ $stage['label'] }}</p>
-                    <p class="text-[11px] text-slate-500 leading-snug">{{ $stage['desc'] }}</p>
+                    <p class="text-sm font-bold text-slate-900 pt-0.5">{{ $stage['label'] }}</p>
+                    <p class="text-xs text-slate-500 leading-snug">{{ $stage['desc'] }}</p>
                 </div>
             @endforeach
         </div>
@@ -194,13 +194,11 @@
         <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between gap-5">
             <div class="space-y-5">
                 <div class="pb-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-sm font-bold text-slate-900">Informasi Pengajuan</h2>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border {{ $permohonan->status_badge }}">
-                        {{ $permohonan->status }}
-                    </span>
+                    <h2 class="text-[0.9375rem] font-bold text-slate-900">Informasi Pengajuan</h2>
+                    <x-status-badge :status="$permohonan->status" />
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
                         <span class="text-slate-500 block">Nomor Tiket</span>
                         <p class="font-bold text-slate-900 mt-0.5">{{ $permohonan->nomor_tiket }}</p>
@@ -255,7 +253,7 @@
                         <div class="sm:col-span-2 pt-3 border-t border-slate-100 space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-slate-500">Status Konfirmasi Wilayah</span>
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold border {{ $permohonan->rekomendasi_rt_rw_badge }}">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border {{ $permohonan->rekomendasi_rt_rw_badge }}">
                                     {{ $permohonan->label_pengantar_wilayah }}
                                 </span>
                             </div>
@@ -277,7 +275,7 @@
             </div>
 
             {{-- Keterangan Informasi Layanan di Dasar Kartu --}}
-            <div class="pt-3 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500 leading-relaxed">
+            <div class="pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500 leading-relaxed">
                 <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -291,9 +289,9 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div class="space-y-4">
                 <div class="pb-3 border-b border-slate-200 flex items-center justify-between gap-2">
-                    <h2 class="text-sm font-bold text-slate-900">Dokumen Persyaratan</h2>
+                    <h2 class="text-[0.9375rem] font-bold text-slate-900">Dokumen Persyaratan</h2>
                     @if($dokCount > 0)
-                        <span class="text-xs text-slate-500 font-medium">{{ $dokCount }} berkas</span>
+                        <span class="text-sm text-slate-500 font-medium">{{ $dokCount }} berkas</span>
                     @endif
                 </div>
 
@@ -308,27 +306,27 @@
                                 };
                                 $dokLabel = $dok->status_validasi === 'Tidak Valid' ? 'Perlu Revisi' : $dok->status_validasi;
                             @endphp
-                            <div class="py-3.5 first:pt-0 last:pb-0 space-y-2 text-xs">
+                            <div class="py-3.5 first:pt-0 last:pb-0 space-y-2 text-sm">
                                 <div class="flex items-start justify-between gap-2">
                                     <span class="font-semibold text-slate-900 leading-snug">{{ $dok->syarat->nama_syarat ?? 'Dokumen Lampiran' }}</span>
-                                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded border shrink-0 {{ $dokBadge }}">
+                                    <span class="px-2 py-0.5 text-xs font-semibold rounded border shrink-0 {{ $dokBadge }}">
                                         {{ $dokLabel }}
                                     </span>
                                 </div>
 
-                                <p class="text-[11px] text-slate-500 truncate">{{ $dok->nama_file_asli }}</p>
+                                <p class="text-xs text-slate-500 truncate">{{ $dok->nama_file_asli }}</p>
 
                                 @if($dok->status_validasi === 'Tidak Valid' && $dok->catatan_validasi)
-                                    <div class="p-2.5 rounded-md bg-orange-50 border border-orange-200 text-orange-900 text-[11px] space-y-0.5">
+                                    <div class="p-2.5 rounded-md bg-orange-50 border border-orange-200 text-orange-900 text-xs space-y-0.5">
                                         <span class="font-semibold block">Catatan Petugas:</span>
                                         <p>{{ $dok->catatan_validasi }}</p>
                                     </div>
                                 @endif
 
-                                <div class="pt-0.5 flex items-center justify-between text-[11px]">
+                                <div class="pt-0.5 flex items-center justify-between text-xs">
                                     <span class="text-slate-400">{{ round(($dok->ukuran_file ?? 0) / 1024, 1) }} KB</span>
                                     <a href="{{ asset('storage/' . $dok->path_file) }}" target="_blank"
-                                       class="font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors inline-flex items-center gap-1">
+                                       class="font-semibold text-navy-900 hover:text-gold-600 transition-colors inline-flex items-center gap-1">
                                         <span>Lihat Dokumen</span>
                                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -340,14 +338,14 @@
                     </div>
                 @else
                     <div class="py-6 px-3 text-center space-y-1">
-                        <p class="text-xs font-semibold text-slate-700">Dokumen belum diunggah</p>
-                        <p class="text-[11px] text-slate-500">Belum terdapat lampiran dokumen persyaratan pada pengajuan ini.</p>
+                        <p class="text-sm font-semibold text-slate-700">Dokumen belum diunggah</p>
+                        <p class="text-xs text-slate-500">Belum terdapat lampiran dokumen persyaratan pada pengajuan ini.</p>
                     </div>
                 @endif
             </div>
 
             @if($dokCount > 0)
-                <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+                <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed">
                     Pastikan dokumen terunggah dapat terbaca jelas untuk kelancaran verifikasi berkas.
                 </div>
             @endif
@@ -358,7 +356,7 @@
     {{-- Riwayat Proses Pelayanan --}}
     <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
         <div class="pb-3 border-b border-slate-200">
-            <h2 class="text-sm font-bold text-slate-900">Riwayat Proses Pelayanan</h2>
+            <h2 class="text-[0.9375rem] font-bold text-slate-900">Riwayat Proses Pelayanan</h2>
         </div>
 
         <div class="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-slate-200">
@@ -375,22 +373,22 @@
                     }
                 @endphp
                 <div class="relative space-y-1">
-                    <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#0a2647] ring-4 ring-white"></span>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                    <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-navy-900 ring-4 ring-white"></span>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
                         <span class="font-bold text-slate-900">{{ $logTitle }}</span>
                         <span class="text-slate-300">&bull;</span>
-                        <span class="text-slate-500 text-[11px]">{{ $log->created_at->translatedFormat('d F Y, H:i') }} WIB</span>
+                        <span class="text-slate-500 text-xs">{{ $log->created_at->translatedFormat('d F Y, H:i') }} WIB</span>
                         @if($actorName)
                             <span class="text-slate-300">&bull;</span>
-                            <span class="text-slate-600 font-medium text-[11px]">{{ $actorName }}</span>
+                            <span class="text-slate-600 font-medium text-xs">{{ $actorName }}</span>
                         @endif
                     </div>
                     @if($logBody !== '')
-                        <p class="text-xs text-slate-600 leading-relaxed">{{ $logBody }}</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">{{ $logBody }}</p>
                     @endif
                 </div>
             @empty
-                <p class="text-xs text-slate-500">Belum terdapat catatan riwayat proses pelayanan.</p>
+                <p class="text-sm text-slate-500">Belum terdapat catatan riwayat proses pelayanan.</p>
             @endforelse
         </div>
     </div>

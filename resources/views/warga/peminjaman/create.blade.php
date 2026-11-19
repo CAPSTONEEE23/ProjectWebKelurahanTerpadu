@@ -15,11 +15,11 @@
     >
         <x-slot:actions>
             <a href="{{ route('warga.peminjaman.katalog') }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors">
                 <span>Katalog &amp; Jadwal</span>
             </a>
             <a href="{{ route('warga.peminjaman.index') }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors">
                 <span>Kembali</span>
             </a>
         </x-slot:actions>
@@ -34,12 +34,12 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
             <div class="pb-3 border-b border-slate-200 flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">1. Identitas Peminjam</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Data pemohon diambil dari profil akun warga terverifikasi.</p>
+                    <h2 class="text-[0.9375rem] font-bold text-slate-900">1. Identitas Peminjam</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Data pemohon diambil dari profil akun warga terverifikasi.</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                 <div>
                     <span class="text-slate-500 block">Nama Lengkap</span>
                     <p class="font-semibold text-slate-900 mt-0.5">{{ $user->name }}</p>
@@ -63,22 +63,22 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
             <div class="pb-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">2. Pilih Fasilitas &amp; Jumlah Unit</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Pilih sarana yang tersedia dan tentukan jumlah unit yang dibutuhkan.</p>
+                    <h2 class="text-[0.9375rem] font-bold text-slate-900">2. Pilih Fasilitas &amp; Jumlah Unit</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Pilih sarana yang tersedia dan tentukan jumlah unit yang dibutuhkan.</p>
                 </div>
-                <a href="{{ route('warga.peminjaman.katalog') }}" class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                <a href="{{ route('warga.peminjaman.katalog') }}" class="text-sm font-semibold text-navy-900 hover:text-gold-600 transition-colors">
                     Lihat Katalog Lengkap
                 </a>
             </div>
 
-            <div class="space-y-4 text-xs">
+            <div class="space-y-4 text-sm">
                 <div>
                     <label for="barang_inventaris_id" class="block font-semibold text-slate-700 mb-1.5">
                         Fasilitas / Barang Inventaris <span class="text-rose-600">*</span>
                     </label>
                     <select id="barang_inventaris_id" name="barang_inventaris_id" required
                             onchange="updateFacilityAndAvailability()"
-                            class="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
+                            class="w-full text-sm px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
                         <option value="">-- Pilih Fasilitas / Barang Inventaris --</option>
                         @foreach($barangList as $b)
                             <option value="{{ $b->id }}"
@@ -92,36 +92,36 @@
                             </option>
                         @endforeach
                     </select>
-                    <p class="text-[11px] text-slate-500 mt-1">Hanya menampilkan fasilitas aktif yang memiliki stok tersedia di sistem.</p>
+                    <p class="text-xs text-slate-500 mt-1">Hanya menampilkan fasilitas aktif yang memiliki stok tersedia di sistem.</p>
                     @error('barang_inventaris_id')
-                        <p class="text-rose-600 text-[11px] mt-1 font-medium">{{ $message }}</p>
+                        <p class="text-rose-600 text-xs mt-1 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
 
                 {{-- Informasi Fasilitas Terpilih & Jadwal Terpakai --}}
                 <div id="previewCard" class="hidden p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Kategori</span>
+                            <span class="text-slate-500 block text-xs">Kategori</span>
                             <span class="font-semibold text-slate-800 mt-0.5 block" id="previewKategori">-</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Kondisi Fisik</span>
+                            <span class="text-slate-500 block text-xs">Kondisi Fisik</span>
                             <span class="font-semibold text-slate-800 mt-0.5 block" id="previewKondisi">-</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Stok Tersedia</span>
+                            <span class="text-slate-500 block text-xs">Stok Tersedia</span>
                             <span class="font-bold text-emerald-700 mt-0.5 block" id="previewStok">-</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">Lokasi Pengambilan</span>
+                            <span class="text-slate-500 block text-xs">Lokasi Pengambilan</span>
                             <span class="font-semibold text-slate-800 mt-0.5 block" id="previewLokasi">-</span>
                         </div>
                     </div>
 
                     <div id="previewSchedulesWrap" class="pt-3 border-t border-slate-200/80 space-y-1.5">
-                        <span class="text-[11px] font-semibold text-slate-700 block">Jadwal Peminjaman Terdaftar pada Fasilitas Ini:</span>
-                        <div id="previewSchedulesList" class="text-[11px] text-slate-600 space-y-1"></div>
+                        <span class="text-xs font-semibold text-slate-700 block">Jadwal Peminjaman Terdaftar pada Fasilitas Ini:</span>
+                        <div id="previewSchedulesList" class="text-xs text-slate-600 space-y-1"></div>
                     </div>
                 </div>
 
@@ -133,10 +133,10 @@
                            min="1" required
                            oninput="updateFacilityAndAvailability()"
                            placeholder="Masukkan jumlah unit yang dibutuhkan"
-                           class="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
-                    <p class="text-[11px] text-slate-500 mt-1" id="jumlahHint">Jumlah unit tidak boleh melebihi sisa stok yang tersedia.</p>
+                           class="w-full text-sm px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
+                    <p class="text-xs text-slate-500 mt-1" id="jumlahHint">Jumlah unit tidak boleh melebihi sisa stok yang tersedia.</p>
                     @error('jumlah_pinjam')
-                        <p class="text-rose-600 text-[11px] mt-1 font-medium">{{ $message }}</p>
+                        <p class="text-rose-600 text-xs mt-1 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -145,11 +145,11 @@
         {{-- Bagian 3: Jadwal & Tujuan Peminjaman --}}
         <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
             <div class="pb-3 border-b border-slate-200">
-                <h2 class="text-sm font-bold text-[#0a2647]">3. Jadwal &amp; Tujuan Peminjaman</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Tentukan tanggal pemakaian, tanggal pengembalian, serta keperluan acara.</p>
+                <h2 class="text-[0.9375rem] font-bold text-navy-900">3. Jadwal &amp; Tujuan Peminjaman</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Tentukan tanggal pemakaian, tanggal pengembalian, serta keperluan acara.</p>
             </div>
 
-            <div class="space-y-4 text-xs">
+            <div class="space-y-4 text-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="tanggal_mulai" class="block font-semibold text-slate-700 mb-1.5">
@@ -159,9 +159,9 @@
                                value="{{ old('tanggal_mulai', date('Y-m-d')) }}"
                                min="{{ date('Y-m-d') }}" required
                                onchange="updateFacilityAndAvailability()"
-                               class="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
+                               class="w-full text-sm px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
                         @error('tanggal_mulai')
-                            <p class="text-rose-600 text-[11px] mt-1 font-medium">{{ $message }}</p>
+                            <p class="text-rose-600 text-xs mt-1 font-medium">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -173,9 +173,9 @@
                                value="{{ old('tanggal_selesai_rencana', date('Y-m-d')) }}"
                                min="{{ date('Y-m-d') }}" required
                                onchange="updateFacilityAndAvailability()"
-                               class="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
+                               class="w-full text-sm px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272]">
                         @error('tanggal_selesai_rencana')
-                            <p class="text-rose-600 text-[11px] mt-1 font-medium">{{ $message }}</p>
+                            <p class="text-rose-600 text-xs mt-1 font-medium">{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
@@ -184,7 +184,7 @@
                 <div id="availabilityBox" class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="space-y-0.5">
                         <span class="text-slate-600 font-medium block">Durasi Peminjaman: <strong class="text-slate-900" id="durasiLabel">1 Hari</strong></span>
-                        <span class="text-[11px] text-slate-500 block" id="slotAvailabilityText">Pilih fasilitas di atas untuk memeriksa sisa unit pada tanggal terpilih.</span>
+                        <span class="text-xs text-slate-500 block" id="slotAvailabilityText">Pilih fasilitas di atas untuk memeriksa sisa unit pada tanggal terpilih.</span>
                     </div>
                 </div>
 
@@ -194,10 +194,10 @@
                     </label>
                     <textarea id="tujuan_peminjaman" name="tujuan_peminjaman" rows="4" required
                               placeholder="Jelaskan nama kegiatan, lokasi penggunaan, serta penanggung jawab lapangan (contoh: Kegiatan Posyandu RW 005 di Balai Warga RT 004)..."
-                              class="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] leading-relaxed">{{ old('tujuan_peminjaman') }}</textarea>
-                    <p class="text-[11px] text-slate-500 mt-1">Minimal 10 karakter. Sertakan lokasi pemakaian agar mudah diverifikasi petugas.</p>
+                              class="w-full text-sm px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] leading-relaxed">{{ old('tujuan_peminjaman') }}</textarea>
+                    <p class="text-xs text-slate-500 mt-1">Minimal 10 karakter. Sertakan lokasi pemakaian agar mudah diverifikasi petugas.</p>
                     @error('tujuan_peminjaman')
-                        <p class="text-rose-600 text-[11px] mt-1 font-medium">{{ $message }}</p>
+                        <p class="text-rose-600 text-xs mt-1 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -205,15 +205,15 @@
 
         {{-- Bagian 4: Ketentuan & Persetujuan --}}
         <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
-            <h3 class="text-sm font-bold text-[#0a2647]">Ketentuan Peminjaman Sarana Kelurahan</h3>
-            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <h3 class="text-[0.9375rem] font-bold text-navy-900">Ketentuan Peminjaman Sarana Kelurahan</h3>
+            <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
                 <li>Sarana dan prasarana kelurahan diperuntukkan bagi kegiatan sosial kemasyarakatan warga dan bersifat non-komersial.</li>
                 <li>Peminjam bertanggung jawab menjaga kebersihan, kelengkapan, dan keutuhan barang selama masa peminjaman.</li>
                 <li>Pengambilan dan pengembalian fasilitas dilakukan di Kantor Kelurahan Poris Jaya sesuai jadwal yang telah disetujui.</li>
             </ul>
 
-            <label class="flex items-start gap-2.5 pt-3 border-t border-slate-100 text-xs text-slate-700 cursor-pointer">
-                <input type="checkbox" required class="mt-0.5 rounded border-slate-300 text-[#0a2647] focus:ring-[#144272]">
+            <label class="flex items-start gap-2.5 pt-3 border-t border-slate-100 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" required class="mt-0.5 rounded border-slate-300 text-navy-900 focus:ring-[#144272]">
                 <span class="font-medium leading-relaxed">Saya telah memeriksa ketersediaan jadwal serta menyetujui ketentuan tanggung jawab peminjaman fasilitas Kelurahan Poris Jaya.</span>
             </label>
         </div>
@@ -221,11 +221,11 @@
         {{-- Tombol Aksi --}}
         <div class="flex items-center justify-end gap-3">
             <a href="{{ route('warga.peminjaman.index') }}"
-               class="px-4 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+               class="px-4 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors">
                 Batal
             </a>
             <button type="submit"
-                    class="px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors inline-flex items-center gap-2 cursor-pointer">
+                    class="px-5 py-2.5 rounded-lg bg-navy-900 hover:bg-navy-700 text-white font-semibold text-sm transition-colors inline-flex items-center gap-2 cursor-pointer">
                 <span>Kirim Pengajuan Peminjaman</span>
             </button>
         </div>
@@ -268,7 +268,7 @@
             jumlahInput.removeAttribute('max');
             jumlahHint.innerText = 'Jumlah unit tidak boleh melebihi sisa stok yang tersedia.';
             availabilityBox.className = 'p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-            slotText.className = 'text-[11px] text-slate-500 block';
+            slotText.className = 'text-xs text-slate-500 block';
             slotText.innerText = 'Pilih fasilitas di atas untuk memeriksa sisa unit pada tanggal terpilih.';
             return;
         }
@@ -326,15 +326,15 @@
         const requested = parseInt(jumlahInput.value || '1', 10);
         if (!validDates) {
             availabilityBox.className = 'p-3.5 rounded-lg bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-            slotText.className = 'text-[11px] text-rose-800 font-medium block';
+            slotText.className = 'text-xs text-rose-800 font-medium block';
             slotText.innerText = 'Periksa kembali tanggal mulai dan tanggal rencana pengembalian.';
         } else if (sisaPadaTanggal <= 0 || requested > sisaPadaTanggal) {
             availabilityBox.className = 'p-3.5 rounded-lg bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-            slotText.className = 'text-[11px] text-rose-800 font-medium block';
+            slotText.className = 'text-xs text-rose-800 font-medium block';
             slotText.innerText = 'Pada tanggal terpilih tersisa ' + sisaPadaTanggal + ' dari ' + totalUnit + ' unit (terpakai ' + bookedInRange + ' unit). Sesuaikan tanggal atau jumlah unit.';
         } else {
             availabilityBox.className = 'p-3.5 rounded-lg bg-emerald-50/60 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
-            slotText.className = 'text-[11px] text-emerald-800 font-medium block';
+            slotText.className = 'text-xs text-emerald-800 font-medium block';
             slotText.innerText = 'Fasilitas tersedia pada tanggal terpilih (' + sisaPadaTanggal + ' dari ' + totalUnit + ' unit dapat dipinjam).';
         }
     }

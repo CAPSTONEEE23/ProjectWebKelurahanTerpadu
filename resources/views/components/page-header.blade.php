@@ -5,7 +5,7 @@
 ])
 
 <div class="pb-5 border-b border-slate-200 space-y-2">
-    @if(!empty($breadcrumbs))
+    @if(count($breadcrumbs) > 1)
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
             @foreach($breadcrumbs as $index => $item)
                 @if($index > 0)
