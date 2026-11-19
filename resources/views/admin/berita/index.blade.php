@@ -7,13 +7,13 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">CMS Berita & Pengumuman Portal</h1>
-            <p class="text-sm sm:text-[0.9375rem] text-slate-500 mt-1">
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
                 Publikasikan artikel kegiatan kemasyarakatan, rilis berita resmi, dan edaran pengumuman ke portal publik.
             </p>
         </div>
 
         <a href="{{ route('admin.berita.create') }}" 
-           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-xs transition">
+           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             <span>Tulis Berita Baru</span>
         </a>
@@ -24,15 +24,15 @@
     <!-- Mini Stats -->
     <div class="grid grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Artikel</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Artikel</div>
             <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['total'] }}</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-600">Terpublikasi</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Terpublikasi</div>
             <div class="text-2xl font-extrabold text-emerald-800 mt-1">{{ $stats['publikasi'] }}</div>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Draf / Diarsipkan</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Draf / Diarsipkan</div>
             <div class="text-2xl font-extrabold text-slate-700 mt-1">{{ $stats['draf'] }}</div>
         </div>
     </div>
@@ -43,11 +43,11 @@
             <div class="flex-1 relative">
                 <input type="text" name="search" value="{{ request('search') }}" 
                        placeholder="Cari judul berita atau isi konten..."
-                       class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 transition">
+                       class="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 transition">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             <div class="sm:w-56">
-                <select name="kategori" class="w-full py-2 px-3 text-sm rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 transition">
+                <select name="kategori" class="w-full py-2 px-3 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-teal-500 transition">
                     <option value="">Semua Kategori</option>
                     @foreach(['Pelayanan Publik', 'Kemasyarakatan', 'Kesehatan', 'Pembangunan', 'Pengumuman'] as $kat)
                     <option value="{{ $kat }}" {{ request('kategori') == $kat ? 'selected' : '' }}>{{ $kat }}</option>
@@ -55,11 +55,11 @@
                 </select>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-bold transition">
+                <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
                     Filter
                 </button>
                 @if(request()->hasAny(['search', 'kategori']))
-                <a href="{{ route('admin.berita.index') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-medium transition">
+                <a href="{{ route('admin.berita.index') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium transition">
                     Reset
                 </a>
                 @endif
@@ -70,7 +70,7 @@
     <!-- News Table -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-bold">
                     <tr>
                         <th class="px-6 py-3.5">Judul Berita</th>
@@ -85,11 +85,11 @@
                     @forelse($beritaList as $b)
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="px-6 py-4 max-w-sm">
-                            <div class="font-bold text-slate-900 text-[0.9375rem] line-clamp-1">{{ $b->judul }}</div>
-                            <div class="text-xs text-slate-400 mt-0.5 line-clamp-1">{{ $b->ringkasan }}</div>
+                            <div class="font-bold text-slate-900 text-sm line-clamp-1">{{ $b->judul }}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{{ $b->ringkasan }}</div>
                         </td>
                         <td class="px-6 py-4">
-                            <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                            <span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                 {{ $b->kategori }}
                             </span>
                         </td>
@@ -98,15 +98,15 @@
                         </td>
                         <td class="px-6 py-4 text-slate-500">
                             {{ $b->published_at ? $b->published_at->translatedFormat('d M Y') : 'Draf' }}
-                            <div class="text-xs text-slate-400">{{ $b->dilihat }}x dilihat</div>
+                            <div class="text-[10px] text-slate-400">{{ $b->dilihat }}x dilihat</div>
                         </td>
                         <td class="px-6 py-4 text-center">
                             @if($b->is_publikasi)
-                            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Publikasi
                             </span>
                             @else
-                            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
                                 Draf
                             </span>
                             @endif

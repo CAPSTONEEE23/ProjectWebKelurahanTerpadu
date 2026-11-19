@@ -19,17 +19,17 @@
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-4">
 
         {{-- Tab Semua Agenda, Akan Datang, dan Telah Selesai --}}
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-sm font-semibold">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold">
             <a href="{{ route('warga.kegiatan.index', array_filter(['filter' => 'semua', 'q' => $search])) }}"
-               class="px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap {{ $filter === 'semua' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap {{ $filter === 'semua' ? 'bg-[#0a2647] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Semua Agenda ({{ $counts['semua'] ?? $kegiatanList->total() }})
             </a>
             <a href="{{ route('warga.kegiatan.index', array_filter(['filter' => 'mendatang', 'q' => $search])) }}"
-               class="px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap {{ $filter === 'mendatang' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap {{ $filter === 'mendatang' ? 'bg-[#0a2647] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Akan Datang ({{ $counts['mendatang'] ?? $countMendatang }})
             </a>
             <a href="{{ route('warga.kegiatan.index', array_filter(['filter' => 'lampau', 'q' => $search])) }}"
-               class="px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap {{ $filter === 'lampau' ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap {{ $filter === 'lampau' ? 'bg-[#0a2647] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Telah Selesai ({{ $counts['lampau'] ?? 0 }})
             </a>
         </div>
@@ -40,18 +40,18 @@
             <div class="relative flex-1">
                 <input type="text" name="q" value="{{ $search }}"
                        placeholder="Cari berdasarkan nama kegiatan, lokasi pelaksanaan, atau penyelenggara..."
-                       class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
+                       class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#144272]/20 focus:border-[#144272] transition">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
             </div>
             <div class="flex items-center gap-2">
-                <button type="submit" class="px-4 py-2 bg-navy-900 hover:bg-navy-700 text-white font-semibold text-sm rounded-lg transition-colors cursor-pointer">
+                <button type="submit" class="px-4 py-2 bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs rounded-lg transition-colors cursor-pointer">
                     Cari
                 </button>
                 @if(!empty($search) || $filter !== 'semua')
                     <a href="{{ route('warga.kegiatan.index') }}"
-                       class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-sm transition-colors">
+                       class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition-colors">
                         Reset
                     </a>
                 @endif
@@ -68,8 +68,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
             </div>
-            <h3 class="text-[0.9375rem] font-bold text-slate-800">Belum ada agenda kegiatan</h3>
-            <p class="text-sm text-slate-500 max-w-sm mx-auto">
+            <h3 class="text-sm font-bold text-slate-800">Belum ada agenda kegiatan</h3>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">
                 @if(!empty($search) || $filter !== 'semua')
                     Tidak ditemukan agenda kegiatan masyarakat yang sesuai dengan filter atau kata kunci pencarian Anda.
                 @else
@@ -96,7 +96,7 @@
                                      class="w-full h-full object-cover">
                                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                                     @if($item->kategori)
-                                        <span class="px-2.5 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200 text-xs font-semibold truncate">
+                                        <span class="px-2.5 py-0.5 rounded-md bg-white/95 text-slate-700 border border-slate-200 text-[11px] font-semibold truncate">
                                             {{ $item->kategori }}
                                         </span>
                                     @else
@@ -104,11 +104,11 @@
                                     @endif
 
                                     @if($isUpcoming)
-                                        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold shrink-0">
+                                        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold shrink-0">
                                             Akan Datang
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold shrink-0">
+                                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-semibold shrink-0">
                                             Telah Selesai
                                         </span>
                                     @endif
@@ -117,15 +117,15 @@
                         @else
                             <div class="h-28 p-4 bg-slate-50/80 border-b border-slate-100 flex flex-col justify-between">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-semibold text-slate-600 truncate">
+                                    <span class="text-[11px] font-semibold text-slate-600 truncate">
                                         {{ $item->kategori ?? 'Kegiatan Kemasyarakatan' }}
                                     </span>
                                     @if($isUpcoming)
-                                        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold shrink-0">
+                                        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold shrink-0">
                                             Akan Datang
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold shrink-0">
+                                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-semibold shrink-0">
                                             Telah Selesai
                                         </span>
                                     @endif
@@ -133,9 +133,9 @@
                                 <div class="flex items-baseline justify-between gap-2">
                                     <div>
                                         <span class="text-lg font-bold text-slate-900">{{ $item->tanggal_kegiatan->translatedFormat('d M Y') }}</span>
-                                        <span class="text-xs text-slate-500 ml-1">{{ $item->tanggal_kegiatan->translatedFormat('l') }}</span>
+                                        <span class="text-[11px] text-slate-500 ml-1">{{ $item->tanggal_kegiatan->translatedFormat('l') }}</span>
                                     </div>
-                                    <span class="text-xs font-medium text-slate-400">Dokumentasi menyusul</span>
+                                    <span class="text-[11px] font-medium text-slate-400">Dokumentasi menyusul</span>
                                 </div>
                             </div>
                         @endif
@@ -143,15 +143,15 @@
                         {{-- Informasi Kegiatan --}}
                         <div class="p-5 space-y-3.5">
                             <div class="space-y-1.5">
-                                <h3 class="text-[0.9375rem] font-bold text-slate-900 leading-snug line-clamp-2" title="{{ $item->nama_kegiatan }}">
+                                <h3 class="text-sm font-bold text-slate-900 leading-snug line-clamp-2" title="{{ $item->nama_kegiatan }}">
                                     {{ $item->nama_kegiatan }}
                                 </h3>
-                                <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                                     {{ $item->deskripsi }}
                                 </p>
                             </div>
 
-                            <div class="pt-3 border-t border-slate-100 space-y-2 text-sm text-slate-600">
+                            <div class="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -182,7 +182,7 @@
                     {{-- Footer Kartu --}}
                     <div class="px-5 pb-5">
                         <a href="{{ route('warga.kegiatan.show', $item->slug) }}"
-                           class="w-full py-2 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors inline-flex items-center justify-center">
+                           class="w-full py-2 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors inline-flex items-center justify-center">
                             Lihat Detail Kegiatan
                         </a>
                     </div>

@@ -24,11 +24,11 @@
     {{-- Navigasi Cetak (Disembunyikan saat print) --}}
     <div class="max-w-3xl mx-auto mb-6 flex items-center justify-between gap-3 no-print">
         <a href="{{ route('warga.peminjaman.show', $peminjaman->nomor_peminjaman) }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
             <span>Kembali</span>
         </a>
         <button onclick="window.print()"
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-700 text-white font-semibold text-sm transition-colors cursor-pointer">
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors cursor-pointer">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
             </svg>
@@ -43,13 +43,13 @@
         <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4 gap-4">
             <img src="{{ asset('images/logo-kota-tangerang.png') }}" alt="Logo Kota Tangerang" class="w-16 sm:w-20 h-16 sm:h-20 object-contain shrink-0">
             <div class="text-center flex-1 leading-snug">
-                <p class="text-sm font-bold uppercase tracking-widest text-slate-700">Pemerintah Kota Tangerang</p>
-                <p class="text-sm font-semibold uppercase tracking-wider text-slate-600">Kecamatan Batuceper</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-slate-700">Pemerintah Kota Tangerang</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Kecamatan Batuceper</p>
                 <h1 class="text-xl font-extrabold text-slate-950 uppercase tracking-tight">Kelurahan Poris Jaya</h1>
-                <p class="text-xs text-slate-600 mt-1">
+                <p class="text-[11px] text-slate-600 mt-1">
                     Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang, Banten 15122
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-[11px] text-slate-500">
                     Telepon: (021) 557-9876 &bull; Email: kelurahan@porisjaya.go.id
                 </p>
             </div>
@@ -61,7 +61,7 @@
             <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-950 underline underline-offset-4">
                 Tanda Terima Peminjaman Sarana &amp; Inventaris
             </h2>
-            <p class="text-sm text-slate-500">Sistem Pelayanan Terpadu Kelurahan Poris Jaya</p>
+            <p class="text-xs text-slate-500">Sistem Pelayanan Terpadu Kelurahan Poris Jaya</p>
             <div class="pt-2">
                 <span class="inline-block px-4 py-1.5 rounded-lg bg-slate-100 border border-slate-300 font-mono text-base font-extrabold text-slate-900 tracking-wider" style="font-family: 'Courier Prime', monospace;">
                     {{ $peminjaman->nomor_peminjaman }}
@@ -71,10 +71,10 @@
 
         {{-- I. Data Peminjam --}}
         <div class="space-y-2 pt-2">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                 I. Identitas Peminjam
             </h3>
-            <table class="w-full text-sm">
+            <table class="w-full text-xs">
                 <tbody class="divide-y divide-slate-100">
                     <tr>
                         <td class="py-1.5 w-48 text-slate-500 font-medium">Nomor Induk Kependudukan (NIK)</td>
@@ -104,10 +104,10 @@
 
         {{-- II. Rincian Peminjaman Barang --}}
         <div class="space-y-2 pt-2">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                 II. Rincian Fasilitas &amp; Barang Inventaris
             </h3>
-            <table class="w-full text-sm">
+            <table class="w-full text-xs">
                 <tbody class="divide-y divide-slate-100">
                     <tr>
                         <td class="py-1.5 w-48 text-slate-500 font-medium">Nama Barang / Fasilitas</td>
@@ -151,7 +151,7 @@
         </div>
 
         {{-- III. Pernyataan Tanggung Jawab --}}
-        <div class="p-4 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-600 leading-relaxed space-y-1">
+        <div class="p-4 rounded-lg border border-slate-200 bg-slate-50 text-[11px] text-slate-600 leading-relaxed space-y-1">
             <span class="font-bold text-slate-800 block">Ketentuan &amp; Tanggung Jawab Peminjam:</span>
             <p>1. Peminjam bertanggung jawab memelihara, menjaga keutuhan, dan kebersihan aset selama peminjaman berlangsung.</p>
             <p>2. Barang dikembalikan tepat waktu sesuai jadwal permohonan ke Kantor Kelurahan Poris Jaya.</p>
@@ -159,12 +159,12 @@
         </div>
 
         {{-- Lembar Tanda Tangan --}}
-        <div class="pt-6 grid grid-cols-2 gap-8 text-center text-sm">
+        <div class="pt-6 grid grid-cols-2 gap-8 text-center text-xs">
             <div class="space-y-16">
                 <p class="text-slate-600">Peminjam / Pemohon,</p>
                 <div>
                     <p class="font-bold text-slate-900 underline">{{ $peminjaman->peminjam->name ?? 'Pemohon' }}</p>
-                    <p class="text-xs text-slate-400 font-mono">NIK: {{ $peminjaman->peminjam->masked_nik ?? '-' }}</p>
+                    <p class="text-[10px] text-slate-400 font-mono">NIK: {{ $peminjaman->peminjam->masked_nik ?? '-' }}</p>
                 </div>
             </div>
 
@@ -175,13 +175,13 @@
                 </p>
                 <div>
                     <p class="font-bold text-slate-900 underline">{{ $peminjaman->petugas->name ?? 'Petugas Pelayanan' }}</p>
-                    <p class="text-xs text-slate-400">Kelurahan Poris Jaya</p>
+                    <p class="text-[10px] text-slate-400">Kelurahan Poris Jaya</p>
                 </div>
             </div>
         </div>
 
         {{-- Footer Watermark --}}
-        <div class="pt-6 border-t border-slate-200 text-center text-xs text-slate-400">
+        <div class="pt-6 border-t border-slate-200 text-center text-[10px] text-slate-400">
             Dicetak melalui Sistem Pelayanan Terpadu Kelurahan Poris Jaya pada {{ now()->translatedFormat('d F Y, H:i') }} WIB.
         </div>
 

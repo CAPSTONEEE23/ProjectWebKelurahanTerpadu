@@ -14,7 +14,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Pusat Rekapitulasi & Laporan Eksekutif</h1>
-            <p class="text-sm sm:text-[0.9375rem] text-slate-500 mt-1">
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
                 Laporan resmi operasional pelayanan kelurahan siap cetak ber-Kop Surat untuk pertanggungjawaban ke Kecamatan Batuceper & Pemkot Tangerang.
             </p>
         </div>
@@ -33,29 +33,29 @@
                 </div>
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Rekap Pelayanan Surat</h2>
-                    <p class="text-sm text-slate-500 mt-1">
+                    <p class="text-xs text-slate-500 mt-1">
                         Rekapitulasi seluruh permohonan surat keterangan warga (SKTM, SKU, Domisili, dll.) beserta status penyelesaian.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 text-sm pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
                     <div class="bg-slate-50 p-2.5 rounded-xl">
-                        <div class="text-xs text-slate-400 uppercase font-bold">Total Masuk</div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Total Masuk</div>
                         <div class="font-bold text-slate-800 text-lg">{{ $stats['total_surat'] }}</div>
                     </div>
                     <div class="bg-emerald-50 p-2.5 rounded-xl">
-                        <div class="text-xs text-emerald-700 uppercase font-bold">Tuntas Selesai</div>
+                        <div class="text-[10px] text-emerald-700 uppercase font-bold">Tuntas Selesai</div>
                         <div class="font-bold text-emerald-900 text-lg">{{ $stats['surat_selesai'] }}</div>
                     </div>
                 </div>
             </div>
 
             <div class="space-y-2 pt-2 border-t border-slate-100">
-                <a href="{{ route('admin.laporan.permohonan') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                <a href="{{ route('admin.laporan.permohonan') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span>Filter & Buka Rekap</span>
                 </a>
-                <a href="{{ route('admin.laporan.permohonan.cetak') }}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-sm font-bold border border-teal-200 transition">
+                <a href="{{ route('admin.laporan.permohonan.cetak') }}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold border border-teal-200 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                     <span>Cetak Lembar Resmi (Kop Surat)</span>
                 </a>
@@ -70,29 +70,29 @@
                 </div>
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Rekap Pengaduan Warga</h2>
-                    <p class="text-sm text-slate-500 mt-1">
+                    <p class="text-xs text-slate-500 mt-1">
                         Rekapitulasi laporan aspirasi lingkungan, tindak lanjut petugas di lapangan, dan rasio penyelesaian masalah.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 text-sm pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
                     <div class="bg-slate-50 p-2.5 rounded-xl">
-                        <div class="text-xs text-slate-400 uppercase font-bold">Total Laporan</div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Total Laporan</div>
                         <div class="font-bold text-slate-800 text-lg">{{ $stats['total_pengaduan'] }}</div>
                     </div>
                     <div class="bg-emerald-50 p-2.5 rounded-xl">
-                        <div class="text-xs text-emerald-700 uppercase font-bold">Ditangani Tuntas</div>
+                        <div class="text-[10px] text-emerald-700 uppercase font-bold">Ditangani Tuntas</div>
                         <div class="font-bold text-emerald-900 text-lg">{{ $stats['pengaduan_selesai'] }}</div>
                     </div>
                 </div>
             </div>
 
             <div class="space-y-2 pt-2 border-t border-slate-100">
-                <a href="{{ route('admin.laporan.pengaduan') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                <a href="{{ route('admin.laporan.pengaduan') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span>Filter & Buka Rekap</span>
                 </a>
-                <a href="{{ route('admin.laporan.pengaduan.cetak') }}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-bold border border-indigo-200 transition">
+                <a href="{{ route('admin.laporan.pengaduan.cetak') }}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold border border-indigo-200 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                     <span>Cetak Lembar Resmi (Kop Surat)</span>
                 </a>
@@ -107,29 +107,29 @@
                 </div>
                 <div>
                     <h2 class="text-base font-extrabold text-slate-900">Rekap Peminjaman Aset</h2>
-                    <p class="text-sm text-slate-500 mt-1">
+                    <p class="text-xs text-slate-500 mt-1">
                         Rekapitulasi utilisasi peminjaman aula, tenda, kursi, dan sound system kelurahan oleh warga masyarakat.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 text-sm pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
                     <div class="bg-slate-50 p-2.5 rounded-xl">
-                        <div class="text-xs text-slate-400 uppercase font-bold">Total Peminjaman</div>
+                        <div class="text-[10px] text-slate-400 uppercase font-bold">Total Peminjaman</div>
                         <div class="font-bold text-slate-800 text-lg">{{ $stats['total_peminjaman'] }}</div>
                     </div>
                     <div class="bg-purple-50 p-2.5 rounded-xl">
-                        <div class="text-xs text-purple-700 uppercase font-bold">Aktif / Berjalan</div>
+                        <div class="text-[10px] text-purple-700 uppercase font-bold">Aktif / Berjalan</div>
                         <div class="font-bold text-purple-900 text-lg">{{ $stats['peminjaman_aktif'] }}</div>
                     </div>
                 </div>
             </div>
 
             <div class="space-y-2 pt-2 border-t border-slate-100">
-                <a href="{{ route('admin.laporan.peminjaman') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                <a href="{{ route('admin.laporan.peminjaman') }}" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span>Filter & Buka Rekap</span>
                 </a>
-                <a href="{{ route('admin.laporan.peminjaman.cetak') }}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-sm font-bold border border-purple-200 transition">
+                <a href="{{ route('admin.laporan.peminjaman.cetak') }}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold border border-purple-200 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                     <span>Cetak Lembar Resmi (Kop Surat)</span>
                 </a>

@@ -5,17 +5,17 @@
 
     {{-- Breadcrumb & Title --}}
     <div>
-        <nav class="flex items-center gap-2 text-sm text-slate-400 mb-1">
+        <nav class="flex items-center gap-2 text-xs text-slate-400 mb-1">
             <a href="{{ route('petugas.dashboard') }}" class="hover:text-teal-700 transition">Dashboard</a>
             <span>/</span>
             <a href="{{ route('petugas.kegiatan.index') }}" class="hover:text-teal-700 transition">Kegiatan Masyarakat</a>
             <span>/</span>
             <span class="text-slate-700 font-semibold">Edit Kegiatan</span>
         </nav>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900 tracking-tight">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] tracking-tight">
             Perbarui Agenda Kegiatan
         </h1>
-        <p class="text-sm text-slate-500 mt-0.5">Ubah informasi jadwal, lokasi, atau status publikasi kegiatan.</p>
+        <p class="text-xs text-slate-500 mt-0.5">Ubah informasi jadwal, lokasi, atau status publikasi kegiatan.</p>
     </div>
 
     @include('components.alert')
@@ -24,16 +24,16 @@
         @csrf
         @method('PUT')
 
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5 text-sm">
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label for="nama_kegiatan" class="block font-bold text-slate-700 mb-1.5">
                         Nama Agenda Kegiatan <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" id="nama_kegiatan" name="nama_kegiatan" value="{{ old('nama_kegiatan', $kegiatan->nama_kegiatan) }}" required
-                           class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                     @error('nama_kegiatan')
-                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
@@ -41,7 +41,7 @@
                         Kategori Kegiatan
                     </label>
                     <select id="kategori_kegiatan_id" name="kategori_kegiatan_id"
-                            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                         @foreach($kategoriList ?? [] as $kat)
                             <option value="{{ $kat->id }}" {{ old('kategori_kegiatan_id', $kegiatan->kategori_kegiatan_id) == $kat->id ? 'selected' : '' }}>
                                 {{ $kat->nama_kategori }}
@@ -58,9 +58,9 @@
                     </label>
                     <input type="date" id="tanggal_kegiatan" name="tanggal_kegiatan"
                            value="{{ old('tanggal_kegiatan', $kegiatan->tanggal_kegiatan ? $kegiatan->tanggal_kegiatan->format('Y-m-d') : '') }}" required
-                           class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                     @error('tanggal_kegiatan')
-                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -70,7 +70,7 @@
                     </label>
                     <input type="time" id="waktu_mulai" name="waktu_mulai"
                            value="{{ old('waktu_mulai', $kegiatan->waktu_mulai ? substr($kegiatan->waktu_mulai, 0, 5) : '') }}"
-                           class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                 </div>
 
                 <div>
@@ -79,7 +79,7 @@
                     </label>
                     <input type="time" id="waktu_selesai" name="waktu_selesai"
                            value="{{ old('waktu_selesai', $kegiatan->waktu_selesai ? substr($kegiatan->waktu_selesai, 0, 5) : '') }}"
-                           class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                 </div>
             </div>
 
@@ -89,9 +89,9 @@
                         Lokasi Pelaksanaan <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" id="lokasi" name="lokasi" value="{{ old('lokasi', $kegiatan->lokasi) }}" required
-                           class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                     @error('lokasi')
-                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -100,9 +100,9 @@
                         Penyelenggara / Penanggung Jawab <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" id="penyelenggara" name="penyelenggara" value="{{ old('penyelenggara', $kegiatan->penyelenggara) }}" required
-                           class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
                     @error('penyelenggara')
-                        <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
@@ -112,9 +112,9 @@
                     Deskripsi & Informasi Rinci Kegiatan <span class="text-rose-500">*</span>
                 </label>
                 <textarea id="deskripsi" name="deskripsi" rows="5" required
-                          class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 leading-relaxed">{{ old('deskripsi', $kegiatan->deskripsi) }}</textarea>
+                          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 leading-relaxed">{{ old('deskripsi', $kegiatan->deskripsi) }}</textarea>
                 @error('deskripsi')
-                    <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                    <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -129,10 +129,10 @@
                     </div>
                 @endif
                 <input type="file" id="foto_kegiatan" name="foto_kegiatan" accept="image/jpeg,image/png,image/jpg"
-                       class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
-                <span class="text-xs text-slate-400 mt-1 block">Format: JPG, JPEG, PNG. Maksimal 3 MB.</span>
+                       class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
+                <span class="text-[10px] text-slate-400 mt-1 block">Format: JPG, JPEG, PNG. Maksimal 3 MB.</span>
                 @error('foto_kegiatan')
-                    <p class="text-rose-500 text-xs mt-1">{{ $message }}</p>
+                    <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -147,10 +147,10 @@
 
         <div class="flex items-center gap-3">
             <button type="submit"
-                    class="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-sm transition">
+                    class="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs shadow-sm transition">
                 Simpan Perubahan
             </button>
-            <a href="{{ route('petugas.kegiatan.index') }}" class="text-sm font-semibold text-slate-500 hover:text-slate-800">
+            <a href="{{ route('petugas.kegiatan.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
                 Batal
             </a>
         </div>
