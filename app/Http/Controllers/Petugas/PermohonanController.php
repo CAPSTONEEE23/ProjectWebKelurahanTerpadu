@@ -3,22 +3,25 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
-use App\Models\ArsipSuratKeluar;
 use App\Models\AuditLog;
 use App\Models\DokumenPermohonan;
 use App\Models\JenisLayanan;
 use App\Models\Notifikasi;
-use App\Models\PengaturanKelurahan;
 use App\Models\PermohonanLayanan;
 use App\Models\RiwayatStatusPermohonan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class PermohonanController extends Controller
 {
+    /** Status yang boleh diberikan petugas walau pengantar RT/RW belum selesai. */
+    private const STATUS_TANPA_PENGANTAR = ['Perlu Perbaikan', 'Ditolak'];
+
+    /** Dokumen hanya boleh dinilai ulang selama berkas masih di tahap pemeriksaan. */
+    private const STATUS_BOLEH_VALIDASI_DOKUMEN = ['Diajukan', 'Perlu Perbaikan'];
+
     /**
      * Menentukan daftar status tujuan yang diizinkan secara dinamis
      * berdasarkan apakah jenis layanan memerlukan persetujuan Lurah atau tidak.
@@ -50,7 +53,14 @@ class PermohonanController extends Controller
             ];
         }
 
-        return $alur[$permohonan->status] ?? [];
+        $tujuan = $alur[$permohonan->status] ?? [];
+
+        // Selama pengantar RT/RW belum tuntas, petugas hanya boleh mengembalikan atau menolak.
+        if (!$permohonan->pengantarRtRwSelesai()) {
+            $tujuan = array_values(array_intersect($tujuan, self::STATUS_TANPA_PENGANTAR));
+        }
+
+        return $tujuan;
     }
 
     /**
@@ -116,10 +126,6 @@ class PermohonanController extends Controller
             'arsipSurat',
         ])->where('nomor_tiket', $nomorTiket)->firstOrFail();
 
-        if ($permohonan->status === 'Selesai') {
-            $permohonan->ensureArsipSurat();
-        }
-
         $statusTujuan = $this->getStatusTujuan($permohonan);
 
         return view('petugas.permohonan.show', compact('permohonan', 'statusTujuan'));
@@ -139,14 +145,20 @@ class PermohonanController extends Controller
 
         $permohonan = $dokumen->permohonan;
 
-        if (in_array($permohonan->status, ['Selesai', 'Ditolak'])) {
-            return back()->with('error', 'Dokumen tidak dapat diubah karena permohonan sudah ' . strtolower($permohonan->status) . '.');
+        if (!in_array($permohonan->status, self::STATUS_BOLEH_VALIDASI_DOKUMEN, true)) {
+            return back()->with('error', "Dokumen tidak dapat dinilai ulang karena permohonan sudah berstatus \"{$permohonan->status}\".");
         }
 
         $dokumen->update([
             'status_validasi'  => $validated['status_validasi'],
             'catatan_validasi' => $validated['status_validasi'] === 'Valid' ? null : $validated['catatan_validasi'],
         ]);
+
+        AuditLog::catat(
+            "Validasi Dokumen #{$permohonan->nomor_tiket}",
+            'Pelayanan',
+            "Dokumen \"{$dokumen->syarat->nama_syarat}\" ditandai {$validated['status_validasi']} oleh " . Auth::user()->name
+        );
 
         return back()->with('success', "Dokumen \"{$dokumen->syarat->nama_syarat}\" ditandai {$validated['status_validasi']}.");
     }
@@ -162,6 +174,12 @@ class PermohonanController extends Controller
 
         $statusLama   = $permohonan->status;
         $statusTujuan = $this->getStatusTujuan($permohonan);
+
+        if (!$permohonan->pengantarRtRwSelesai()
+            && $request->filled('status')
+            && !in_array($request->input('status'), self::STATUS_TANPA_PENGANTAR, true)) {
+            return back()->with('error', "Permohonan belum dapat diproses karena surat pengantar RT/RW belum selesai (saat ini: {$permohonan->label_pengantar_wilayah}). Anda tetap dapat mengembalikan atau menolak berkas.");
+        }
 
         $validated = $request->validate([
             'status'          => 'required|in:' . implode(',', $statusTujuan ?: ['-']),
@@ -196,7 +214,13 @@ class PermohonanController extends Controller
             'Ditolak'                    => 'Permohonan ditolak oleh petugas.',
         ];
 
-        DB::transaction(function () use ($permohonan, $statusLama, $statusBaru, $validated, $keteranganDefault) {
+        $gagal = DB::transaction(function () use ($permohonan, $statusLama, $statusBaru, $validated, $keteranganDefault) {
+            // Cek ulang dengan kunci baris: tolak bila status sudah diubah orang lain sejak halaman dibuka.
+            $terkini = PermohonanLayanan::whereKey($permohonan->id)->lockForUpdate()->first();
+            if (!$terkini || $terkini->status !== $statusLama) {
+                return 'Status permohonan baru saja diubah oleh petugas lain. Silakan muat ulang halaman.';
+            }
+
             $permohonan->update([
                 'status'          => $statusBaru,
                 'petugas_id'      => Auth::id(),
@@ -217,27 +241,17 @@ class PermohonanController extends Controller
                 'keterangan'            => $keterangan,
             ]);
 
+            // Arsip resmi (nomor surat + kode QR) diterbitkan tepat sekali, saat permohonan selesai.
             if ($statusBaru === 'Selesai') {
-                $pengaturan = PengaturanKelurahan::getAktif();
-                $kodeLayanan = strtoupper($permohonan->jenisLayanan->kode_layanan ?? 'SRV');
-                $nomorUrut = str_pad((string) $permohonan->id, 4, '0', STR_PAD_LEFT);
-                $nomorSuratResmi = "470/{$nomorUrut}-{$kodeLayanan}/KEL.PJ/" . date('Y');
-
-                ArsipSuratKeluar::updateOrCreate(
-                    ['permohonan_layanan_id' => $permohonan->id],
-                    [
-                        'nomor_surat_resmi'     => $nomorSuratResmi,
-                        'tanggal_terbit'        => now()->toDateString(),
-                        'pejabat_penandatangan' => $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si',
-                        'nip_penandatangan'     => $pengaturan->nip_lurah ?? '19760515 200312 1 005',
-                        'jabatan_penandatangan' => $pengaturan->jabatan_penandatangan ?? 'LURAH PORIS JAYA',
-                        'diterbitkan_oleh'      => Auth::id(),
-                        'kode_verifikasi'       => strtoupper(Str::random(16)),
-                        'keterangan'            => "Arsip resmi surat keluar untuk tiket {$permohonan->nomor_tiket}",
-                    ]
-                );
+                $permohonan->terbitkanArsipSurat(Auth::id());
             }
+
+            return null;
         });
+
+        if ($gagal) {
+            return back()->with('error', $gagal);
+        }
 
         // Catat Audit Log
         AuditLog::catat(

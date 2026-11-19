@@ -13,8 +13,10 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PermohonanController extends Controller
 {
@@ -103,6 +105,14 @@ class PermohonanController extends Controller
      */
     public function store(Request $request)
     {
+        // Layanan harus ada dan masih aktif (mencegah pengajuan layanan nonaktif lewat kiriman langsung).
+        $request->validate([
+            'jenis_layanan_id' => ['required', Rule::exists('m_jenis_layanan', 'id')->where('is_aktif', true)],
+        ], [
+            'jenis_layanan_id.required' => 'Pilih jenis surat yang ingin diajukan.',
+            'jenis_layanan_id.exists'   => 'Layanan surat ini sedang tidak tersedia. Silakan pilih layanan lain.',
+        ]);
+
         $layanan = JenisLayanan::with('syarat')->findOrFail($request->input('jenis_layanan_id'));
 
         // 1. Validasi Keperluan dan Pernyataan
@@ -135,6 +145,8 @@ class PermohonanController extends Controller
         }
 
         $validated = $request->validate($rules, $messages);
+
+        $berkasTersimpan = [];
 
         DB::beginTransaction();
         try {
@@ -176,6 +188,7 @@ class PermohonanController extends Controller
                     // Penamaan file yang aman & terstruktur
                     $storedName = 'syarat_' . $syarat->id . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $extension;
                     $path = $file->storeAs("dokumen_permohonan/{$nomorTiket}", $storedName, 'local');
+                    $berkasTersimpan[] = $path;
 
                     DokumenPermohonan::create([
                         'permohonan_layanan_id' => $permohonan->id,
@@ -231,9 +244,13 @@ class PermohonanController extends Controller
             return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)
                 ->with('success', "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Petugas kami akan segera memverifikasi berkas Anda.");
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Terjadi kesalahan sistem saat menyimpan permohonan: ' . $e->getMessage());
+            // Bersihkan berkas yang sudah terlanjur tersimpan agar tidak menjadi berkas yatim.
+            Storage::disk('local')->delete($berkasTersimpan);
+            Log::error('Gagal menyimpan permohonan surat', ['user_id' => Auth::id(), 'pesan' => $e->getMessage()]);
+
+            return back()->withInput()->with('error', 'Maaf, permohonan Anda belum berhasil disimpan karena gangguan sistem. Silakan coba lagi beberapa saat lagi.');
         }
     }
 
@@ -254,11 +271,117 @@ class PermohonanController extends Controller
         ->where('user_id', Auth::id())
         ->firstOrFail();
 
-        if ($permohonan->status === 'Selesai') {
-            $permohonan->ensureArsipSurat();
+        return view('warga.permohonan.show', compact('permohonan'));
+    }
+
+    /**
+     * Warga memperbaiki permohonan berstatus "Perlu Perbaikan":
+     * mengganti berkas yang ditandai tidak valid, lalu permohonan kembali ke antrean pemeriksaan.
+     * Jika sebelumnya ditolak pengurus RT/RW, verifikasi pengantar diulang dari Ketua RT.
+     */
+    public function perbaikan(Request $request, string $nomorTiket)
+    {
+        $permohonan = PermohonanLayanan::with(['dokumen.syarat', 'jenisLayanan'])
+            ->where('nomor_tiket', $nomorTiket)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        if ($permohonan->status !== 'Perlu Perbaikan') {
+            return back()->with('error', 'Permohonan ini tidak sedang menunggu perbaikan dari Anda.');
         }
 
-        return view('warga.permohonan.show', compact('permohonan'));
+        $rules = ['catatan_perbaikan' => 'required|string|min:5|max:1000'];
+        $messages = [
+            'catatan_perbaikan.required' => 'Jelaskan secara singkat apa yang sudah Anda perbaiki.',
+            'catatan_perbaikan.min'      => 'Penjelasan perbaikan minimal 5 karakter.',
+        ];
+
+        foreach ($permohonan->dokumen as $dok) {
+            $field = "dokumen_{$dok->id}";
+            $maxKb = $dok->syarat->max_size_kb ?? 2048;
+            $nama = $dok->syarat->nama_syarat ?? 'berkas';
+            $wajib = $dok->status_validasi === 'Tidak Valid' ? 'required' : 'nullable';
+
+            $rules[$field] = "{$wajib}|file|mimes:pdf,jpg,jpeg,png|max:{$maxKb}";
+            $messages["{$field}.required"] = "Berkas '{$nama}' dinyatakan perlu diperbaiki, silakan unggah berkas penggantinya.";
+            $messages["{$field}.mimes"] = "Berkas '{$nama}' harus berformat PDF, JPG, JPEG, atau PNG.";
+            $messages["{$field}.max"] = "Ukuran berkas '{$nama}' maksimal " . round($maxKb / 1024, 1) . ' MB.';
+        }
+
+        $validated = $request->validate($rules, $messages);
+
+        $berkasBaru = [];
+        $berkasLama = [];
+        $ulangDariRt = $permohonan->rekomendasi_rt_rw === 'Ditolak RT/RW';
+
+        try {
+            DB::transaction(function () use ($request, $permohonan, $validated, $ulangDariRt, &$berkasBaru, &$berkasLama) {
+                foreach ($permohonan->dokumen as $dok) {
+                    $file = $request->file("dokumen_{$dok->id}");
+                    if (!$file) {
+                        continue;
+                    }
+
+                    $namaSimpan = 'syarat_' . $dok->syarat_layanan_id . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
+                        . '_' . time() . '.' . ($file->guessExtension() ?: 'bin');
+                    $path = $file->storeAs("dokumen_permohonan/{$permohonan->nomor_tiket}", $namaSimpan, 'local');
+                    $berkasBaru[] = $path;
+                    $berkasLama[] = $dok->path_file;
+
+                    $dok->update([
+                        'nama_file_asli'   => $file->getClientOriginalName(),
+                        'path_file'        => $path,
+                        'ukuran_file'      => $file->getSize(),
+                        'tipe_mime'        => $file->getMimeType(),
+                        'status_validasi'  => 'Menunggu',
+                        'catatan_validasi' => null,
+                    ]);
+                }
+
+                $permohonan->update(array_filter([
+                    'status'            => 'Diajukan',
+                    'rekomendasi_rt_rw' => $ulangDariRt ? 'Menunggu Verifikasi RT' : null,
+                ]));
+
+                RiwayatStatusPermohonan::create([
+                    'permohonan_layanan_id' => $permohonan->id,
+                    'user_id'               => Auth::id(),
+                    'status_sebelumnya'     => 'Perlu Perbaikan',
+                    'status_baru'           => 'Diajukan',
+                    'keterangan'            => 'Pemohon mengirim perbaikan berkas. Catatan pemohon: ' . $validated['catatan_perbaikan'],
+                ]);
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($berkasBaru);
+            Log::error('Gagal menyimpan perbaikan permohonan', ['tiket' => $nomorTiket, 'pesan' => $e->getMessage()]);
+
+            return back()->with('error', 'Maaf, perbaikan belum berhasil disimpan karena gangguan sistem. Silakan coba lagi.');
+        }
+
+        // Berkas lama dihapus setelah data tersimpan dengan aman.
+        foreach ($berkasLama as $path) {
+            foreach (['local', 'public'] as $disk) {
+                Storage::disk($disk)->delete($path);
+            }
+        }
+
+        AuditLog::catat("Perbaikan Berkas #{$permohonan->nomor_tiket}", 'Pelayanan', 'Pemohon mengirim perbaikan berkas permohonan.');
+
+        foreach (User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->pluck('id') as $petugasId) {
+            Notifikasi::kirim(
+                $petugasId,
+                "Perbaikan Berkas #{$permohonan->nomor_tiket}",
+                'Pemohon telah mengirim perbaikan berkas dan permohonan kembali menunggu pemeriksaan.',
+                route('petugas.permohonan.show', $permohonan->nomor_tiket),
+                'pelayanan'
+            );
+        }
+
+        $pesan = $ulangDariRt
+            ? 'Perbaikan berhasil dikirim. Permohonan Anda akan diperiksa kembali oleh Ketua RT, lalu Ketua RW.'
+            : 'Perbaikan berhasil dikirim. Petugas kelurahan akan memeriksa kembali berkas Anda.';
+
+        return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)->with('success', $pesan);
     }
 
     /**

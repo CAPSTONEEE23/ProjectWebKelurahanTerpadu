@@ -15,6 +15,8 @@ class ArsipSuratKeluar extends Model
     protected $fillable = [
         'permohonan_layanan_id',
         'nomor_surat_resmi',
+        'tahun_surat',
+        'nomor_urut',
         'tanggal_terbit',
         'pejabat_penandatangan',
         'nip_penandatangan',
@@ -29,6 +31,8 @@ class ArsipSuratKeluar extends Model
     {
         return [
             'tanggal_terbit' => 'date',
+            'tahun_surat'    => 'integer',
+            'nomor_urut'     => 'integer',
         ];
     }
 

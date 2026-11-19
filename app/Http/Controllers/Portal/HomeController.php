@@ -204,10 +204,6 @@ class HomeController extends Controller
                 ->where('nomor_tiket', $query)
                 ->first();
 
-            if ($hasilPermohonan && $hasilPermohonan->status === 'Selesai') {
-                $hasilPermohonan->ensureArsipSurat();
-            }
-
             if (!$hasilPermohonan) {
                 // 2. Cek apakah nomor pengaduan warga
                 $hasilPengaduan = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut' => fn($q) => $q->latest()])

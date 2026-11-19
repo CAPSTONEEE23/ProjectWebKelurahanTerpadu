@@ -242,6 +242,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::post('/permohonan', [Warga\PermohonanController::class, 'store'])->name('permohonan.store');
     Route::get('/permohonan/{nomor_tiket}', [Warga\PermohonanController::class, 'show'])->name('permohonan.show');
     Route::get('/permohonan/{nomor_tiket}/tanda-terima', [Warga\PermohonanController::class, 'tandaTerima'])->name('permohonan.tanda-terima');
+    Route::put('/permohonan/{nomor_tiket}/perbaikan', [Warga\PermohonanController::class, 'perbaikan'])->name('permohonan.perbaikan');
 
     // Pengaduan Masyarakat
     Route::get('/pengaduan', [Warga\PengaduanController::class, 'index'])->name('pengaduan.index');

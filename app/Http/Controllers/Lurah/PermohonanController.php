@@ -78,10 +78,6 @@ class PermohonanController extends Controller
             'arsipSurat',
         ])->where('nomor_tiket', $nomorTiket)->firstOrFail();
 
-        if ($permohonan->status === 'Selesai') {
-            $permohonan->ensureArsipSurat();
-        }
-
         return view('lurah.permohonan.show', compact('permohonan'));
     }
 
@@ -117,10 +113,18 @@ class PermohonanController extends Controller
             $keteranganDefault .= ' Catatan Lurah: ' . $validated['catatan_lurah'];
         }
 
-        DB::transaction(function () use ($permohonan, $statusLama, $statusBaru, $validated, $keteranganDefault) {
+        $gagal = DB::transaction(function () use ($permohonan, $statusLama, $statusBaru, $validated, $keteranganDefault) {
+            $terkini = PermohonanLayanan::whereKey($permohonan->id)->lockForUpdate()->first();
+            if (!$terkini || $terkini->status !== 'Menunggu Persetujuan Lurah') {
+                return 'Berkas ini sudah diputuskan sebelumnya. Silakan muat ulang halaman.';
+            }
+
+            // Keputusan Lurah disimpan terpisah; catatan petugas tidak ditimpa.
             $permohonan->update([
-                'status'          => $statusBaru,
-                'catatan_petugas' => $validated['catatan_lurah'] ?? $permohonan->catatan_petugas,
+                'status'                  => $statusBaru,
+                'catatan_lurah'           => $validated['catatan_lurah'] ?? null,
+                'diputuskan_lurah_oleh'   => Auth::id(),
+                'tanggal_keputusan_lurah' => now(),
             ]);
 
             RiwayatStatusPermohonan::create([
@@ -130,7 +134,13 @@ class PermohonanController extends Controller
                 'status_baru'           => $statusBaru,
                 'keterangan'            => $keteranganDefault,
             ]);
+
+            return null;
         });
+
+        if ($gagal) {
+            return back()->with('error', $gagal);
+        }
 
         // Catat Audit Log
         AuditLog::catat(

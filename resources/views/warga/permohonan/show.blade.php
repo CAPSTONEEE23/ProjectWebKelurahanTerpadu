@@ -46,8 +46,13 @@
                 <span>Permohonan Memerlukan Revisi Dokumen</span>
             </div>
             <p class="text-xs text-orange-900 leading-relaxed">
-                Catatan Petugas: <strong>{{ $permohonan->catatan_petugas ?? 'Silakan periksa kembali kesesuaian dokumen persyaratan yang diunggah.' }}</strong>
+                @if($permohonan->rekomendasi_rt_rw === 'Ditolak RT/RW')
+                    Catatan Pengurus RT/RW: <strong>{{ $permohonan->catatan_rt_rw ?? 'Silakan periksa kembali data dan berkas Anda.' }}</strong>
+                @else
+                    Catatan Petugas: <strong>{{ $permohonan->catatan_petugas ?? 'Silakan periksa kembali kesesuaian dokumen persyaratan yang diunggah.' }}</strong>
+                @endif
             </p>
+            @include('warga.permohonan._form-perbaikan')
         </div>
     @elseif($permohonan->status === 'Ditolak')
         <div class="p-4 sm:p-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-1.5">
@@ -58,7 +63,7 @@
                 <span>Permohonan Ditolak</span>
             </div>
             <p class="text-xs text-rose-900 leading-relaxed">
-                Alasan Penolakan: <strong>{{ $permohonan->catatan_petugas ?? ($permohonan->catatan_rt_rw ?? 'Dokumen tidak memenuhi persyaratan pelayanan.') }}</strong>
+                Alasan Penolakan: <strong>{{ $permohonan->catatan_lurah ?? $permohonan->catatan_petugas ?? $permohonan->catatan_rt_rw ?? 'Dokumen tidak memenuhi persyaratan pelayanan.' }}</strong>
             </p>
         </div>
     @elseif($permohonan->status === 'Selesai')

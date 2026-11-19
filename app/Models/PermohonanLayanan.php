@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PermohonanLayanan extends Model
 {
@@ -23,6 +25,9 @@ class PermohonanLayanan extends Model
         'rekomendasi_rt_rw',
         'catatan_petugas',
         'catatan_rt_rw',
+        'catatan_lurah',
+        'diputuskan_lurah_oleh',
+        'tanggal_keputusan_lurah',
         'petugas_id',
         'diverifikasi_rt_rw_oleh',
         'tanggal_selesai',
@@ -34,6 +39,7 @@ class PermohonanLayanan extends Model
         return [
             'tanggal_selesai'           => 'datetime',
             'tanggal_rekomendasi_rt_rw' => 'datetime',
+            'tanggal_keputusan_lurah'   => 'datetime',
         ];
     }
 
@@ -50,6 +56,11 @@ class PermohonanLayanan extends Model
     public function verifikatorRtRw(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diverifikasi_rt_rw_oleh');
+    }
+
+    public function lurahPemutus(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diputuskan_lurah_oleh');
     }
 
     public function jenisLayanan(): BelongsTo
@@ -73,37 +84,68 @@ class PermohonanLayanan extends Model
     }
 
     /**
-     * Pastikan data arsip surat keluar tersedia jika permohonan telah disetujui/selesai.
+     * Apakah pengantar RT/RW sudah tuntas (atau memang tidak diperlukan layanan ini)?
+     * Petugas baru boleh memproses permohonan ke tahap berikutnya bila ini bernilai true.
      */
-    public function ensureArsipSurat(): ArsipSuratKeluar
+    public function pengantarRtRwSelesai(): bool
     {
-        if ($this->arsipSurat) {
-            return $this->arsipSurat;
+        if (!$this->jenisLayanan?->perlu_pengantar_rt_rw) {
+            return true;
         }
 
-        $pengaturan = PengaturanKelurahan::getAktif();
-        $kodeLayanan = strtoupper($this->jenisLayanan->kode_layanan ?? 'SRV');
-        $nomorUrut = str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
-        $tahun = ($this->tanggal_selesai ?? now())->format('Y');
-        $nomorSuratResmi = "470/{$nomorUrut}-{$kodeLayanan}/KEL.PJ/{$tahun}";
+        return in_array($this->rekomendasi_rt_rw, ['Disetujui RT & RW', 'Disetujui'], true);
+    }
 
-        $arsip = ArsipSuratKeluar::firstOrCreate(
-            ['permohonan_layanan_id' => $this->id],
-            [
-                'nomor_surat_resmi'     => $nomorSuratResmi,
-                'tanggal_terbit'        => ($this->tanggal_selesai ?? now())->toDateString(),
-                'pejabat_penandatangan' => $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si',
-                'nip_penandatangan'     => $pengaturan->nip_lurah ?? '19760515 200312 1 005',
+    /**
+     * Terbitkan arsip surat keluar (nomor resmi + kode verifikasi QR) tepat satu kali.
+     * Jika arsip sudah ada, arsip lama dikembalikan apa adanya — kode QR yang sudah tercetak tidak pernah berganti.
+     * Hanya dipanggil saat permohonan dinyatakan Selesai (bukan saat halaman dibuka).
+     */
+    public function terbitkanArsipSurat(?int $penerbitId = null): ArsipSuratKeluar
+    {
+        return DB::transaction(function () use ($penerbitId) {
+            $ada = ArsipSuratKeluar::where('permohonan_layanan_id', $this->id)->lockForUpdate()->first();
+            if ($ada) {
+                $this->setRelation('arsipSurat', $ada);
+
+                return $ada;
+            }
+
+            $tanggal = $this->tanggal_selesai ?? now();
+            $tahun = (int) $tanggal->format('Y');
+            $kodeLayanan = strtoupper($this->jenisLayanan->kode_layanan ?? 'SRV');
+
+            // Nomor urut berikutnya pada tahun berjalan (dikunci agar dua penerbitan bersamaan tidak bentrok).
+            $urut = (int) ArsipSuratKeluar::where('tahun_surat', $tahun)->lockForUpdate()->max('nomor_urut');
+            do {
+                $urut++;
+                $nomor = sprintf('470/%04d-%s/KEL.PJ/%d', $urut, $kodeLayanan, $tahun);
+            } while (ArsipSuratKeluar::where('nomor_surat_resmi', $nomor)->exists());
+
+            do {
+                $kode = strtoupper(Str::random(16));
+            } while (ArsipSuratKeluar::where('kode_verifikasi', $kode)->exists());
+
+            $pengaturan = PengaturanKelurahan::getAktif();
+
+            $arsip = ArsipSuratKeluar::create([
+                'permohonan_layanan_id' => $this->id,
+                'nomor_surat_resmi'     => $nomor,
+                'tahun_surat'           => $tahun,
+                'nomor_urut'            => $urut,
+                'tanggal_terbit'        => $tanggal->toDateString(),
+                'pejabat_penandatangan' => $pengaturan->nama_lurah ?? 'Lurah Poris Jaya',
+                'nip_penandatangan'     => $pengaturan->nip_lurah,
                 'jabatan_penandatangan' => $pengaturan->jabatan_penandatangan ?? 'LURAH PORIS JAYA',
-                'diterbitkan_oleh'      => $this->petugas_id ?? auth()->id(),
-                'kode_verifikasi'       => strtoupper(\Illuminate\Support\Str::random(16)),
+                'diterbitkan_oleh'      => $penerbitId ?? $this->petugas_id,
+                'kode_verifikasi'       => $kode,
                 'keterangan'            => "Arsip resmi surat keluar untuk tiket {$this->nomor_tiket}",
-            ]
-        );
+            ]);
 
-        $this->setRelation('arsipSurat', $arsip);
+            $this->setRelation('arsipSurat', $arsip);
 
-        return $arsip;
+            return $arsip;
+        });
     }
 
     /**

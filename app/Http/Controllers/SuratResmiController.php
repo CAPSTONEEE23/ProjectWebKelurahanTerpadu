@@ -38,11 +38,15 @@ class SuratResmiController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        if (!in_array($permohonan->status, ['Disetujui', 'Diproses', 'Selesai'])) {
-            return back()->with('error', 'Surat belum dapat dicetak karena berkas belum disetujui atau selesai diverifikasi.');
+        // Surat resmi ber-QR hanya ada setelah permohonan dinyatakan Selesai oleh petugas.
+        if ($permohonan->status !== 'Selesai') {
+            return back()->with('error', 'Surat resmi baru dapat dicetak setelah permohonan berstatus Selesai.');
         }
 
-        $arsip = $permohonan->ensureArsipSurat();
+        $arsip = $permohonan->arsipSurat;
+        if (!$arsip) {
+            return back()->with('error', 'Arsip surat untuk permohonan ini belum tersedia. Silakan hubungi petugas loket kelurahan.');
+        }
         $pengaturan = PengaturanKelurahan::getAktif();
 
         return view('surat.cetak-resmi', compact('permohonan', 'arsip', 'pengaturan'));

@@ -378,6 +378,14 @@
                     </div>
                 </div>
 
+                @if(!$permohonan->pengantarRtRwSelesai() && !in_array($permohonan->status, ['Selesai', 'Ditolak'], true))
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                        Menunggu surat pengantar RT/RW (<strong>{{ $permohonan->label_pengantar_wilayah }}</strong>).
+                        Berkas dapat diperiksa, tetapi permohonan baru bisa diproses setelah pengantar disahkan Ketua RW.
+                        Sementara ini Anda hanya dapat mengembalikan atau menolak berkas.
+                    </div>
+                @endif
+
                 @if(!empty($statusTujuan))
                     {{-- Form Perubahan Status --}}
                     <form method="POST" action="{{ route('petugas.permohonan.status.update', $permohonan->nomor_tiket) }}" class="space-y-4">
