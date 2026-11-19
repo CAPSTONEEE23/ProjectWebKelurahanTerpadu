@@ -22,7 +22,7 @@ class DashboardController extends Controller
 
         $totalPermohonan = PermohonanLayanan::count();
         $permohonanMenunggu = PermohonanLayanan::whereIn('status', ['Diajukan', 'Perlu Perbaikan'])->count();
-        $permohonanDiproses = PermohonanLayanan::whereIn('status', ['Diverifikasi', 'Diproses'])->count();
+        $permohonanDiproses = PermohonanLayanan::whereIn('status', PermohonanLayanan::STATUS_DALAM_PROSES)->count();
         $permohonanSelesai = PermohonanLayanan::where('status', 'Selesai')->count();
         $permohonanDitolak = PermohonanLayanan::where('status', 'Ditolak')->count();
 
@@ -34,8 +34,8 @@ class DashboardController extends Controller
         $totalJenisLayanan = JenisLayanan::where('is_aktif', true)->count();
 
         $totalPeminjaman = PeminjamanInventaris::count();
-        $peminjamanAktif = PeminjamanInventaris::whereIn('status', ['Menunggu', 'Disetujui', 'Dipinjam'])->count();
-        $peminjamanSelesai = PeminjamanInventaris::where('status', 'Selesai')->count();
+        $peminjamanAktif = PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)->count();
+        $peminjamanSelesai = PeminjamanInventaris::where('status', 'Dikembalikan')->count();
 
         $totalBerita = BeritaKelurahan::count();
 

@@ -120,24 +120,37 @@ class PeminjamanController extends Controller
         ]);
 
         $statusBaru = $validated['status'];
-        $barang     = $peminjaman->barang;
 
-        DB::transaction(function () use ($peminjaman, $barang, $statusLama, $statusBaru, $validated) {
-            // Logika pengelolaan stok barang berdasarkan transisi status
-            if ($statusBaru === 'Disetujui' && $statusLama === 'Diajukan') {
+        $gagal = DB::transaction(function () use ($peminjaman, $statusLama, $statusBaru, $validated) {
+            // Kunci barang dan peminjaman agar perubahan stok/jadwal tidak saling menimpa.
+            $barang = BarangInventaris::withTrashed()->whereKey($peminjaman->barang_inventaris_id)->lockForUpdate()->firstOrFail();
+            $terkini = PeminjamanInventaris::whereKey($peminjaman->id)->lockForUpdate()->first();
+            if (!$terkini || $terkini->status !== $statusLama) {
+                return 'Status peminjaman baru saja diubah oleh petugas lain. Silakan muat ulang halaman.';
+            }
+
+            $mulai = $peminjaman->tanggal_mulai->toDateString();
+            $selesai = $peminjaman->tanggal_selesai_rencana->toDateString();
+
+            // Persetujuan: jadwal tidak boleh melebihi total unit bersama peminjaman lain yang sudah disetujui/berjalan.
+            if ($statusBaru === 'Disetujui') {
+                $terpakai = PeminjamanInventaris::unitTerpesan($barang->id, $mulai, $selesai, ['Disetujui', 'Sedang Dipinjam'], $peminjaman->id);
+                if ($terpakai + $peminjaman->jumlah_pinjam > $barang->jumlah_total) {
+                    $sisa = max(0, $barang->jumlah_total - $terpakai);
+                    return "Jadwal penuh: pada tanggal tersebut hanya tersisa {$sisa} unit, sedangkan yang diminta {$peminjaman->jumlah_pinjam} unit.";
+                }
+            }
+
+            // Stok fisik berkurang saat barang benar-benar diserahkan ke peminjam.
+            if ($statusBaru === 'Sedang Dipinjam') {
                 if ($barang->jumlah_tersedia < $peminjaman->jumlah_pinjam) {
-                    abort(422, "Stok barang tidak mencukupi! Tersedia: {$barang->jumlah_tersedia}, Dibutuhkan: {$peminjaman->jumlah_pinjam}.");
+                    return "Stok fisik di gudang tidak mencukupi untuk diserahkan. Tersedia: {$barang->jumlah_tersedia} unit, dibutuhkan: {$peminjaman->jumlah_pinjam} unit.";
                 }
                 $barang->decrement('jumlah_tersedia', $peminjaman->jumlah_pinjam);
             }
 
-            if ($statusBaru === 'Ditolak' && $statusLama === 'Disetujui') {
-                // Kembalikan alokasi stok jika sebelumnya sudah disetujui
-                $barang->increment('jumlah_tersedia', $peminjaman->jumlah_pinjam);
-            }
-
+            // Stok fisik kembali saat barang dikembalikan ke kelurahan.
             if ($statusBaru === 'Dikembalikan' && $statusLama === 'Sedang Dipinjam') {
-                // Kembalikan stok saat barang telah kembali ke kelurahan
                 $barang->increment('jumlah_tersedia', $peminjaman->jumlah_pinjam);
                 $peminjaman->tanggal_kembali_aktual = now()->toDateString();
             }
@@ -170,7 +183,13 @@ class PeminjamanController extends Controller
                 'kondisi_barang'           => $validated['kondisi_sesudah'] ?? $validated['kondisi_sebelum'] ?? $peminjaman->kondisi_sebelum,
                 'keterangan'               => $validated['catatan_petugas'] ?? "Status peminjaman diubah menjadi {$statusBaru} oleh petugas.",
             ]);
+
+            return null;
         });
+
+        if ($gagal) {
+            return back()->with('error', $gagal);
+        }
 
         // Audit Log
         AuditLog::catat(

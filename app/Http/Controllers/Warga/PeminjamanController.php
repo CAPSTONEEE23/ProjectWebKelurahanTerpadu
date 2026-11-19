@@ -215,55 +215,37 @@ class PeminjamanController extends Controller
             'tujuan_peminjaman.min'           => 'Tujuan peminjaman minimal 10 karakter.',
         ]);
 
-        $barang = BarangInventaris::findOrFail($validated['barang_inventaris_id']);
+        $mulai = Carbon::parse($validated['tanggal_mulai'])->toDateString();
+        $selesai = Carbon::parse($validated['tanggal_selesai_rencana'])->toDateString();
 
-        if (!$barang->dapat_dipinjam) {
-            return back()->withInput()->with('error', "Fasilitas \"{$barang->nama_barang}\" saat ini sedang dinonaktifkan dari peminjaman.");
-        }
+        // Cek jadwal dan simpan dalam satu transaksi yang mengunci baris barang,
+        // agar dua pengajuan bersamaan tidak sama-sama lolos dan melebihi jumlah unit.
+        $hasil = DB::transaction(function () use ($validated, $mulai, $selesai) {
+            $barang = BarangInventaris::whereKey($validated['barang_inventaris_id'])->lockForUpdate()->firstOrFail();
 
-        if ($validated['jumlah_pinjam'] > $barang->jumlah_tersedia) {
-            return back()->withInput()->with('error', "Jumlah yang ingin dipinjam ({$validated['jumlah_pinjam']} unit) melebihi stok yang tersedia saat ini ({$barang->jumlah_tersedia} unit).");
-        }
+            if (!$barang->dapat_dipinjam) {
+                return "Fasilitas \"{$barang->nama_barang}\" saat ini sedang tidak dapat dipinjam.";
+            }
 
-        // Cek potensi bentrok pemakaian jadwal fasilitas (Modul 6)
-        $mulai = $validated['tanggal_mulai'];
-        $selesai = $validated['tanggal_selesai_rencana'];
+            if ($validated['jumlah_pinjam'] > $barang->jumlah_total) {
+                return "Jumlah yang ingin dipinjam ({$validated['jumlah_pinjam']} unit) melebihi jumlah unit yang dimiliki kelurahan ({$barang->jumlah_total} unit).";
+            }
 
-        $conflictingLoans = PeminjamanInventaris::where('barang_inventaris_id', $barang->id)
-            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
-            ->where(function ($q) use ($mulai, $selesai) {
-                $q->where('tanggal_mulai', '<=', $selesai)
-                  ->where('tanggal_selesai_rencana', '>=', $mulai);
-            })
-            ->get();
+            // Bentrok jadwal dihitung per tanggal terhadap total unit (bukan stok fisik hari ini).
+            $terpesan = PeminjamanInventaris::unitTerpesan($barang->id, $mulai, $selesai);
+            $sisa = max(0, $barang->jumlah_total - $terpesan);
 
-        $totalBookedInSlot = $conflictingLoans->sum('jumlah_pinjam');
-        $sisaTersedia = $barang->jumlah_total - $totalBookedInSlot;
+            if ($validated['jumlah_pinjam'] > $sisa) {
+                return "Jadwal bentrok: pada tanggal yang dipilih, \"{$barang->nama_barang}\" hanya tersisa {$sisa} unit. Silakan pilih tanggal lain atau kurangi jumlahnya.";
+            }
 
-        if ($validated['jumlah_pinjam'] > $sisaTersedia) {
-            $detailBentrok = $conflictingLoans->map(function ($c) {
-                return Carbon::parse($c->tanggal_mulai)->format('d/m/Y') . ' s.d ' . Carbon::parse($c->tanggal_selesai_rencana)->format('d/m/Y') . " ({$c->jumlah_pinjam} unit)";
-            })->take(3)->join(', ');
-
-            return back()->withInput()->with('error', 
-                "Bentrok jadwal pemakaian! Fasilitas \"{$barang->nama_barang}\" sudah dipesan pada rentang jadwal tersebut: [{$detailBentrok}]. Unit tersisa pada tanggal yang dipilih hanya {$sisaTersedia} unit."
-            );
-        }
-
-        // Generate Nomor Peminjaman: PINJAM-YYYYMM-XXXX
-        $prefix = 'PINJAM-' . date('Ym') . '-';
-        $peminjaman = DB::transaction(function () use ($validated, $prefix, $barang) {
+            // Nomor Peminjaman: PINJAM-YYYYMM-XXXX
+            $prefix = 'PINJAM-' . date('Ym') . '-';
             $lastPeminjaman = PeminjamanInventaris::where('nomor_peminjaman', 'like', "{$prefix}%")
                 ->lockForUpdate()
                 ->latest('id')
                 ->first();
-
-            $nextNumber = 1;
-            if ($lastPeminjaman) {
-                $lastNumber = (int) substr($lastPeminjaman->nomor_peminjaman, -4);
-                $nextNumber = $lastNumber + 1;
-            }
-
+            $nextNumber = $lastPeminjaman ? ((int) substr($lastPeminjaman->nomor_peminjaman, -4)) + 1 : 1;
             $nomorPeminjaman = $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
             $created = PeminjamanInventaris::create([
@@ -272,8 +254,8 @@ class PeminjamanController extends Controller
                 'barang_inventaris_id'    => $barang->id,
                 'jumlah_pinjam'           => $validated['jumlah_pinjam'],
                 'tujuan_peminjaman'       => $validated['tujuan_peminjaman'],
-                'tanggal_mulai'           => $validated['tanggal_mulai'],
-                'tanggal_selesai_rencana' => $validated['tanggal_selesai_rencana'],
+                'tanggal_mulai'           => $mulai,
+                'tanggal_selesai_rencana' => $selesai,
                 'status'                  => 'Diajukan',
                 'kondisi_sebelum'         => $barang->kondisi,
             ]);
@@ -287,8 +269,14 @@ class PeminjamanController extends Controller
                 'keterangan'               => 'Permohonan peminjaman fasilitas diajukan oleh warga.',
             ]);
 
-            return $created;
+            return [$created, $barang];
         });
+
+        if (is_string($hasil)) {
+            return back()->withInput()->with('error', $hasil);
+        }
+
+        [$peminjaman, $barang] = $hasil;
 
         // Audit Log
         AuditLog::catat(
@@ -343,27 +331,49 @@ class PeminjamanController extends Controller
      */
     public function batal(string $nomorPeminjaman)
     {
-        $peminjaman = PeminjamanInventaris::where('nomor_peminjaman', $nomorPeminjaman)
+        $peminjaman = PeminjamanInventaris::with('barang')
+            ->where('nomor_peminjaman', $nomorPeminjaman)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        if ($peminjaman->status !== 'Diajukan') {
-            return back()->with('error', 'Hanya permohonan peminjaman dengan status "Diajukan" yang dapat dibatalkan.');
+        // Boleh dibatalkan selama barang belum diserahkan (stok fisik belum berkurang).
+        if (!in_array($peminjaman->status, ['Diajukan', 'Disetujui'], true)) {
+            return back()->with('error', 'Peminjaman hanya dapat dibatalkan sebelum barang diserahkan oleh petugas.');
         }
 
-        $peminjaman->update([
-            'status'          => 'Ditolak',
-            'catatan_petugas' => 'Dibatalkan oleh pemohon secara mandiri.',
-        ]);
+        $statusLama = $peminjaman->status;
 
-        RiwayatStatusPeminjaman::create([
-            'peminjaman_inventaris_id' => $peminjaman->id,
-            'user_id'                  => Auth::id(),
-            'status_sebelumnya'        => 'Diajukan',
-            'status_baru'              => 'Ditolak',
-            'kondisi_barang'           => $peminjaman->kondisi_sebelum,
-            'keterangan'               => 'Permohonan peminjaman dibatalkan secara mandiri oleh pemohon.',
-        ]);
+        DB::transaction(function () use ($peminjaman, $statusLama) {
+            $peminjaman->update([
+                'status'          => 'Ditolak',
+                'catatan_petugas' => 'Dibatalkan oleh pemohon secara mandiri.',
+            ]);
+
+            RiwayatStatusPeminjaman::create([
+                'peminjaman_inventaris_id' => $peminjaman->id,
+                'user_id'                  => Auth::id(),
+                'status_sebelumnya'        => $statusLama,
+                'status_baru'              => 'Ditolak',
+                'kondisi_barang'           => $peminjaman->kondisi_sebelum,
+                'keterangan'               => 'Permohonan peminjaman dibatalkan secara mandiri oleh pemohon.',
+            ]);
+        });
+
+        AuditLog::catat(
+            "Pembatalan Peminjaman #{$peminjaman->nomor_peminjaman}",
+            'Fasilitas',
+            'Peminjaman ' . ($peminjaman->barang->nama_barang ?? 'fasilitas') . " dibatalkan oleh pemohon (sebelumnya: {$statusLama})."
+        );
+
+        foreach (User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->pluck('id') as $petugasId) {
+            Notifikasi::kirim(
+                $petugasId,
+                "Peminjaman {$peminjaman->nomor_peminjaman} Dibatalkan",
+                'Pemohon membatalkan peminjaman ' . ($peminjaman->barang->nama_barang ?? 'fasilitas') . '. Jadwal pada tanggal tersebut kembali kosong.',
+                route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman),
+                'info'
+            );
+        }
 
         return redirect()->route('warga.peminjaman.index')
             ->with('success', "Permohonan peminjaman {$nomorPeminjaman} telah berhasil dibatalkan.");

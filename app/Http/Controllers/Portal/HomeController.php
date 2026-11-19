@@ -23,8 +23,8 @@ class HomeController extends Controller
     protected function getProfilContext(): array
     {
         $pengaturan = PengaturanKelurahan::getAktif();
-        $totalRw = WilayahRw::where('is_aktif', true)->count() ?: 8;
-        $totalRt = WilayahRt::where('is_aktif', true)->count() ?: 42;
+        $totalRw = WilayahRw::where('is_aktif', true)->count();
+        $totalRt = WilayahRt::where('is_aktif', true)->count();
 
         return compact('pengaturan', 'totalRw', 'totalRt');
     }
@@ -56,8 +56,8 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        $totalRw = WilayahRw::where('is_aktif', true)->count() ?: 8;
-        $totalRt = WilayahRt::where('is_aktif', true)->count() ?: 42;
+        $totalRw = WilayahRw::where('is_aktif', true)->count();
+        $totalRt = WilayahRt::where('is_aktif', true)->count();
         $pengaturan = PengaturanKelurahan::getAktif();
 
         return view('portal.home', compact(

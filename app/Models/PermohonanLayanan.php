@@ -16,6 +16,12 @@ class PermohonanLayanan extends Model
 
     protected $table = 't_permohonan_layanan';
 
+    /** Sudah lolos pemeriksaan awal dan sedang berjalan menuju penerbitan surat. */
+    public const STATUS_DALAM_PROSES = ['Diverifikasi', 'Menunggu Persetujuan Lurah', 'Disetujui', 'Diproses'];
+
+    /** Antrean kerja petugas loket (tidak termasuk yang sedang di meja Lurah). */
+    public const STATUS_ANTREAN_PETUGAS = ['Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Disetujui', 'Diproses'];
+
     protected $fillable = [
         'nomor_tiket',
         'user_id',

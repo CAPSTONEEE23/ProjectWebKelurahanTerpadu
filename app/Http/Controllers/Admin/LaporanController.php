@@ -23,16 +23,16 @@ class LaporanController extends Controller
         $stats = [
             'total_surat' => PermohonanLayanan::count(),
             'surat_selesai' => PermohonanLayanan::where('status', 'Selesai')->count(),
-            'surat_proses' => PermohonanLayanan::whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
+            'surat_proses' => PermohonanLayanan::whereIn('status', PermohonanLayanan::STATUS_DALAM_PROSES)->count(),
             'surat_ditolak' => PermohonanLayanan::where('status', 'Ditolak')->count(),
 
             'total_pengaduan' => PengaduanMasyarakat::count(),
             'pengaduan_selesai' => PengaduanMasyarakat::where('status', 'Selesai')->count(),
-            'pengaduan_proses' => PengaduanMasyarakat::whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
+            'pengaduan_proses' => PengaduanMasyarakat::whereIn('status', PengaduanMasyarakat::STATUS_DALAM_PROSES)->count(),
 
             'total_peminjaman' => PeminjamanInventaris::count(),
             'peminjaman_selesai' => PeminjamanInventaris::where('status', 'Dikembalikan')->count(),
-            'peminjaman_aktif' => PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count(),
+            'peminjaman_aktif' => PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)->count(),
         ];
 
         return view('admin.laporan.index', compact('stats', 'pengaturan'));
@@ -90,7 +90,7 @@ class LaporanController extends Controller
         $rekapStatus = [
             'Total' => $items->count(),
             'Selesai' => $items->where('status', 'Selesai')->count(),
-            'Diproses' => $items->whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
+            'Diproses' => $items->whereIn('status', PermohonanLayanan::STATUS_DALAM_PROSES)->count(),
             'Menunggu' => $items->where('status', 'Diajukan')->count(),
             'Ditolak' => $items->where('status', 'Ditolak')->count(),
         ];
@@ -149,7 +149,7 @@ class LaporanController extends Controller
         $rekapStatus = [
             'Total' => $items->count(),
             'Selesai' => $items->where('status', 'Selesai')->count(),
-            'Diproses' => $items->whereIn('status', ['Diverifikasi', 'Diproses'])->count(),
+            'Diproses' => $items->whereIn('status', PengaduanMasyarakat::STATUS_DALAM_PROSES)->count(),
             'Diajukan' => $items->where('status', 'Diajukan')->count(),
             'Ditolak' => $items->where('status', 'Ditolak')->count(),
         ];

@@ -250,7 +250,7 @@
                         <form action="{{ route('warga.peminjaman.batal', $peminjaman->nomor_peminjaman) }}"
                               method="POST"
                               data-confirm-title="Batalkan Permohonan Peminjaman?"
-                              data-confirm-message="Permohonan peminjaman fasilitas ini akan dibatalkan dan kuota sarana dikembalikan ke daftar inventaris kelurahan."
+                              data-confirm-message="Permohonan peminjaman fasilitas ini akan dibatalkan dan jadwal pada tanggal tersebut dikosongkan kembali."
                               data-confirm-btn="Ya, Batalkan Peminjaman"
                               data-confirm-type="danger">
                             @csrf
@@ -271,6 +271,23 @@
                             </svg>
                             <span>Cetak Tanda Terima</span>
                         </a>
+
+                        @if($peminjaman->status === 'Disetujui')
+                            {{-- Masih bisa dibatalkan selama barang belum diserahkan --}}
+                            <form action="{{ route('warga.peminjaman.batal', $peminjaman->nomor_peminjaman) }}"
+                                  method="POST"
+                                  data-confirm-title="Batalkan Peminjaman?"
+                                  data-confirm-message="Peminjaman yang sudah disetujui ini akan dibatalkan dan jadwal pada tanggal tersebut dikosongkan kembali."
+                                  data-confirm-btn="Ya, Batalkan Peminjaman"
+                                  data-confirm-type="danger">
+                                @csrf
+                                @method('PUT')
+                                <button type="submit"
+                                        class="w-full py-2.5 px-4 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition-colors cursor-pointer">
+                                    Batalkan Peminjaman
+                                </button>
+                            </form>
+                        @endif
                     @endif
                 </div>
             </div>

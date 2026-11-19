@@ -29,6 +29,28 @@ class PeminjamanInventaris extends Model
         'petugas_id',
     ];
 
+    /** Status yang mengikat unit barang pada rentang tanggalnya. */
+    public const STATUS_MENGIKAT_JADWAL = ['Diajukan', 'Disetujui', 'Sedang Dipinjam'];
+
+    /**
+     * Jumlah unit suatu barang yang sudah terikat jadwal lain pada rentang [mulai, selesai].
+     * Barang yang terlambat dikembalikan (masih "Sedang Dipinjam" melewati rencana) tetap dianggap terpakai.
+     */
+    public static function unitTerpesan(int $barangId, string $mulai, string $selesai, array $status = self::STATUS_MENGIKAT_JADWAL, ?int $kecualiId = null): int
+    {
+        $hariIni = now()->toDateString();
+
+        return (int) static::where('barang_inventaris_id', $barangId)
+            ->whereIn('status', $status)
+            ->when($kecualiId, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->where('tanggal_mulai', '<=', $selesai)
+            ->where(function ($q) use ($mulai, $hariIni) {
+                $q->where('tanggal_selesai_rencana', '>=', $mulai)
+                  ->orWhere(fn ($terlambat) => $terlambat->where('status', 'Sedang Dipinjam')->where('tanggal_selesai_rencana', '<', $hariIni));
+            })
+            ->sum('jumlah_pinjam');
+    }
+
     protected function casts(): array
     {
         return [

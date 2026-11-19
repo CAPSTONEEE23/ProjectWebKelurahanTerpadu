@@ -13,6 +13,9 @@ class PengaduanMasyarakat extends Model
 
     protected $table = 't_pengaduan_masyarakat';
 
+    /** Sudah diverifikasi dan sedang ditangani (belum selesai/ditolak). */
+    public const STATUS_DALAM_PROSES = ['Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait'];
+
     protected $fillable = [
         'nomor_pengaduan',
         'user_id',
