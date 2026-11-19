@@ -6,7 +6,7 @@
 
 <div class="pb-5 border-b border-slate-200 space-y-2">
     @if(!empty($breadcrumbs))
-        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
             @foreach($breadcrumbs as $index => $item)
                 @if($index > 0)
                     <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,7 +15,7 @@
                 @endif
 
                 @if(!empty($item['url']) && $index < count($breadcrumbs) - 1)
-                    <a href="{{ $item['url'] }}" class="hover:text-navy-900 hover:underline transition-colors">
+                    <a href="{{ $item['url'] }}" class="hover:text-[#0a2647] hover:underline transition-colors">
                         {{ $item['label'] }}
                     </a>
                 @else
@@ -29,11 +29,11 @@
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="min-w-0">
-            <h1 class="text-2xl sm:text-3xl font-bold text-navy-900 tracking-tight">
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 {{ $title }}
             </h1>
             @if($description)
-                <p class="text-sm sm:text-base text-slate-600 mt-1 leading-relaxed">
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
                     {{ $description }}
                 </p>
             @endif
