@@ -1,102 +1,111 @@
-@extends('layouts.guest', ['title' => 'Lacak Status Permohonan & Pengaduan'])
+@extends('layouts.guest', ['title' => 'Lacak Status Berkas — Kelurahan Poris Jaya'])
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
 
-    <!-- Search Banner -->
-    <div class="bg-gradient-to-br from-blue-950 via-blue-900 to-teal-900 rounded-3xl p-8 sm:p-10 text-white shadow-xl text-center space-y-6">
-        <div class="max-w-xl mx-auto space-y-2">
-            <span class="inline-block px-3 py-1 bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold rounded-full uppercase tracking-wider">
-                Pelacakan Real-Time
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-                Lacak Status Permohonan & Pengaduan
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-300">
-                Masukkan nomor tiket atau nomor pengaduan resmi Anda untuk melihat perkembangan proses validasi petugas.
+{{-- Page Header --}}
+<div class="bg-[#0a2647] border-b border-[#144272]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
+            <span class="text-slate-500">/</span>
+            <span class="text-white font-medium">Lacak Status Berkas</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Lacak Status Berkas Pelayanan</h1>
+        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+            Pantau perkembangan tahapan proses permohonan surat administrasi, laporan pengaduan masyarakat, maupun pengajuan peminjaman fasilitas kelurahan.
+        </p>
+    </div>
+</div>
+
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+
+    {{-- Kotak Pencarian Nomor Tiket --}}
+    <div class="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 space-y-4">
+        <div class="space-y-1">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Pencarian Nomor Tiket Pelayanan</h2>
+            <p class="text-xs text-slate-500">
+                Masukkan nomor tiket yang tertera pada bukti pengajuan Anda (contoh: <code class="font-mono font-semibold text-slate-700">PJ-SRV-202610-0001</code>).
             </p>
         </div>
 
-        <form action="{{ route('tracking') }}" method="GET" class="max-w-xl mx-auto flex flex-col sm:flex-row gap-2">
-            <input type="text" name="nomor_tiket" value="{{ $query }}" placeholder="Nomor Tiket (misal: PJ-SRV-202610-0001)" required
-                class="flex-1 px-4 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-xl text-sm font-medium focus:ring-2 focus:ring-teal-400 focus:outline-hidden">
-            <button type="submit" class="px-6 py-3 bg-teal-500 hover:bg-teal-400 text-blue-950 font-bold rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <span>Cek Status</span>
+        <form action="{{ route('tracking') }}" method="GET" class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" name="nomor_tiket" value="{{ $query }}" placeholder="Ketik Nomor Tiket / Nomor Registrasi..." required
+                class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg text-xs sm:text-sm font-mono focus:bg-white focus:border-slate-400 focus:outline-hidden">
+            <button type="submit" class="px-6 py-2.5 bg-[#0a2647] hover:bg-[#144272] text-white font-semibold rounded-lg text-xs sm:text-sm transition-colors cursor-pointer shrink-0">
+                Periksa Status
             </button>
         </form>
     </div>
 
-    <!-- Search Result Section -->
+    {{-- Hasil Pencarian Tiket --}}
     @if(!empty($query))
         @if($hasilPermohonan)
-            <!-- Permohonan Layanan Result -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            {{-- Hasil: Permohonan Surat --}}
+            <div class="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Permohonan Surat Administrasi</span>
-                        <h2 class="text-xl font-extrabold text-blue-950 mt-0.5">{{ $hasilPermohonan->jenisLayanan->nama_layanan ?? 'Surat Kelurahan' }}</h2>
-                        <p class="text-xs text-slate-500">Nomor Tiket: <span class="font-mono font-bold text-slate-700">{{ $hasilPermohonan->nomor_tiket }}</span></p>
+                        <span class="text-xs font-medium text-slate-500">Permohonan Surat Administrasi</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-0.5">{{ $hasilPermohonan->jenisLayanan->nama_layanan ?? 'Surat Keterangan Kelurahan' }}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Nomor Tiket: <span class="font-mono font-semibold text-slate-800">{{ $hasilPermohonan->nomor_tiket }}</span></p>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-extrabold border {{ $hasilPermohonan->status_badge }}">
+                    <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold border self-start sm:self-center {{ $hasilPermohonan->status_badge }}">
                         {{ $hasilPermohonan->status }}
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <span class="text-slate-400 block mb-1">Tanggal Diajukan</span>
-                        <span class="font-bold text-slate-800">{{ $hasilPermohonan->created_at->isoFormat('D MMMM Y, HH:mm') }} WIB</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+                        <span class="text-slate-500 block mb-1">Tanggal Pengajuan</span>
+                        <span class="font-semibold text-slate-900">{{ $hasilPermohonan->created_at->isoFormat('D MMMM Y, HH:mm') }} WIB</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <span class="text-slate-400 block mb-1">Estimasi Pengerjaan</span>
-                        <span class="font-bold text-slate-800">{{ $hasilPermohonan->jenisLayanan->estimasi_hari ?? 1 }} Hari Kerja</span>
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+                        <span class="text-slate-500 block mb-1">Estimasi Penyelesaian</span>
+                        <span class="font-semibold text-slate-900">{{ $hasilPermohonan->jenisLayanan->estimasi_hari ?? 1 }} Hari Kerja</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                        <span class="text-slate-400 block mb-1">Status Dokumen</span>
-                        <span class="font-bold text-slate-800">{{ $hasilPermohonan->status }}</span>
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80">
+                        <span class="text-slate-500 block mb-1">Tahap Saat Ini</span>
+                        <span class="font-semibold text-slate-900">{{ $hasilPermohonan->status }}</span>
                     </div>
                 </div>
 
                 @if($hasilPermohonan->catatan_petugas)
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                        <strong class="font-bold block mb-1">Catatan dari Petugas Kelurahan:</strong>
-                        <p>{{ $hasilPermohonan->catatan_petugas }}</p>
+                    <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-1">
+                        <strong class="font-semibold block">Catatan Petugas Kelurahan:</strong>
+                        <p class="leading-relaxed">{{ $hasilPermohonan->catatan_petugas }}</p>
                     </div>
                 @endif
 
                 @if($hasilPermohonan->status === 'Selesai' && $hasilPermohonan->arsipSurat)
-                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                    <div class="p-5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
                         <div class="space-y-1">
-                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-200/70 text-emerald-900 font-extrabold text-[10px] uppercase tracking-wider">Dokumen Resmi Terbit</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-200/80 text-emerald-950 font-semibold text-[10px] uppercase">Surat Telah Terbit</span>
                             <p class="font-bold text-slate-900 text-sm">Nomor Surat: <span class="font-mono">{{ $hasilPermohonan->arsipSurat->nomor_surat_resmi }}</span></p>
-                            <p class="text-emerald-800">Kode Verifikasi QR: <strong class="font-mono">{{ $hasilPermohonan->arsipSurat->kode_verifikasi }}</strong> &bull; Ditandatangani oleh {{ $hasilPermohonan->arsipSurat->penandatangan_nama }}</p>
+                            <p class="text-emerald-800">Kode Verifikasi: <strong class="font-mono">{{ $hasilPermohonan->arsipSurat->kode_verifikasi }}</strong> &bull; Disahkan oleh {{ $hasilPermohonan->arsipSurat->pejabat_penandatangan ?? 'Lurah Poris Jaya' }}</p>
                         </div>
                         <a href="{{ route('verifikasi.surat', $hasilPermohonan->arsipSurat->kode_verifikasi) }}"
-                           class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition shrink-0">
-                            <span>Verifikasi Keaslian Surat</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                           class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition shrink-0">
+                            Cek Keaslian Surat
                         </a>
                     </div>
                 @endif
 
-                <!-- Timeline Riwayat -->
+                {{-- Riwayat Tahapan --}}
                 <div class="space-y-3 pt-2">
-                    <h3 class="text-sm font-bold text-blue-950">Riwayat Perkembangan Berkas</h3>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Riwayat Pemeriksaan Berkas</h4>
                     <div class="space-y-4 pl-2 border-l-2 border-slate-200 ml-2">
                         @forelse($hasilPermohonan->riwayatStatus as $riwayat)
                             <div class="relative pl-6">
-                                <div class="absolute -left-[1.3rem] top-1 w-3.5 h-3.5 rounded-full bg-blue-600 border-2 border-white shadow-xs"></div>
-                                <div class="text-xs font-bold text-slate-800">{{ $riwayat->status_baru }}</div>
+                                <div class="absolute -left-[1.3rem] top-1 w-3 h-3 rounded-full bg-slate-600 border-2 border-white"></div>
+                                <div class="text-xs font-semibold text-slate-900">{{ $riwayat->status_baru }}</div>
                                 <div class="text-[11px] text-slate-400">{{ $riwayat->created_at->isoFormat('D MMMM Y, HH:mm') }} WIB</div>
                                 @if($riwayat->keterangan)
-                                    <p class="text-xs text-slate-600 mt-1">{{ $riwayat->keterangan }}</p>
+                                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ $riwayat->keterangan }}</p>
                                 @endif
                             </div>
                         @empty
                             <div class="relative pl-6">
-                                <div class="absolute -left-[1.3rem] top-1 w-3.5 h-3.5 rounded-full bg-teal-500 border-2 border-white shadow-xs"></div>
-                                <div class="text-xs font-bold text-slate-800">Permohonan Terdaftar di Sistem</div>
+                                <div class="absolute -left-[1.3rem] top-1 w-3 h-3 rounded-full bg-slate-600 border-2 border-white"></div>
+                                <div class="text-xs font-semibold text-slate-900">Permohonan Tercatat</div>
                                 <div class="text-[11px] text-slate-400">{{ $hasilPermohonan->created_at->isoFormat('D MMMM Y, HH:mm') }} WIB</div>
                             </div>
                         @endforelse
@@ -105,41 +114,40 @@
             </div>
 
         @elseif($hasilPengaduan)
-            <!-- Pengaduan Masyarakat Result -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            {{-- Hasil: Pengaduan Warga --}}
+            <div class="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Laporan Pengaduan Warga</span>
-                        <h2 class="text-xl font-extrabold text-blue-950 mt-0.5">{{ $hasilPengaduan->judul_pengaduan }}</h2>
-                        <p class="text-xs text-slate-500">Nomor: <span class="font-mono font-bold text-slate-700">{{ $hasilPengaduan->nomor_pengaduan }}</span> • Kategori: {{ $hasilPengaduan->kategori }}</p>
+                        <span class="text-xs font-medium text-slate-500">Laporan Pengaduan Masyarakat</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-0.5">{{ $hasilPengaduan->judul_pengaduan }}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Nomor Tiket: <span class="font-mono font-semibold text-slate-800">{{ $hasilPengaduan->nomor_pengaduan }}</span> &bull; Kategori: {{ $hasilPengaduan->kategori }}</p>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-extrabold border {{ $hasilPengaduan->status_badge }}">
+                    <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold border self-start sm:self-center {{ $hasilPengaduan->status_badge }}">
                         {{ $hasilPengaduan->status }}
                     </span>
                 </div>
 
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
-                    <span class="text-slate-400 block">Uraian Masalah & Lokasi:</span>
-                    <p class="text-slate-700 leading-relaxed">{{ $hasilPengaduan->isi_laporan }}</p>
-                    <p class="text-slate-500 font-semibold">Lokasi: {{ $hasilPengaduan->lokasi_kejadian }}</p>
+                <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+                    <span class="text-slate-500 font-semibold block">Uraian Laporan &amp; Lokasi:</span>
+                    <p class="text-slate-800 leading-relaxed">{{ $hasilPengaduan->isi_laporan }}</p>
+                    <p class="text-slate-600 font-medium">Lokasi: {{ $hasilPengaduan->lokasi_kejadian }}</p>
                 </div>
 
-                <!-- Tindak Lanjut Timeline -->
                 <div class="space-y-3 pt-2">
-                    <h3 class="text-sm font-bold text-blue-950">Tindak Lanjut Petugas</h3>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Riwayat Penanganan</h4>
                     <div class="space-y-4 pl-2 border-l-2 border-slate-200 ml-2">
                         @forelse($hasilPengaduan->tindakLanjut as $tindak)
                             <div class="relative pl-6">
-                                <div class="absolute -left-[1.3rem] top-1 w-3.5 h-3.5 rounded-full bg-emerald-600 border-2 border-white shadow-xs"></div>
-                                <div class="text-xs font-bold text-slate-800">{{ $tindak->tindakan }} ({{ $tindak->status_pengaduan }})</div>
+                                <div class="absolute -left-[1.3rem] top-1 w-3 h-3 rounded-full bg-slate-600 border-2 border-white"></div>
+                                <div class="text-xs font-semibold text-slate-900">{{ $tindak->tindakan }} ({{ $tindak->status_pengaduan }})</div>
                                 <div class="text-[11px] text-slate-400">{{ $tindak->created_at->isoFormat('D MMMM Y, HH:mm') }} WIB</div>
-                                <p class="text-xs text-slate-600 mt-1">{{ $tindak->keterangan }}</p>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ $tindak->keterangan }}</p>
                             </div>
                         @empty
                             <div class="relative pl-6">
-                                <div class="absolute -left-[1.3rem] top-1 w-3.5 h-3.5 rounded-full bg-blue-500 border-2 border-white shadow-xs"></div>
-                                <div class="text-xs font-bold text-slate-800">Laporan Diterima Petugas</div>
-                                <div class="text-[11px] text-slate-400">Menunggu antrean verifikasi lapangan</div>
+                                <div class="absolute -left-[1.3rem] top-1 w-3 h-3 rounded-full bg-slate-600 border-2 border-white"></div>
+                                <div class="text-xs font-semibold text-slate-900">Laporan Diterima Kelurahan</div>
+                                <div class="text-[11px] text-slate-400">Menunggu verifikasi dan tindak lanjut petugas</div>
                             </div>
                         @endforelse
                     </div>
@@ -147,55 +155,51 @@
             </div>
 
         @elseif($hasilPeminjaman)
-            <!-- Peminjaman Fasilitas Result -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            {{-- Hasil: Peminjaman Fasilitas --}}
+            <div class="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Peminjaman Fasilitas & Inventaris</span>
-                        <h2 class="text-xl font-extrabold text-blue-950 mt-0.5">{{ $hasilPeminjaman->barang->nama_barang ?? 'Fasilitas Kelurahan' }}</h2>
-                        <p class="text-xs text-slate-500">Nomor: <span class="font-mono font-bold text-slate-700">{{ $hasilPeminjaman->nomor_peminjaman }}</span> • Jumlah: {{ $hasilPeminjaman->jumlah_pinjam }} Unit</p>
+                        <span class="text-xs font-medium text-slate-500">Peminjaman Sarana &amp; Fasilitas</span>
+                        <h3 class="text-lg font-bold text-slate-900 mt-0.5">{{ $hasilPeminjaman->barang->nama_barang ?? 'Fasilitas Kelurahan' }}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Nomor Tiket: <span class="font-mono font-semibold text-slate-800">{{ $hasilPeminjaman->nomor_peminjaman }}</span> &bull; Jumlah: {{ $hasilPeminjaman->jumlah_pinjam }} Unit</p>
                     </div>
-                    <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-extrabold border {{ $hasilPeminjaman->status_badge }}">
+                    <span class="inline-flex items-center px-3 py-1 rounded-md text-xs font-semibold border self-start sm:self-center {{ $hasilPeminjaman->status_badge }}">
                         {{ $hasilPeminjaman->status }}
                     </span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-                        <span class="text-slate-400 block text-[10px] font-bold uppercase tracking-wider">Periode Peminjaman</span>
-                        <p class="font-bold text-slate-800">
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
+                        <span class="text-slate-500 block">Jadwal Peminjaman</span>
+                        <p class="font-semibold text-slate-900">
                             {{ $hasilPeminjaman->tanggal_mulai->isoFormat('D MMMM Y') }} s/d {{ $hasilPeminjaman->tanggal_selesai_rencana->isoFormat('D MMMM Y') }}
                         </p>
                         <p class="text-[11px] text-slate-500">Durasi: {{ $hasilPeminjaman->durasi_hari }} Hari</p>
                     </div>
-
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-                        <span class="text-slate-400 block text-[10px] font-bold uppercase tracking-wider">Keperluan Acara</span>
-                        <p class="font-bold text-slate-800">{{ $hasilPeminjaman->tujuan_peminjaman }}</p>
+                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
+                        <span class="text-slate-500 block">Keperluan Kegiatan</span>
+                        <p class="font-semibold text-slate-900">{{ $hasilPeminjaman->tujuan_peminjaman }}</p>
                     </div>
                 </div>
 
                 @if($hasilPeminjaman->catatan_petugas)
-                    <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 text-xs space-y-1">
-                        <span class="text-amber-800 font-bold block">Catatan Verifikator Kelurahan:</span>
-                        <p class="text-slate-700">{{ $hasilPeminjaman->catatan_petugas }}</p>
+                    <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-xs space-y-1">
+                        <span class="text-amber-900 font-semibold block">Catatan Petugas Kelurahan:</span>
+                        <p class="text-slate-700 leading-relaxed">{{ $hasilPeminjaman->catatan_petugas }}</p>
                     </div>
                 @endif
             </div>
 
         @else
-            <!-- Not Found -->
-            <div class="bg-white rounded-3xl p-10 border border-slate-200 text-center space-y-3">
-                <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </div>
-                <h3 class="text-base font-bold text-slate-800">Data Tidak Ditemukan</h3>
-                <p class="text-xs text-slate-500 max-w-md mx-auto">
-                    Nomor tiket <strong class="font-mono text-slate-700">"{{ $query }}"</strong> tidak ditemukan di basis data permohonan surat, pengaduan, maupun peminjaman fasilitas Kelurahan Poris Jaya. Pastikan nomor tiket ditulis dengan benar.
+            {{-- Tidak Ditemukan --}}
+            <div class="bg-white rounded-xl p-8 border border-slate-200 text-center space-y-2">
+                <h3 class="text-base font-bold text-slate-900">Nomor Tiket Tidak Ditemukan</h3>
+                <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                    Nomor tiket <strong class="font-mono text-slate-800">"{{ $query }}"</strong> tidak ditemukan pada data pelayanan Kelurahan Poris Jaya. Pastikan penulisan tanda hubung dan angka sudah sesuai.
                 </p>
             </div>
         @endif
     @endif
 
-</div>
+</section>
 @endsection

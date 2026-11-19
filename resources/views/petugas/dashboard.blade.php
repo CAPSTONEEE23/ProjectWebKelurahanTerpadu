@@ -4,9 +4,9 @@
 <div class="max-w-7xl mx-auto space-y-8">
 
     <!-- Welcome Header -->
-    <div class="bg-gradient-to-r from-[#071e3d] via-[#0a2647] to-[#144272] rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6 border border-teal-500/20">
+    <div class="bg-gradient-to-r from-[#071e3d] via-[#0a2647] to-[#144272] rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6 border border-amber-500/20">
         <div class="space-y-1.5">
-            <span class="inline-block px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold uppercase tracking-wider border border-teal-500/30">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider border border-amber-500/30">
                 Meja Kerja Pelayanan Kelurahan
             </span>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -17,7 +17,7 @@
             </p>
         </div>
         <div class="bg-white/10 p-4 rounded-2xl border border-white/10 text-xs text-slate-200 shrink-0">
-            <div class="text-[10px] text-teal-300 uppercase tracking-wider font-bold">Waktu Operasional</div>
+            <div class="text-[10px] text-amber-300 uppercase tracking-wider font-bold">Waktu Operasional</div>
             <div class="text-base font-extrabold text-white mt-0.5">{{ now()->isoFormat('dddd, D MMMM Y') }}</div>
             <div class="text-[11px] text-slate-300">Kantor Kelurahan Poris Jaya</div>
         </div>

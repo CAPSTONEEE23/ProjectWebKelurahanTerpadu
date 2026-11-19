@@ -36,6 +36,7 @@ Route::get('/berita', [Portal\HomeController::class, 'berita'])->name('berita');
 Route::get('/berita/{slug}', [Portal\HomeController::class, 'beritaDetail'])->name('berita.detail');
 Route::get('/pengumuman', [Portal\HomeController::class, 'pengumuman'])->name('pengumuman');
 Route::get('/galeri', [Portal\HomeController::class, 'galeri'])->name('galeri');
+Route::get('/ppid', [Portal\HomeController::class, 'ppid'])->name('ppid');
 Route::get('/kontak', [Portal\HomeController::class, 'kontak'])->name('kontak');
 
 /*

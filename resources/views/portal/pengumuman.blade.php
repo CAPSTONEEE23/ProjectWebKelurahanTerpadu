@@ -1,44 +1,61 @@
-@extends('layouts.guest')
+@extends('layouts.guest', ['title' => 'Pengumuman Resmi — Kelurahan Poris Jaya'])
 
 @section('content')
-<div class="bg-[#0a2647]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <p class="text-emerald-400 text-[11px] font-bold uppercase tracking-[0.2em]">Informasi Resmi</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Pengumuman Kelurahan Poris Jaya</h1>
-        <p class="text-sm text-gray-300 mt-2">Pemberitahuan resmi, edaran penting, dan agenda kegiatan dari Pemerintah Kelurahan Poris Jaya</p>
+
+{{-- Page Header --}}
+<div class="bg-[#0a2647] border-b border-[#144272]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a>
+            <span class="text-slate-500">/</span>
+            <span class="text-white font-medium">Pengumuman Warga</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Pengumuman Kelurahan Poris Jaya</h1>
+        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+            Informasi surat edaran, jadwal pelayanan, himbauan ketertiban lingkungan, serta pemberitahuan resmi bagi warga Kelurahan Poris Jaya.
+        </p>
     </div>
 </div>
 
-<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-4">
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-4">
 
     @forelse($pengumumanList as $p)
-    <div class="bg-white rounded-2xl border border-gray-100 p-6 hover:shadow-md transition space-y-2">
-        <div class="flex items-center gap-3">
-            <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+    <article class="bg-white rounded-xl border border-slate-200 p-6 hover:border-slate-300 transition-all space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200">
                 Pengumuman Resmi
             </span>
-            <span class="text-[11px] text-gray-400">
-                {{ $p->published_at ? $p->published_at->translatedFormat('d F Y') : '-' }}
+            <span class="text-xs text-slate-400">
+                Diterbitkan: {{ $p->published_at ? $p->published_at->translatedFormat('d F Y') : '-' }}
             </span>
         </div>
-        <h3 class="text-base font-bold text-gray-900 leading-snug">
-            <a href="{{ route('berita.detail', $p->slug) }}" class="hover:text-teal-700 transition">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+            <a href="{{ route('berita.detail', $p->slug) }}" class="hover:text-[#0a2647] transition-colors">
                 {{ $p->judul }}
             </a>
-        </h3>
-        <div class="text-xs text-gray-600 leading-relaxed space-y-2">
+        </h2>
+        <div class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
             {!! $p->konten !!}
         </div>
-    </div>
-    @empty
-    <div class="bg-white rounded-2xl border border-gray-100 p-6 hover:shadow-sm transition">
-        <div class="flex items-center gap-3 mb-2">
-            <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-red-50 text-red-600">Penting</span>
-            <span class="text-[11px] text-gray-400">10 Oktober 2026</span>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-end">
+            <a href="{{ route('berita.detail', $p->slug) }}" class="text-xs font-semibold text-slate-700 hover:text-[#0a2647] transition-colors">
+                Detail Pengumuman
+            </a>
         </div>
-        <h3 class="text-sm font-bold text-gray-900">Pendaftaran Akun Warga untuk Pelayanan Online Telah Dibuka</h3>
-        <p class="text-[13px] text-gray-500 mt-2 leading-relaxed">Warga Kelurahan Poris Jaya kini dapat mendaftarkan akun melalui portal resmi kelurahan untuk mengajukan permohonan surat keterangan secara daring. Registrasi memerlukan NIK dan data diri sesuai KTP.</p>
-    </div>
+    </article>
+    @empty
+    <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200">
+                Pemberitahuan Layanan
+            </span>
+            <span class="text-xs text-slate-400">Informasi Tetap</span>
+        </div>
+        <h2 class="text-base font-bold text-slate-900">Layanan Pengajuan Administrasi Surat Keterangan Kelurahan Poris Jaya</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Warga Kelurahan Poris Jaya dapat mengajukan permohonan surat keterangan secara daring melalui portal resmi kelurahan atau datang langsung ke loket pelayanan pada jam kerja (Senin–Jumat pukul 08.00–15.30 WIB) dengan membawa dokumen KTP-el, Kartu Keluarga, dan dokumen pendukung sesuai persyaratan jenis layanan.
+        </p>
+    </article>
     @endforelse
 
     @if($pengumumanList->hasPages())

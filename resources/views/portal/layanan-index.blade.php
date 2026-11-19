@@ -1,103 +1,109 @@
-@extends('layouts.guest', ['title' => 'Katalog Layanan Administrasi Kelurahan'])
+@extends('layouts.guest', ['title' => 'Katalog Layanan Surat — Kelurahan Poris Jaya'])
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
 
-    <!-- Header Section -->
-    <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-teal-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
-        <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="relative max-w-3xl space-y-3">
-            <span class="inline-block px-3 py-1 bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-bold rounded-full uppercase tracking-wider">
-                Pelayanan Publik Resmi
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Katalog Layanan Administrasi Kelurahan</h1>
-            <p class="text-sm sm:text-base text-slate-300">
-                Temukan informasi lengkap mengenai jenis surat permohonan, dokumen persyaratan, estimasi waktu penyelesaian, dan tata cara pengajuan online.
-            </p>
-        </div>
+{{-- Page Header --}}
+<div class="bg-[#0a2647] border-b border-[#144272]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
+            <span class="text-slate-500">/</span>
+            <span class="text-white font-medium">Katalog Layanan Surat</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Katalog Layanan Administrasi Kelurahan</h1>
+        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+            Daftar layanan pengurusan surat pengantar dan surat keterangan bagi warga Kelurahan Poris Jaya beserta kelengkapan dokumen persyaratannya.
+        </p>
     </div>
+</div>
 
-    <!-- Filter & Search Bar -->
-    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+
+    {{-- Bar Pencarian Layanan --}}
+    <div class="bg-white rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="w-full sm:w-96 relative">
-            <input type="text" id="service-search" placeholder="Cari jenis surat (misal: SKCK, Domisili)..." 
-                class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-hidden">
-            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <input type="text" id="service-search" placeholder="Cari layanan surat (contoh: Domisili, Usaha, Kematian)..." 
+                class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:border-slate-400 focus:outline-hidden">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
         </div>
-        <div class="text-xs sm:text-sm font-semibold text-slate-500">
-            Menampilkan <span class="text-blue-900 font-bold">{{ $layananList->count() }}</span> Jenis Layanan Terdaftar
+        <div class="text-xs text-slate-500 self-end sm:self-center">
+            Menampilkan <strong class="text-slate-800">{{ $layananList->count() }}</strong> jenis layanan administrasi
         </div>
     </div>
 
-    <!-- Services Grid -->
+    {{-- Daftar Kartu Layanan --}}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="services-container">
         @forelse($layananList as $layanan)
-            <div class="service-card bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-blue-400 transition-all flex flex-col justify-between"
+            <div class="service-card bg-white rounded-xl border border-slate-200 p-6 hover:border-slate-300 hover:shadow-sm transition-all flex flex-col justify-between"
                 data-name="{{ strtolower($layanan->nama_layanan) }}" data-code="{{ strtolower($layanan->kode_layanan) }}">
                 
                 <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 text-blue-900 border border-blue-100">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                             {{ $layanan->kode_layanan }}
                         </span>
-                        @if($layanan->perlu_pengantar_rt_rw)
-                            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
-                                Pengantar RT/RW
-                            </span>
-                        @else
-                            <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
-                                Langsung Kelurahan
-                            </span>
-                        @endif
+                        <span class="text-xs text-slate-500">
+                            {{ $layanan->syarat->count() }} Persyaratan
+                        </span>
                     </div>
 
-                    <h2 class="text-lg font-bold text-blue-950">
-                        {{ $layanan->nama_layanan }}
-                    </h2>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 leading-snug">
+                            <a href="{{ route('layanan.show', $layanan->slug) }}" class="hover:text-[#0a2647] transition-colors">
+                                {{ $layanan->nama_layanan }}
+                            </a>
+                        </h2>
+                        <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed mt-2">
+                            {{ $layanan->deskripsi }}
+                        </p>
+                    </div>
 
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        {{ $layanan->deskripsi }}
-                    </p>
-
-                    <div class="pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-500">
-                        <div class="flex items-center justify-between">
-                            <span>Estimasi Pengerjaan:</span>
-                            <span class="font-bold text-slate-800">{{ $layanan->estimasi_hari }} Hari Kerja</span>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span>Dokumen Persyaratan:</span>
-                            <span class="font-bold text-slate-800">{{ $layanan->syarat->count() }} Berkas</span>
-                        </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span>Estimasi Penyelesaian</span>
+                        <span class="font-semibold text-slate-700">{{ $layanan->estimasi_hari }} Hari Kerja</span>
                     </div>
                 </div>
 
-                <div class="pt-6 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <a href="{{ route('layanan.show', $layanan->slug) }}" class="text-xs font-bold text-slate-600 hover:text-blue-900">
-                        Lihat Rincian &rarr;
+                <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <a href="{{ route('layanan.show', $layanan->slug) }}" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
+                        Lihat Persyaratan
                     </a>
-                    <a href="{{ route('warga.dashboard') }}" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-blue-900 text-white hover:bg-blue-800 transition-all shadow-xs">
-                        Ajukan Permohonan
-                    </a>
+
+                    @auth
+                        @if(auth()->user()->isWarga())
+                            <a href="{{ route('warga.permohonan.form', $layanan->slug) }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white transition-colors">
+                                Ajukan Surat
+                            </a>
+                        @else
+                            <a href="{{ route('layanan.show', $layanan->slug) }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white transition-colors">
+                                Detail Layanan
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white transition-colors">
+                            Ajukan Surat
+                        </a>
+                    @endauth
                 </div>
             </div>
         @empty
-            <div class="col-span-3 text-center py-16 bg-white rounded-2xl border border-slate-200 text-slate-500">
-                Belum ada data jenis layanan.
+            <div class="col-span-3 text-center py-16 bg-white rounded-xl border border-slate-200 text-slate-500 text-sm">
+                Belum terdapat data jenis layanan yang aktif.
             </div>
         @endforelse
     </div>
 
-</div>
+</section>
 
 <script>
     document.getElementById('service-search')?.addEventListener('input', function(e) {
         const query = e.target.value.toLowerCase().trim();
         const cards = document.querySelectorAll('.service-card');
         cards.forEach(card => {
-            const name = card.getAttribute('data-name');
-            const code = card.getAttribute('data-code');
+            const name = card.getAttribute('data-name') || '';
+            const code = card.getAttribute('data-code') || '';
             if (name.includes(query) || code.includes(query)) {
                 card.style.display = 'flex';
             } else {

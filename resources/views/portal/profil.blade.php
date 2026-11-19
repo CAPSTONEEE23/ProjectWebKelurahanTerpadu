@@ -1,88 +1,112 @@
-@extends('layouts.guest')
+@extends('layouts.guest', ['title' => 'Tentang Kelurahan Poris Jaya'])
 
 @section('content')
-<div class="bg-[#0a2647]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <p class="text-emerald-400 text-[11px] font-bold uppercase tracking-[0.2em]">Profil</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Tentang Kelurahan Poris Jaya</h1>
-        <p class="text-sm text-gray-400 mt-2">Kecamatan Batuceper, Kota Tangerang, Provinsi Banten</p>
+
+{{-- Page Header --}}
+<div class="bg-[#0a2647] border-b border-[#144272]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
+            <span class="text-slate-500">/</span>
+            <span class="text-white font-medium">Tentang Kelurahan</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Tentang Kelurahan Poris Jaya</h1>
+        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+            Informasi profil wilayah administratif, karakteristik demografi, serta kedudukan Kantor Kelurahan Poris Jaya, Kecamatan Batuceper, Kota Tangerang.
+        </p>
     </div>
 </div>
 
-{{-- Tentang --}}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-        <div class="space-y-4">
-            <h2 class="text-xl font-extrabold text-gray-900">Gambaran Umum</h2>
-            <p class="text-[13px] text-gray-500 leading-relaxed">
-                Kelurahan Poris Jaya adalah salah satu kelurahan di wilayah Kecamatan Batuceper, Kota Tangerang, Provinsi Banten. Terletak di kawasan strategis yang berdekatan dengan Bandara Internasional Soekarno-Hatta, kelurahan ini merupakan daerah yang berkembang pesat dari sisi pemukiman, industri, maupun perdagangan.
-            </p>
-            <p class="text-[13px] text-gray-500 leading-relaxed">
-                Wilayah Kelurahan Poris Jaya memiliki luas sekitar 2,5 km² dengan penduduk yang terus bertambah seiring perkembangan kota. Kelurahan ini terbagi dalam 12 Rukun Warga (RW) dan 68 Rukun Tetangga (RT) yang menjadi ujung tombak pelayanan masyarakat.
-            </p>
-            <p class="text-[13px] text-gray-500 leading-relaxed">
-                Kantor Kelurahan Poris Jaya beralamat di Jl. Poris Jaya Raya No. 1, Kode Pos 15122, dan melayani berbagai urusan administrasi kependudukan serta pemberdayaan masyarakat setiap hari kerja (Senin–Jumat) pukul 08.00 – 15.00 WIB.
-            </p>
+{{-- Gambaran Umum Wilayah --}}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-7 space-y-5">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Gambaran Umum Wilayah</h2>
+
+            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                <p>
+                    <strong class="text-slate-800">Kelurahan Poris Jaya</strong> merupakan salah satu kelurahan di wilayah Kecamatan Batuceper, Kota Tangerang, Provinsi Banten. Berada di kawasan strategis yang menghubungkan pusat Kota Tangerang dengan akses transportasi komuter serta jalur menuju Bandara Internasional Soekarno-Hatta, wilayah ini berkembang sebagai kawasan permukiman, jasa, dan niaga.
+                </p>
+                <p>
+                    Secara administratif, Kelurahan Poris Jaya memiliki luas wilayah sekitar <strong class="text-slate-800">± 2,52 km²</strong> yang terbagi ke dalam <strong class="text-slate-800">{{ $totalRw ?? 8 }} Rukun Warga (RW)</strong> dan <strong class="text-slate-800">{{ $totalRt ?? 42 }} Rukun Tetangga (RT)</strong>. Pengurus RT dan RW berperan sebagai mitra kewilayahan dalam membantu pelayanan administrasi dan menjaga ketertiban lingkungan.
+                </p>
+                <p>
+                    Kantor Kelurahan Poris Jaya berlokasi di <strong class="text-slate-800">{{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Kecamatan Batuceper, Kota Tangerang, Kode Pos 15122' }}</strong>, menyelenggarakan pelayanan administrasi kependudukan, surat keterangan, dan kegiatan kemasyarakatan pada setiap hari kerja.
+                </p>
+            </div>
+
+            {{-- Ringkasan Angka Wilayah --}}
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-[11px] text-slate-500 block">Kode Wilayah</span>
+                    <span class="text-sm font-mono font-bold text-slate-900 mt-0.5 block">36.71.04.1005</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-[11px] text-slate-500 block">Luas Wilayah</span>
+                    <span class="text-sm font-bold text-slate-900 mt-0.5 block">± 2,52 km²</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-[11px] text-slate-500 block">Rukun Warga</span>
+                    <span class="text-sm font-bold text-slate-900 mt-0.5 block">{{ $totalRw ?? 8 }} RW</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <span class="text-[11px] text-slate-500 block">Rukun Tetangga</span>
+                    <span class="text-sm font-bold text-slate-900 mt-0.5 block">{{ $totalRt ?? 42 }} RT</span>
+                </div>
+            </div>
         </div>
-        <div class="rounded-xl overflow-hidden shadow-sm border border-gray-100">
-            <img src="{{ asset('images/slider/slide-1.jpg') }}" alt="Kantor Kelurahan Poris Jaya" class="w-full h-64 lg:h-80 object-cover">
+
+        <div class="lg:col-span-5">
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                <img src="{{ asset('images/slider/slide-1.jpg') }}" alt="Gedung Kantor Kelurahan Poris Jaya" class="w-full h-64 sm:h-72 object-cover">
+                <div class="p-4 bg-slate-50 border-t border-slate-200/80">
+                    <p class="text-xs font-bold text-slate-900">Kantor Kelurahan Poris Jaya</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Kec. Batuceper, Kota Tangerang' }}</p>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-{{-- Data Wilayah --}}
-<section class="bg-gray-50 border-y border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <h2 class="text-xl font-extrabold text-gray-900 mb-6 text-center">Data Wilayah Administratif</h2>
-        <div class="max-w-2xl mx-auto bg-white rounded-xl border border-gray-100 overflow-hidden">
-            <table class="w-full text-[13px]">
-                <tbody class="divide-y divide-gray-100">
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Provinsi</td><td class="px-5 py-3 text-gray-500">Banten</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Kota</td><td class="px-5 py-3 text-gray-500">Kota Tangerang</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Kecamatan</td><td class="px-5 py-3 text-gray-500">Batuceper</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Kelurahan</td><td class="px-5 py-3 text-gray-500">Poris Jaya</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Kode Pos</td><td class="px-5 py-3 text-gray-500">15122</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Luas Wilayah</td><td class="px-5 py-3 text-gray-500">± 2,5 km²</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Jumlah RW</td><td class="px-5 py-3 text-gray-500">12 RW</td></tr>
-                    <tr class="hover:bg-gray-50"><td class="px-5 py-3 font-semibold text-gray-700">Jumlah RT</td><td class="px-5 py-3 text-gray-500">68 RT</td></tr>
+{{-- Tabel Data Administratif & Batas Wilayah --}}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        {{-- Identitas Administratif --}}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900">Identitas Administrasi Pemerintahan</h3>
+            </div>
+            <table class="w-full text-xs sm:text-[13px]">
+                <tbody class="divide-y divide-slate-100">
+                    <tr><td class="px-6 py-3.5 text-slate-500 w-2/5">Nama Instansi</td><td class="px-6 py-3.5 font-semibold text-slate-900">Kelurahan Poris Jaya</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Kecamatan</td><td class="px-6 py-3.5 text-slate-800">Batuceper</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Kota / Kabupaten</td><td class="px-6 py-3.5 text-slate-800">Kota Tangerang</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Provinsi</td><td class="px-6 py-3.5 text-slate-800">Banten</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Kode Pos</td><td class="px-6 py-3.5 font-mono text-slate-800">15122</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Lurah Menjabat</td><td class="px-6 py-3.5 font-semibold text-slate-900">{{ $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si' }}</td></tr>
                 </tbody>
             </table>
         </div>
+
+        {{-- Batas Geografis Wilayah --}}
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900">Batas Geografis Wilayah</h3>
+            </div>
+            <table class="w-full text-xs sm:text-[13px]">
+                <tbody class="divide-y divide-slate-100">
+                    <tr><td class="px-6 py-3.5 text-slate-500 w-2/5">Sebelah Utara</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Batuceper &amp; Kelurahan Kebon Besar</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Sebelah Selatan</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Poris Plawad Indah (Kec. Cipondoh)</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Sebelah Timur</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Poris Gaga &amp; Poris Gaga Baru</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Sebelah Barat</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Tanah Tinggi (Kec. Tangerang)</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Cakupan Lingkungan</td><td class="px-6 py-3.5 font-semibold text-slate-900">{{ $totalRw ?? 8 }} Rukun Warga (RW) &amp; {{ $totalRt ?? 42 }} Rukun Tetangga (RT)</td></tr>
+                    <tr><td class="px-6 py-3.5 text-slate-500">Jam Operasional</td><td class="px-6 py-3.5 text-slate-800">{{ $pengaturan->jam_pelayanan ?? 'Senin – Jumat, 08.00 – 15.30 WIB' }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+
     </div>
 </section>
 
-{{-- Link ke Sub-Halaman --}}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-    <h2 class="text-xl font-extrabold text-gray-900 mb-6 text-center">Informasi Profil Lainnya</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="{{ route('profil.visi-misi') }}" class="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md hover:border-[#144272]/30 transition-all group text-center block">
-            <div class="w-12 h-12 mx-auto rounded-xl bg-[#144272]/10 text-[#144272] flex items-center justify-center mb-3 group-hover:bg-[#144272] group-hover:text-white transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Sejarah, Visi & Misi</p>
-            <p class="text-[11px] text-gray-400 mt-1">Arah pembangunan kelurahan</p>
-        </a>
-        <a href="{{ route('profil.struktur') }}" class="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md hover:border-[#144272]/30 transition-all group text-center block">
-            <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:bg-emerald-600 group-hover:text-white transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Struktur Organisasi</p>
-            <p class="text-[11px] text-gray-400 mt-1">Susunan perangkat kelurahan</p>
-        </a>
-        <a href="{{ route('profil.tupoksi') }}" class="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md hover:border-[#144272]/30 transition-all group text-center block">
-            <div class="w-12 h-12 mx-auto rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Tupoksi</p>
-            <p class="text-[11px] text-gray-400 mt-1">Tugas pokok dan fungsi</p>
-        </a>
-        <a href="{{ route('profil.program') }}" class="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md hover:border-[#144272]/30 transition-all group text-center block">
-            <div class="w-12 h-12 mx-auto rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Program & Kegiatan</p>
-            <p class="text-[11px] text-gray-400 mt-1">Kegiatan rutin kelurahan</p>
-        </a>
-    </div>
-</section>
 @endsection

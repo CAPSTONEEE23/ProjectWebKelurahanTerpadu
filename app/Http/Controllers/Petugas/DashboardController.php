@@ -13,8 +13,12 @@ class DashboardController extends Controller
     {
         $perluDiperiksa = PermohonanLayanan::where('status', 'Diajukan')->count();
         $sedangDiproses = PermohonanLayanan::whereIn('status', ['Diverifikasi', 'Diproses'])->count();
+        $permohonanSelesai = PermohonanLayanan::where('status', 'Selesai')->count();
+        $totalPermohonan = PermohonanLayanan::count();
         $pengaduanBaru = PengaduanMasyarakat::whereIn('status', ['Diajukan', 'Diverifikasi'])->count();
+        $totalPengaduan = PengaduanMasyarakat::count();
         $peminjamanAktif = PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count();
+        $totalPeminjaman = PeminjamanInventaris::count();
 
         $antreanPermohonan = PermohonanLayanan::with(['pemohon', 'jenisLayanan'])
             ->whereIn('status', ['Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Diproses'])
@@ -37,8 +41,12 @@ class DashboardController extends Controller
         return view('petugas.dashboard', compact(
             'perluDiperiksa',
             'sedangDiproses',
+            'permohonanSelesai',
+            'totalPermohonan',
             'pengaduanBaru',
+            'totalPengaduan',
             'peminjamanAktif',
+            'totalPeminjaman',
             'antreanPermohonan',
             'antreanPengaduan',
             'antreanPeminjaman'

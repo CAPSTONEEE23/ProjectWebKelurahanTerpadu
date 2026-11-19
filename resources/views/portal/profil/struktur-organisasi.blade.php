@@ -1,86 +1,101 @@
-@extends('layouts.guest')
+@extends('layouts.guest', ['title' => 'Struktur Organisasi — Kelurahan Poris Jaya'])
 
 @section('content')
-<div class="bg-[#0a2647]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <p class="text-emerald-400 text-[11px] font-bold uppercase tracking-[0.2em]">Profil</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Struktur Organisasi</h1>
-        <p class="text-sm text-gray-400 mt-2">Susunan perangkat Kelurahan Poris Jaya berdasarkan Peraturan Walikota Tangerang</p>
+
+{{-- Page Header --}}
+<div class="bg-[#0a2647] border-b border-[#144272]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
+            <span class="text-slate-500">/</span>
+            <span class="text-white font-medium">Struktur Organisasi</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Struktur Organisasi Kelurahan</h1>
+        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+            Susunan organisasi dan tata kerja perangkat Kelurahan Poris Jaya, Kecamatan Batuceper berdasarkan Peraturan Wali Kota Tangerang.
+        </p>
     </div>
 </div>
 
-<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-    {{-- Lurah --}}
-    <div class="flex justify-center mb-6">
-        <div class="bg-[#0a2647] rounded-xl p-6 text-center min-w-[220px]">
-            <div class="w-16 h-16 mx-auto rounded-full bg-white/10 flex items-center justify-center text-white mb-3">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+
+    <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-10">
+        <div class="text-center mb-8 pb-4 border-b border-slate-100">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Bagan Struktur Organisasi Kelurahan Poris Jaya</h2>
+            <p class="text-xs text-slate-500 mt-1">Kecamatan Batuceper, Kota Tangerang</p>
+        </div>
+
+        {{-- Level 1: Lurah --}}
+        <div class="flex justify-center">
+            <div class="bg-[#0a2647] text-white rounded-xl p-5 text-center w-full max-w-xs">
+                <span class="text-[11px] font-medium text-slate-300 block mb-1">Lurah Poris Jaya</span>
+                <p class="text-base font-bold text-white">{{ $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si' }}</p>
+                @if(!empty($pengaturan->nip_lurah))
+                    <p class="text-[11px] font-mono text-slate-300 mt-1">NIP. {{ $pengaturan->nip_lurah }}</p>
+                @endif
             </div>
-            <p class="text-base font-bold text-white">Lurah</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">Kepala Kelurahan Poris Jaya</p>
+        </div>
+
+        {{-- Konektor Vertikal --}}
+        <div class="flex justify-center"><div class="w-px h-7 bg-slate-300"></div></div>
+
+        {{-- Level 2: Sekretaris Kelurahan --}}
+        <div class="flex justify-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center w-full max-w-xs">
+                <p class="text-sm font-bold text-slate-900">Sekretaris Kelurahan</p>
+                <p class="text-[11px] text-slate-500 mt-1">Ketatausahaan, Kepegawaian, Keuangan &amp; Perencanaan</p>
+            </div>
+        </div>
+
+        {{-- Konektor Vertikal --}}
+        <div class="flex justify-center"><div class="w-px h-7 bg-slate-300"></div></div>
+
+        {{-- Level 3: 3 Kepala Seksi (Kasi) --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2">
+                <span class="text-[11px] font-medium text-slate-500 block">Seksi Teknis</span>
+                <h3 class="text-sm font-bold text-slate-900">Kasi Tata Pemerintahan</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Pelayanan administrasi kependudukan, surat keterangan, pembinaan RT/RW, serta ketentraman dan ketertiban umum.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2">
+                <span class="text-[11px] font-medium text-slate-500 block">Seksi Teknis</span>
+                <h3 class="text-sm font-bold text-slate-900">Kasi Ekonomi &amp; Pembangunan</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Perencanaan pembangunan partisipatif (Musrenbang), pemeliharaan prasarana lingkungan, kebersihan, dan fasilitasi UMKM.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2">
+                <span class="text-[11px] font-medium text-slate-500 block">Seksi Teknis</span>
+                <h3 class="text-sm font-bold text-slate-900">Kasi Kemasyarakatan</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Pemberdayaan sosial masyarakat, fasilitasi bantuan sosial, pembinaan Posyandu, PKK, LPM, serta kepemudaan.
+                </p>
+            </div>
+        </div>
+
+        {{-- Konektor Vertikal --}}
+        <div class="flex justify-center"><div class="w-px h-7 bg-slate-300"></div></div>
+
+        {{-- Level 4: Pelaksana Pelayanan & Mitra Kewilayahan --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Jabatan Pelaksana &amp; Petugas Pelayanan</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Staf administrasi pelayanan terpadu, pengelola inventaris kelurahan, operator data kependudukan, dan petugas kearsipan.
+                </p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-5 space-y-1.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Mitra Kewilayahan ({{ $totalRw ?? 8 }} RW &amp; {{ $totalRt ?? 42 }} RT)</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Pengurus Rukun Warga (RW) dan Rukun Tetangga (RT), Lembaga Pemberdayaan Masyarakat (LPM), TP-PKK, Karang Taruna, Babinsa, dan Bhabinkamtibmas.
+                </p>
+            </div>
         </div>
     </div>
 
-    {{-- Garis --}}
-    <div class="flex justify-center mb-6"><div class="w-px h-8 bg-gray-300"></div></div>
-
-    {{-- Sekretaris --}}
-    <div class="flex justify-center mb-6">
-        <div class="bg-[#144272] rounded-xl p-5 text-center min-w-[200px]">
-            <p class="text-sm font-bold text-white">Sekretaris Lurah</p>
-            <p class="text-[10px] text-gray-400">Sekretariat Kelurahan</p>
-        </div>
-    </div>
-
-    {{-- Garis --}}
-    <div class="flex justify-center mb-6"><div class="w-px h-8 bg-gray-300"></div></div>
-
-    {{-- Kasi --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-        <div class="bg-white border border-gray-200 rounded-xl p-5 text-center">
-            <div class="w-12 h-12 mx-auto rounded-lg bg-blue-50 text-[#144272] flex items-center justify-center mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Kasi Pemerintahan</p>
-            <p class="text-[11px] text-gray-400 mt-1">Bidang tata pemerintahan, ketentraman, dan ketertiban umum</p>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-5 text-center">
-            <div class="w-12 h-12 mx-auto rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Kasi Pembangunan</p>
-            <p class="text-[11px] text-gray-400 mt-1">Bidang perencanaan pembangunan dan pemberdayaan masyarakat</p>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-5 text-center">
-            <div class="w-12 h-12 mx-auto rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/></svg>
-            </div>
-            <p class="text-sm font-bold text-gray-900">Kasi Kesejahteraan</p>
-            <p class="text-[11px] text-gray-400 mt-1">Bidang kesejahteraan sosial dan kemasyarakatan</p>
-        </div>
-    </div>
-
-    {{-- Staf Kelurahan --}}
-    <div class="bg-gray-50 rounded-xl border border-gray-100 p-6">
-        <h3 class="text-sm font-bold text-gray-900 mb-4">Staf Kelurahan</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-white rounded-lg border border-gray-100 p-3 text-center">
-                <p class="text-xs font-bold text-gray-700">Staf Pemerintahan</p>
-                <p class="text-[10px] text-gray-400 mt-0.5">Administrasi kependudukan</p>
-            </div>
-            <div class="bg-white rounded-lg border border-gray-100 p-3 text-center">
-                <p class="text-xs font-bold text-gray-700">Staf Pembangunan</p>
-                <p class="text-[10px] text-gray-400 mt-0.5">Infrastruktur & lingkungan</p>
-            </div>
-            <div class="bg-white rounded-lg border border-gray-100 p-3 text-center">
-                <p class="text-xs font-bold text-gray-700">Staf Kesejahteraan</p>
-                <p class="text-[10px] text-gray-400 mt-0.5">Sosial & bansos</p>
-            </div>
-            <div class="bg-white rounded-lg border border-gray-100 p-3 text-center">
-                <p class="text-xs font-bold text-gray-700">Staf Umum</p>
-                <p class="text-[10px] text-gray-400 mt-0.5">Kearsipan & keuangan</p>
-            </div>
-        </div>
-    </div>
 </section>
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -27,14 +28,26 @@ class LoginController extends Controller
      */
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $rules = [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
-        ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+        ];
+
+        if (config('services.turnstile.secret_key')) {
+            $rules['cf-turnstile-response'] = ['required', new Turnstile];
+        }
+
+        $credentials = $request->validate($rules, [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'cf-turnstile-response.required' => 'Verifikasi keamanan (CAPTCHA) wajib diselesaikan.',
         ]);
+
+        $credentials = [
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+        ];
 
         $remember = $request->boolean('remember');
 
@@ -47,7 +60,7 @@ class LoginController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Akun Anda berstatus non-aktif. Silakan hubungi pihak kelurahan.',
+                    'email' => 'Akun Anda saat ini tidak aktif. Silakan hubungi petugas loket pelayanan Kelurahan Poris Jaya.',
                 ])->onlyInput('email');
             }
 
@@ -60,11 +73,11 @@ class LoginController extends Controller
             );
 
             return $this->redirectBasedOnRole($user)
-                ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+                ->with('success', 'Selamat datang, ' . $user->name . '.');
         }
 
         throw ValidationException::withMessages([
-            'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
+            'email' => 'Email atau kata sandi yang Anda masukkan belum sesuai. Silakan periksa kembali.',
         ]);
     }
 
@@ -86,7 +99,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar.');
+        return redirect()->route('home')->with('success', 'Anda telah keluar dari akun layanan.');
     }
 
     /**

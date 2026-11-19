@@ -1,70 +1,103 @@
-@extends('layouts.guest')
+@extends('layouts.guest', ['title' => 'Tugas Pokok dan Fungsi — Kelurahan Poris Jaya'])
 
 @section('content')
-<div class="bg-[#0a2647]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        <p class="text-emerald-400 text-[11px] font-bold uppercase tracking-[0.2em]">Profil</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Tugas Pokok dan Fungsi</h1>
-        <p class="text-sm text-gray-400 mt-2">Tupoksi perangkat Kelurahan Poris Jaya</p>
+
+{{-- Page Header --}}
+<div class="bg-[#0a2647] border-b border-[#144272]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
+            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
+            <span class="text-slate-500">/</span>
+            <span class="text-white font-medium">Tugas Pokok &amp; Fungsi</span>
+        </nav>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Tugas Pokok dan Fungsi</h1>
+        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
+            Uraian tugas, tanggung jawab, dan fungsi penyelenggaraan pemerintahan setiap unsur perangkat Kelurahan Poris Jaya.
+        </p>
     </div>
 </div>
 
-<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-8">
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-5">
 
-    <div class="bg-white rounded-xl border border-gray-100 p-6 space-y-3">
-        <h2 class="text-base font-extrabold text-[#0a2647]">Lurah</h2>
-        <ul class="text-[13px] text-gray-500 leading-relaxed space-y-2 list-disc list-inside">
-            <li>Memimpin penyelenggaraan pemerintahan di tingkat kelurahan.</li>
-            <li>Melaksanakan kegiatan pemberdayaan masyarakat dan pembangunan.</li>
-            <li>Melaksanakan pelayanan administrasi publik di wilayah kelurahan.</li>
-            <li>Memelihara ketentraman dan ketertiban umum.</li>
-            <li>Mengoordinasikan pemeliharaan prasarana dan sarana pelayanan umum.</li>
-            <li>Melaksanakan tugas lain yang diberikan oleh Camat sesuai peraturan perundang-undangan.</li>
-        </ul>
-    </div>
+    @php
+        $tupoksiItems = [
+            [
+                'kode' => '1',
+                'jabatan' => 'Lurah Poris Jaya',
+                'sub' => 'Kepala Satuan Kerja Kelurahan',
+                'tugas' => [
+                    'Memimpin dan mengoordinasikan penyelenggaraan pemerintahan, pembangunan, serta kemasyarakatan di tingkat kelurahan.',
+                    'Melaksanakan pelayanan administrasi publik dan pengesahan dokumen surat keterangan warga sesuai kewenangan.',
+                    'Memelihara ketentraman, ketertiban umum, dan kerukunan warga bersama unsur Tiga Pilar Kelurahan.',
+                    'Membina dan mengawasi pelaksanaan tugas perangkat kelurahan serta kemitraan dengan pengurus RT dan RW.',
+                    'Melaksanakan tugas kedinasan lain yang diberikan oleh Camat Batuceper maupun Wali Kota Tangerang.',
+                ],
+            ],
+            [
+                'kode' => '2',
+                'jabatan' => 'Sekretaris Kelurahan',
+                'sub' => 'Koordinator Sekretariat & Administrasi Umum',
+                'tugas' => [
+                    'Mengoordinasikan penyusunan rencana program kerja, kegiatan, dan anggaran tahunan kelurahan.',
+                    'Melaksanakan pengelolaan urusan surat-menyurat, tata naskah dinas, kearsipan, serta rumah tangga kantor.',
+                    'Mengelola administrasi kepegawaian, disiplin aparatur, dan penatausahaan keuangan kelurahan.',
+                    'Mengelola data inventaris barang milik daerah/fasilitas kelurahan serta pelaporan kinerja.',
+                ],
+            ],
+            [
+                'kode' => '3',
+                'jabatan' => 'Kepala Seksi Tata Pemerintahan',
+                'sub' => 'Bidang Administrasi Kependudukan & Ketertiban Umum',
+                'tugas' => [
+                    'Melaksanakan pelayanan administrasi kependudukan dan pencatatan surat pengantar/keterangan warga.',
+                    'Melakukan pembinaan administrasi dan fasilitasi kegiatan Rukun Tetangga (RT) serta Rukun Warga (RW).',
+                    'Memantau pemeliharaan ketentraman, ketertiban umum, dan perlindungan masyarakat (Linmas) di lingkungan kelurahan.',
+                    'Menyusun dan memutakhirkan monografi serta data statistik kependudukan Kelurahan Poris Jaya secara berkala.',
+                ],
+            ],
+            [
+                'kode' => '4',
+                'jabatan' => 'Kepala Seksi Ekonomi & Pembangunan',
+                'sub' => 'Bidang Sarana Prasarana, Lingkungan & Pemberdayaan Ekonomi',
+                'tugas' => [
+                    'Menyiapkan bahan dan memfasilitasi penyelenggaraan Musyawarah Perencanaan Pembangunan (Musrenbang) tingkat kelurahan.',
+                    'Mengoordinasikan pemeliharaan sarana prasarana lingkungan, drainase, penerangan jalan, dan kebersihan wilayah.',
+                    'Mendorong partisipasi gotong royong masyarakat dalam kegiatan kebersihan dan penghijauan lingkungan.',
+                    'Membina pengembangan potensi ekonomi lokal, koperasi, serta pelaku Usaha Mikro, Kecil, dan Menengah (UMKM) warga.',
+                ],
+            ],
+            [
+                'kode' => '5',
+                'jabatan' => 'Kepala Seksi Kemasyarakatan',
+                'sub' => 'Bidang Kesejahteraan Sosial, Kesehatan & Kelembagaan Warga',
+                'tugas' => [
+                    'Melaksanakan fasilitasi pendataan dan verifikasi warga penerima program bantuan sosial pemerintah.',
+                    'Mengoordinasikan kegiatan pelayanan kesehatan masyarakat bersama Puskesmas, Posyandu Balita, dan Posbindu Lansia.',
+                    'Membina lembaga kemasyarakatan kelurahan meliputi TP-PKK, Karang Taruna, LPM, dan majelis keagamaan.',
+                    'Memfasilitasi penanganan masalah kesejahteraan sosial dan kesiapsiagaan bencana tingkat lingkungan.',
+                ],
+            ],
+        ];
+    @endphp
 
-    <div class="bg-white rounded-xl border border-gray-100 p-6 space-y-3">
-        <h2 class="text-base font-extrabold text-[#0a2647]">Sekretaris Lurah</h2>
-        <ul class="text-[13px] text-gray-500 leading-relaxed space-y-2 list-disc list-inside">
-            <li>Mengoordinasikan penyusunan rencana kerja dan anggaran kelurahan.</li>
-            <li>Melaksanakan urusan ketatausahaan, kepegawaian, dan kearsipan.</li>
-            <li>Mengelola administrasi keuangan dan pelaporan kelurahan.</li>
-            <li>Memberikan pelayanan administratif kepada seluruh perangkat kelurahan.</li>
-        </ul>
-    </div>
-
-    <div class="bg-white rounded-xl border border-gray-100 p-6 space-y-3">
-        <h2 class="text-base font-extrabold text-[#0a2647]">Kasi Pemerintahan</h2>
-        <ul class="text-[13px] text-gray-500 leading-relaxed space-y-2 list-disc list-inside">
-            <li>Melaksanakan urusan administrasi kependudukan (KTP, KK, pindah, lahir, kematian).</li>
-            <li>Mengoordinasikan pelaksanaan pemilihan umum di wilayah kelurahan.</li>
-            <li>Membina dan mengawasi kegiatan RT/RW.</li>
-            <li>Membantu penyelenggaraan ketentraman dan ketertiban umum.</li>
-            <li>Memfasilitasi penyelesaian perselisihan antar warga.</li>
-        </ul>
-    </div>
-
-    <div class="bg-white rounded-xl border border-gray-100 p-6 space-y-3">
-        <h2 class="text-base font-extrabold text-[#0a2647]">Kasi Pembangunan</h2>
-        <ul class="text-[13px] text-gray-500 leading-relaxed space-y-2 list-disc list-inside">
-            <li>Menyusun rencana pembangunan dan pemeliharaan infrastruktur kelurahan.</li>
-            <li>Mengoordinasikan kegiatan gotong royong dan kerja bakti masyarakat.</li>
-            <li>Memfasilitasi pelaksanaan Musyawarah Perencanaan Pembangunan (Musrenbang).</li>
-            <li>Membina kelompok swadaya masyarakat dan Lembaga Pemberdayaan Masyarakat (LPM).</li>
-            <li>Mengawasi pembangunan sarana dan prasarana umum di wilayah kelurahan.</li>
-        </ul>
-    </div>
-
-    <div class="bg-white rounded-xl border border-gray-100 p-6 space-y-3">
-        <h2 class="text-base font-extrabold text-[#0a2647]">Kasi Kesejahteraan Sosial</h2>
-        <ul class="text-[13px] text-gray-500 leading-relaxed space-y-2 list-disc list-inside">
-            <li>Melaksanakan pendataan dan verifikasi penerima bantuan sosial (Bansos).</li>
-            <li>Mengoordinasikan kegiatan Posyandu, PKK, dan Karang Taruna.</li>
-            <li>Memfasilitasi kegiatan keagamaan, sosial, dan budaya masyarakat.</li>
-            <li>Mengoordinasikan penanggulangan bencana di tingkat kelurahan.</li>
-            <li>Membina pemberdayaan perempuan dan perlindungan anak.</li>
-        </ul>
-    </div>
+    @foreach($tupoksiItems as $item)
+        <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7">
+            <div class="flex items-start gap-3.5 pb-4 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    {{ $item['kode'] }}
+                </span>
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">{{ $item['jabatan'] }}</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $item['sub'] }}</p>
+                </div>
+            </div>
+            <ul class="mt-4 space-y-2.5 text-sm text-slate-600 leading-relaxed list-disc pl-5 marker:text-slate-400">
+                @foreach($item['tugas'] as $t)
+                    <li>{{ $t }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endforeach
 
 </section>
 @endsection

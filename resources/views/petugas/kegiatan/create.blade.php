@@ -38,7 +38,7 @@
                 </div>
                 <div>
                     <label for="kategori_kegiatan_id" class="block font-bold text-slate-700 mb-1.5">
-                        Kategori Kegiatan (`m_kategori_kegiatan`)
+                        Kategori Kegiatan
                     </label>
                     <select id="kategori_kegiatan_id" name="kategori_kegiatan_id"
                             class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">

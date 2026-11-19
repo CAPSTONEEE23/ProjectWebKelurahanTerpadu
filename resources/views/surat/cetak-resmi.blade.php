@@ -217,7 +217,10 @@
             <div class="col-span-6 sm:col-span-7">
                 <div class="border border-slate-400 rounded-lg p-3 max-w-xs font-sans text-[8.5pt] leading-snug text-slate-700 space-y-1.5 bg-slate-50/60">
                     <div class="flex items-center gap-1.5 font-extrabold text-slate-900 uppercase tracking-wider text-[8pt] border-b border-slate-300 pb-1">
-                        <span>🔒 Legalisasi & Verifikasi Digital</span>
+                        <svg class="w-3.5 h-3.5 text-slate-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Legalisasi &amp; Verifikasi Digital</span>
                     </div>
                     <p>
                         Nomor Tiket: <strong class="font-mono text-slate-900">{{ $permohonan->nomor_tiket }}</strong><br>
@@ -250,8 +253,11 @@
                             <span class="text-[6.5pt] font-mono font-bold leading-none mt-0.5">{{ substr($arsip->kode_verifikasi, 0, 10) }}</span>
                         </div>
                     </a>
-                    <span class="font-sans text-[7.5pt] text-emerald-800 font-bold mt-1">
-                        ✓ Ditandatangani Secara Elektronik
+                    <span class="inline-flex items-center justify-center gap-1 font-sans text-[7.5pt] text-emerald-800 font-bold mt-1">
+                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Ditandatangani Secara Elektronik</span>
                     </span>
                 </div>
 

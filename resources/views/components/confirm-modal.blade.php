@@ -88,9 +88,9 @@
 
         // 1. RT / RW
         if (action.includes('/rt-rw/permohonan/') && action.includes('/rekomendasi')) {
-            if (rekomVal === 'Ditolak RT/RW') {
+            if (rekomVal === 'Ditolak RT/RW' || keputusanVal === 'tolak') {
                 return {
-                    message: 'Apakah Anda yakin ingin menolak permohonan surat warga ini?',
+                    message: 'Apakah Anda yakin ingin mengembalikan permohonan surat warga ini untuk perbaikan?',
                     type: 'danger'
                 };
             }
@@ -102,9 +102,11 @@
 
         // 2. Lurah
         if (action.includes('/lurah/permohonan/') && action.includes('/keputusan')) {
-            if (keputusanVal === 'Kembalikan') {
+            if (keputusanVal === 'Kembalikan' || keputusanVal === 'Ditolak') {
                 return {
-                    message: 'Apakah Anda yakin ingin mengembalikan berkas permohonan ini?',
+                    message: keputusanVal === 'Ditolak'
+                        ? 'Apakah Anda yakin ingin menolak permohonan surat ini?'
+                        : 'Apakah Anda yakin ingin mengembalikan berkas permohonan ini?',
                     type: 'danger'
                 };
             }

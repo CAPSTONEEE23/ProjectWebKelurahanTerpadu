@@ -69,5 +69,11 @@
         @endforelse
     </div>
 
+    @if($pengaduanList->hasPages())
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+            {{ $pengaduanList->links() }}
+        </div>
+    @endif
+
 </div>
 @endsection

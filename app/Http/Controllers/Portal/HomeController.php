@@ -11,10 +11,23 @@ use App\Models\PengaduanMasyarakat;
 use App\Models\PengaturanKelurahan;
 use App\Models\PermohonanLayanan;
 use App\Models\User;
+use App\Models\WilayahRt;
+use App\Models\WilayahRw;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
+    /**
+     * Helper untuk data statistik wilayah & pengaturan kelurahan
+     */
+    protected function getProfilContext(): array
+    {
+        $pengaturan = PengaturanKelurahan::getAktif();
+        $totalRw = WilayahRw::where('is_aktif', true)->count() ?: 8;
+        $totalRt = WilayahRt::where('is_aktif', true)->count() ?: 42;
+
+        return compact('pengaturan', 'totalRw', 'totalRt');
+    }
     /**
      * Halaman Beranda / Portal Publik Kelurahan Poris Jaya
      */
@@ -37,9 +50,25 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
+        $pengumumanTerbaru = BeritaKelurahan::where('is_publikasi', true)
+            ->where('kategori', 'Pengumuman')
+            ->latest('published_at')
+            ->take(4)
+            ->get();
+
+        $totalRw = WilayahRw::where('is_aktif', true)->count() ?: 8;
+        $totalRt = WilayahRt::where('is_aktif', true)->count() ?: 42;
         $pengaturan = PengaturanKelurahan::getAktif();
 
-        return view('portal.home', compact('layananList', 'statistik', 'beritaTerbaru', 'pengaturan'));
+        return view('portal.home', compact(
+            'layananList',
+            'statistik',
+            'beritaTerbaru',
+            'pengumumanTerbaru',
+            'totalRw',
+            'totalRt',
+            'pengaturan'
+        ));
     }
 
     /**
@@ -47,8 +76,7 @@ class HomeController extends Controller
      */
     public function profil()
     {
-        $pengaturan = PengaturanKelurahan::getAktif();
-        return view('portal.profil', compact('pengaturan'));
+        return view('portal.profil', $this->getProfilContext());
     }
 
     /**
@@ -56,7 +84,7 @@ class HomeController extends Controller
      */
     public function visiMisi()
     {
-        return view('portal.profil.visi-misi');
+        return view('portal.profil.visi-misi', $this->getProfilContext());
     }
 
     /**
@@ -64,8 +92,7 @@ class HomeController extends Controller
      */
     public function strukturOrganisasi()
     {
-        $pengaturan = PengaturanKelurahan::getAktif();
-        return view('portal.profil.struktur-organisasi', compact('pengaturan'));
+        return view('portal.profil.struktur-organisasi', $this->getProfilContext());
     }
 
     /**
@@ -73,7 +100,7 @@ class HomeController extends Controller
      */
     public function tupoksi()
     {
-        return view('portal.profil.tupoksi');
+        return view('portal.profil.tupoksi', $this->getProfilContext());
     }
 
     /**
@@ -81,7 +108,7 @@ class HomeController extends Controller
      */
     public function programKegiatan()
     {
-        return view('portal.profil.program-kegiatan');
+        return view('portal.profil.program-kegiatan', $this->getProfilContext());
     }
 
     /**
@@ -135,11 +162,21 @@ class HomeController extends Controller
     }
 
     /**
-     * Halaman Galeri Kegiatan
+     * Halaman Galeri Kegiatan (Foto & Video Dokumentasi)
      */
-    public function galeri()
+    public function galeri(Request $request)
     {
-        return view('portal.galeri');
+        $tab = $request->get('tab', 'foto');
+        return view('portal.galeri', compact('tab'));
+    }
+
+    /**
+     * Halaman PPID (Pejabat Pengelola Informasi dan Dokumentasi)
+     */
+    public function ppid()
+    {
+        $pengaturan = PengaturanKelurahan::getAktif();
+        return view('portal.ppid', compact('pengaturan'));
     }
 
     /**
