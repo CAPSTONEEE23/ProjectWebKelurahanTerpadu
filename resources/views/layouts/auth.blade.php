@@ -19,21 +19,32 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Cloudflare Turnstile Script --}}
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    {{-- Jarak antar elemen form dirapatkan (bukan dikecilkan) saat layar desktop pendek, agar tetap pas tanpa scroll --}}
+    <style>
+        .auth-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+        .auth-form-stack { display: flex; flex-direction: column; gap: 1rem; }
+        @media (min-width: 1024px) and (max-height: 860px) {
+            .auth-stack { gap: 1.125rem; }
+            .auth-form-stack { gap: .875rem; }
+        }
+        @media (min-width: 1024px) and (max-height: 760px) {
+            .auth-stack { gap: .875rem; }
+            .auth-form-stack { gap: .625rem; }
+        }
+        /* Cadangan untuk layar sangat pendek: sedikit mengecil, tetap terbaca */
+        @media (min-width: 1024px) and (max-height: 680px) { .auth-scale { zoom: .92; } }
+        @media (min-width: 1024px) and (max-height: 620px) { .auth-scale { zoom: .84; } }
+    </style>
     @stack('styles')
 </head>
 <body class="h-full bg-white text-slate-800 antialiased" style="font-family: 'Plus Jakarta Sans', sans-serif;">
 
-    <div class="min-h-screen flex flex-col lg:flex-row">
+    <div class="min-h-screen flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden">
 
         {{-- Kolom Kiri: Panel Formulir Masuk --}}
-        <div class="w-full lg:w-[460px] xl:w-[500px] 2xl:w-[540px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between px-6 sm:px-12 lg:px-12 xl:px-14 py-8 sm:py-10 min-h-screen">
-            <div class="w-full max-w-sm mx-auto my-auto py-4">
+        <div class="w-full lg:w-[460px] xl:w-[500px] 2xl:w-[540px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col px-6 sm:px-12 lg:px-12 xl:px-14 py-8 sm:py-10 lg:py-5 min-h-screen lg:min-h-0 lg:h-screen lg:overflow-y-auto">
+            <div class="auth-scale w-full max-w-sm mx-auto my-auto py-4 lg:py-0">
                 @yield('content')
-            </div>
-
-            {{-- Footer Bawah Sisi Kiri --}}
-            <div class="w-full max-w-sm mx-auto pt-6 text-center text-[11px] text-slate-400">
-                &copy; {{ date('Y') }} Kelurahan Poris Jaya, Kota Tangerang
             </div>
         </div>
 
@@ -44,16 +55,14 @@
                      alt="Pelayanan Publik Kelurahan Poris Jaya"
                      class="w-full h-auto block select-none">
 
-                {{-- Teks di Area Lengkungan Putih (Diposisikan Presisi di Ruang Kosong Bawah) --}}
-                <div class="absolute text-left z-10 pointer-events-none max-w-[280px] sm:max-w-[320px] md:max-w-[360px] xl:max-w-[390px]"
-                     style="top: 80%; left: 4%;">
-                    {{-- Garis Kuning / Emas Aksen di Atas Teks --}}
-                    <div class="w-8 h-1 bg-[#b58942] rounded-full mb-1.5 sm:mb-2"></div>
-                    <h2 class="text-base sm:text-lg md:text-xl xl:text-2xl font-extrabold text-[#0a2647] tracking-tight leading-snug">
-                        Melayani Sepenuh Hati,<br>Dekat dengan Warga.
+                {{-- Teks di area lengkungan putih bawah ilustrasi --}}
+                <div class="absolute z-10 pointer-events-none w-[52%] max-w-[480px]" style="top: 83%; left: 4%;">
+                    <div class="w-10 h-1 bg-[#b58942] rounded-full mb-2 xl:mb-3"></div>
+                    <h2 class="text-xl xl:text-[1.75rem] font-extrabold text-[#0a2647] tracking-tight leading-tight">
+                        Melayani Sepenuh Hati,<br>Dekat dengan Warga
                     </h2>
-                    <p class="text-[10px] sm:text-[11px] xl:text-xs text-slate-600 leading-relaxed mt-1 sm:mt-1.5">
-                        Portal resmi integrasi pelayanan administrasi kependudukan, fasilitas, dan aspirasi masyarakat Kelurahan Poris Jaya.
+                    <p class="text-xs xl:text-sm text-slate-600 leading-relaxed mt-2 xl:mt-2.5">
+                        Portal resmi layanan administrasi kependudukan, fasilitas, dan aspirasi masyarakat Kelurahan Poris Jaya.
                     </p>
                 </div>
             </div>

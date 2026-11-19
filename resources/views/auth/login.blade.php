@@ -1,7 +1,7 @@
 @extends('layouts.auth', ['title' => 'Masuk Akun'])
 
 @section('content')
-<div class="space-y-6">
+<div class="auth-stack">
 
     {{-- Identitas Instansi --}}
     <a href="{{ route('home') }}" class="inline-flex items-center gap-3 group">
@@ -63,7 +63,7 @@
 
     {{-- Formulir Masuk --}}
     @php $prefilledEmail = old('email', session('registered_email')); @endphp
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login') }}" class="auth-form-stack">
         @csrf
 
         {{-- Alamat Email --}}
