@@ -169,13 +169,13 @@ class PermohonanController extends Controller
                 if ($request->hasFile($fieldName)) {
                     $file = $request->file($fieldName);
                     $originalName = $file->getClientOriginalName();
-                    $extension = $file->getClientOriginalExtension();
+                    $extension = $file->guessExtension() ?: 'bin';
                     $fileSize = $file->getSize(); // bytes
                     $mimeType = $file->getMimeType();
 
                     // Penamaan file yang aman & terstruktur
                     $storedName = 'syarat_' . $syarat->id . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $extension;
-                    $path = $file->storeAs("dokumen_permohonan/{$nomorTiket}", $storedName, 'public');
+                    $path = $file->storeAs("dokumen_permohonan/{$nomorTiket}", $storedName, 'local');
 
                     DokumenPermohonan::create([
                         'permohonan_layanan_id' => $permohonan->id,

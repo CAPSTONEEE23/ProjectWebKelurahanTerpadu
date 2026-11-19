@@ -35,7 +35,7 @@
             </a>
         </h2>
         <div class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
-            {!! $p->konten !!}
+            {!! \App\Support\HtmlBersih::bersihkan($p->konten) !!}
         </div>
         <div class="pt-2 border-t border-slate-100 flex items-center justify-end">
             <a href="{{ route('berita.detail', $p->slug) }}" class="text-xs font-semibold text-slate-700 hover:text-[#0a2647] transition-colors">

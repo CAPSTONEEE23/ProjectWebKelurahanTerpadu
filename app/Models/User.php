@@ -111,6 +111,23 @@ class User extends Authenticatable
         return $this->role && $this->role->nama_role === 'admin';
     }
 
+    /**
+     * Apakah pengguna ini satu-satunya admin yang masih aktif?
+     * Admin seperti ini tidak boleh diturunkan, dinonaktifkan, atau dihapus agar sistem tidak terkunci.
+     */
+    public static function adalahAdminAktifTerakhir(User $user): bool
+    {
+        if (!$user->isAdmin() || !$user->is_aktif) {
+            return false;
+        }
+
+        return !static::query()
+            ->where('id', '!=', $user->id)
+            ->where('is_aktif', true)
+            ->whereHas('role', fn ($q) => $q->where('nama_role', 'admin'))
+            ->exists();
+    }
+
     public function isPetugas(): bool
     {
         return $this->role && $this->role->nama_role === 'petugas';
@@ -139,6 +156,49 @@ class User extends Authenticatable
     public function isKetuaRw(): bool
     {
         return $this->isRtRw() && empty(trim((string) $this->rt));
+    }
+
+    /**
+     * Ambil angka dari penulisan nomor RT/RW ("005", "5", "RW 05" -> 5). Kosong -> null.
+     * Dipakai agar perbandingan wilayah tidak bergantung pada format penulisan.
+     */
+    public static function nomorWilayah(?string $nilai): ?int
+    {
+        $digit = preg_replace('/\D/', '', (string) $nilai);
+
+        return $digit === '' ? null : (int) $digit;
+    }
+
+    /**
+     * Apakah pengurus RT/RW ini berwenang atas warga tersebut?
+     * - Ketua RW: seluruh warga di RW-nya.
+     * - Ketua RT: hanya warga di RT dan RW-nya.
+     * Pengurus yang belum memiliki data RW tidak berwenang atas siapa pun.
+     */
+    public function berwenangAtasWarga(?User $warga): bool
+    {
+        if (!$warga || !$this->isRtRw()) {
+            return false;
+        }
+
+        $rwSaya = static::nomorWilayah($this->rw);
+        if ($rwSaya === null) {
+            return false;
+        }
+
+        $rwWarga = static::nomorWilayah($warga->rw);
+        $satuRw = ($rwWarga !== null && $rwWarga === $rwSaya)
+            || ($this->wilayah_rw_id && $this->wilayah_rw_id === $warga->wilayah_rw_id);
+        if (!$satuRw) {
+            return false;
+        }
+
+        $rtSaya = static::nomorWilayah($this->rt);
+        if ($rtSaya === null) {
+            return true; // Ketua RW
+        }
+
+        return static::nomorWilayah($warga->rt) === $rtSaya;
     }
 
     public function getLabelJabatanWilayahAttribute(): string

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
@@ -27,21 +29,69 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = Auth::user();
+        $isWarga = $user->isWarga();
 
-        $validated = $request->validate([
+        $aturan = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:m_users,email,' . $user->id],
             'no_hp' => ['nullable', 'string', 'max:15'],
             'alamat' => ['nullable', 'string', 'max:500'],
-            'rt' => ['nullable', 'string', 'max:5'],
-            'rw' => ['nullable', 'string', 'max:5'],
-        ], [
+        ];
+
+        // RT/RW menentukan cakupan data. Hanya warga yang boleh mengubahnya sendiri (misalnya pindah rumah);
+        // akun pengurus dan petugas diatur oleh admin agar cakupan wewenangnya tidak bisa diperluas sendiri.
+        if ($isWarga) {
+            $aturan['rt'] = ['nullable', 'string', 'max:5'];
+            $aturan['rw'] = ['nullable', 'string', 'max:5'];
+        }
+
+        $validator = Validator::make($request->all(), $aturan, [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
         ]);
 
-        $user->update($validated);
+        $wilayahBaru = [];
+        $validator->after(function ($v) use ($request, $isWarga, &$wilayahBaru) {
+            if (!$isWarga) {
+                return;
+            }
+
+            $rwInput = trim((string) $request->input('rw'));
+            $rtInput = trim((string) $request->input('rt'));
+
+            if ($rwInput === '' && $rtInput === '') {
+                return; // tidak ada perubahan wilayah
+            }
+
+            if ($rwInput === '') {
+                $v->errors()->add('rw', 'Pilih nomor RW terlebih dahulu.');
+                return;
+            }
+
+            $rw = Wilayah::cariRw($rwInput);
+            if (!$rw) {
+                $v->errors()->add('rw', 'RW yang Anda masukkan belum terdaftar di Kelurahan Poris Jaya.');
+                return;
+            }
+
+            $wilayahBaru['rw'] = Wilayah::format($rw->nomor_rw);
+
+            if ($rtInput !== '') {
+                $rt = Wilayah::cariRt($rw, $rtInput);
+                if (!$rt) {
+                    $v->errors()->add('rt', 'RT yang Anda masukkan tidak terdaftar pada RW tersebut.');
+                    return;
+                }
+                $wilayahBaru['rt'] = Wilayah::format($rt->nomor_rt);
+            } else {
+                $wilayahBaru['rt'] = null;
+            }
+        });
+
+        $validated = collect($validator->validate())->except(['rt', 'rw'])->all();
+
+        $user->update(array_merge($validated, $wilayahBaru));
 
         return back()->with('success', 'Profil Anda berhasil diperbarui.');
     }

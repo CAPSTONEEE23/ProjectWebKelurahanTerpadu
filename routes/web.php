@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth;
+use App\Http\Controllers\BerkasController;
 use App\Http\Controllers\Lurah;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Petugas;
@@ -28,8 +29,8 @@ Route::get('/profil/program-kegiatan', [Portal\HomeController::class, 'programKe
 // Pelayanan
 Route::get('/layanan', [Portal\LayananPublikController::class, 'index'])->name('layanan.index');
 Route::get('/layanan/{slug}', [Portal\LayananPublikController::class, 'show'])->name('layanan.show');
-Route::get('/tracking', [Portal\HomeController::class, 'tracking'])->name('tracking');
-Route::get('/verifikasi-surat/{kode?}', [SuratResmiController::class, 'verifikasiPublik'])->name('verifikasi.surat');
+Route::get('/tracking', [Portal\HomeController::class, 'tracking'])->middleware('throttle:publik')->name('tracking');
+Route::get('/verifikasi-surat/{kode?}', [SuratResmiController::class, 'verifikasiPublik'])->middleware('throttle:publik')->name('verifikasi.surat');
 
 // Informasi & Konten
 Route::get('/berita', [Portal\HomeController::class, 'berita'])->name('berita');
@@ -46,10 +47,10 @@ Route::get('/kontak', [Portal\HomeController::class, 'kontak'])->name('kontak');
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [Auth\LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [Auth\LoginController::class, 'login']);
+    Route::post('/login', [Auth\LoginController::class, 'login'])->middleware('throttle:login');
 
     Route::get('/register', [Auth\RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [Auth\RegisterController::class, 'register']);
+    Route::post('/register', [Auth\RegisterController::class, 'register'])->middleware('throttle:register');
 });
 
 Route::middleware('auth')->group(function () {
@@ -65,6 +66,11 @@ Route::middleware('auth')->group(function () {
     // Cetak Dokumen Surat Resmi Ber-QR Code & Tanda Terima Lintas Peran
     Route::get('/surat-resmi/{nomor_tiket}/cetak', [SuratResmiController::class, 'cetakSuratResmi'])->name('surat.cetak-resmi');
     Route::get('/surat-resmi/{nomor_tiket}/tanda-terima', [SuratResmiController::class, 'tandaTerima'])->name('surat.tanda-terima');
+
+    // Berkas pribadi (KTP/KK, foto pengaduan): privat, diunduh lewat rute terotorisasi
+    Route::get('/berkas/permohonan/{dokumen}', [BerkasController::class, 'permohonan'])->name('berkas.permohonan');
+    Route::get('/berkas/pengaduan/{nomor_pengaduan}', [BerkasController::class, 'fotoPengaduan'])->name('berkas.pengaduan');
+    Route::get('/berkas/tindak-lanjut/{tindakLanjut}', [BerkasController::class, 'buktiTindakLanjut'])->name('berkas.tindak-lanjut');
 });
 
 /*

@@ -143,8 +143,8 @@ class PengaduanController extends Controller
                 $originalName = $file->getClientOriginalName();
                 $fileSize = $file->getSize();
                 $mimeType = $file->getMimeType();
-                $storedName = 'bukti_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $fotoPath = $file->storeAs("pengaduan/{$nomorPengaduan}", $storedName, 'public');
+                $storedName = 'bukti_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . ($file->guessExtension() ?: 'jpg');
+                $fotoPath = $file->storeAs("pengaduan/{$nomorPengaduan}", $storedName, 'local');
                 $fileMeta = [
                     'nama_file_asli' => $originalName,
                     'path_file'      => $fotoPath,

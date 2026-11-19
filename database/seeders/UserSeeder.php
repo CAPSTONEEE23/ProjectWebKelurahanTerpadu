@@ -13,6 +13,14 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        // Akun demo memakai kata sandi bawaan yang lemah, jadi tidak boleh dibuat di produksi.
+        // Buat admin pertama dengan: php artisan pengguna:buat-admin
+        if (app()->isProduction()) {
+            $this->command?->warn('UserSeeder dilewati di produksi. Gunakan: php artisan pengguna:buat-admin');
+
+            return;
+        }
+
         $users = [
             [
                 'name' => 'Administrator Sistem',

@@ -52,7 +52,7 @@
             @endif
 
             <div class="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
-                {!! $berita->konten !!}
+                {!! \App\Support\HtmlBersih::bersihkan($berita->konten) !!}
             </div>
 
             <!-- Footer Article Navigation -->

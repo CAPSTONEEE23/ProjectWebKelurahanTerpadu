@@ -130,8 +130,8 @@ class PengaduanController extends Controller
             $originalName = $file->getClientOriginalName();
             $fileSize = $file->getSize();
             $mimeType = $file->getMimeType();
-            $storedName = 'tindak_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $fotoBuktiPath = $file->storeAs("pengaduan/{$nomorPengaduan}/tindak_lanjut", $storedName, 'public');
+            $storedName = 'tindak_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '_' . time() . '.' . ($file->guessExtension() ?: 'jpg');
+            $fotoBuktiPath = $file->storeAs("pengaduan/{$nomorPengaduan}/tindak_lanjut", $storedName, 'local');
             $fileMeta = [
                 'nama_file_asli' => $originalName,
                 'path_file'      => $fotoBuktiPath,
@@ -225,7 +225,7 @@ class PengaduanController extends Controller
                     'longitude'        => (float) $item->longitude,
                     'pelapor'          => $item->is_anonim ? 'Warga (Anonim)' : ($item->pelapor->name ?? 'Warga Poris Jaya'),
                     'tanggal'          => $item->created_at->translatedFormat('d M Y, H:i'),
-                    'foto'             => $item->foto_lampiran ? asset('storage/' . $item->foto_lampiran) : null,
+                    'foto'             => $item->foto_lampiran ? route('berkas.pengaduan', $item->nomor_pengaduan) : null,
                     'url'              => route('petugas.pengaduan.show', $item->nomor_pengaduan),
                 ];
             } else {

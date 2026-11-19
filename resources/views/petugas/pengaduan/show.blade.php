@@ -184,8 +184,8 @@
                     <div class="space-y-2">
                         <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Foto Bukti dari Pelapor:</span>
                         <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 p-2">
-                            <a href="{{ asset('storage/' . $pengaduan->foto_lampiran) }}" target="_blank" class="block group relative">
-                                <img src="{{ asset('storage/' . $pengaduan->foto_lampiran) }}" alt="Foto Aduan"
+                            <a href="{{ route('berkas.pengaduan', $pengaduan->nomor_pengaduan) }}" target="_blank" class="block group relative">
+                                <img src="{{ route('berkas.pengaduan', $pengaduan->nomor_pengaduan) }}" alt="Foto Aduan"
                                      class="w-full max-h-96 object-contain rounded-xl bg-white border border-slate-100 group-hover:opacity-95 transition">
                                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-slate-900/30 rounded-xl transition">
                                     <span class="px-3 py-1.5 rounded-lg bg-white/95 text-slate-800 font-bold text-xs shadow-md flex items-center gap-1.5">
@@ -252,9 +252,9 @@
                                     @if($tl->foto_bukti_tindak_lanjut)
                                         <div class="pt-2">
                                             <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block mb-1">Bukti Foto Penanganan Petugas:</span>
-                                            <a href="{{ asset('storage/' . $tl->foto_bukti_tindak_lanjut) }}" target="_blank"
+                                            <a href="{{ route('berkas.tindak-lanjut', $tl->id) }}" target="_blank"
                                                class="inline-block rounded-xl overflow-hidden border border-slate-200 hover:opacity-90 transition">
-                                                <img src="{{ asset('storage/' . $tl->foto_bukti_tindak_lanjut) }}" alt="Bukti Penanganan"
+                                                <img src="{{ route('berkas.tindak-lanjut', $tl->id) }}" alt="Bukti Penanganan"
                                                      class="h-32 w-auto object-cover rounded-xl bg-white">
                                             </a>
                                         </div>

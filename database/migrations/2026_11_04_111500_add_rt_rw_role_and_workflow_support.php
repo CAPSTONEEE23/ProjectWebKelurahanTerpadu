@@ -74,7 +74,8 @@ return new class extends Migration
                 ? DB::table('m_wilayah_rt')->where('wilayah_rw_id', $rw005->id)->where('nomor_rt', '004')->first()
                 : null;
 
-            if ($rtRwRole) {
+            // Akun demo berkata sandi bawaan hanya dibuat di lingkungan lokal/uji, tidak pernah di produksi.
+            if ($rtRwRole && app()->environment(['local', 'testing'])) {
                 DB::table('m_users')->updateOrInsert(
                     ['email' => 'rtrw@porisjaya.go.id'],
                     [

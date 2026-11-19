@@ -140,7 +140,7 @@
                                 <span class="font-extrabold text-slate-900 block">{{ $dok->syarat->nama_syarat ?? 'Dokumen Lampiran' }}</span>
                                 <p class="text-[11px] text-slate-400 font-mono">{{ $dok->nama_file_asli }}</p>
                             </div>
-                            <a href="{{ asset('storage/' . $dok->path_file) }}" target="_blank"
+                            <a href="{{ route('berkas.permohonan', $dok->id) }}" target="_blank"
                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#0a2647] font-bold text-xs shadow-2xs transition shrink-0">
                                 <span>Lihat Berkas</span>
                             </a>

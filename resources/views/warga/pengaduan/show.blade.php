@@ -228,13 +228,13 @@
                     @if($pengaduan->foto_lampiran)
                         <div class="space-y-2">
                             <div class="rounded-lg border border-slate-200 overflow-hidden bg-white">
-                                <img src="{{ asset('storage/' . $pengaduan->foto_lampiran) }}"
+                                <img src="{{ route('berkas.pengaduan', $pengaduan->nomor_pengaduan) }}"
                                      alt="Bukti Foto Pengaduan {{ $pengaduan->nomor_pengaduan }}"
                                      class="w-full h-44 object-cover">
                             </div>
                             <div class="flex items-center justify-between text-[11px]">
                                 <span class="text-slate-500">Lampiran foto lapangan</span>
-                                <a href="{{ asset('storage/' . $pengaduan->foto_lampiran) }}" target="_blank"
+                                <a href="{{ route('berkas.pengaduan', $pengaduan->nomor_pengaduan) }}" target="_blank"
                                    class="font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors inline-flex items-center gap-1">
                                     <span>Lihat Foto</span>
                                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,7 +318,7 @@
                     <p class="text-xs text-slate-600 leading-relaxed">{{ $tl->keterangan }}</p>
                     @if($tl->foto_bukti_tindak_lanjut)
                         <div class="pt-0.5">
-                            <a href="{{ asset('storage/' . $tl->foto_bukti_tindak_lanjut) }}" target="_blank"
+                            <a href="{{ route('berkas.tindak-lanjut', $tl->id) }}" target="_blank"
                                class="inline-flex items-center gap-1 text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
                                 <span>Lihat Foto Bukti Penanganan</span>
                                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

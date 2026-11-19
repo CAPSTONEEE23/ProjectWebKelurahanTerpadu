@@ -327,7 +327,7 @@
 
                                 <div class="pt-0.5 flex items-center justify-between text-[11px]">
                                     <span class="text-slate-400">{{ round(($dok->ukuran_file ?? 0) / 1024, 1) }} KB</span>
-                                    <a href="{{ asset('storage/' . $dok->path_file) }}" target="_blank"
+                                    <a href="{{ route('berkas.permohonan', $dok->id) }}" target="_blank"
                                        class="font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors inline-flex items-center gap-1">
                                         <span>Lihat Dokumen</span>
                                         <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

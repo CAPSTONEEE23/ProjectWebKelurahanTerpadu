@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\HtmlBersih;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -27,6 +29,14 @@ class BeritaKelurahan extends Model
         'is_publikasi' => 'boolean',
         'published_at' => 'datetime',
     ];
+
+    /**
+     * Isi berita tampil sebagai HTML di halaman publik, jadi selalu dibersihkan saat disimpan.
+     */
+    protected function konten(): Attribute
+    {
+        return Attribute::make(set: fn (?string $nilai) => HtmlBersih::bersihkan($nilai));
+    }
 
     public function penulis()
     {

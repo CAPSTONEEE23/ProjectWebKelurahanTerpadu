@@ -13,17 +13,72 @@ use App\Models\User;
 use App\Models\WilayahRt;
 use App\Models\WilayahRw;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
-class DashboardController extends Controller
+class DashboardController extends Controller implements HasMiddleware
 {
+    /**
+     * Akun pengurus wajib memiliki data RW. Tanpa itu cakupan wilayahnya tidak diketahui,
+     * sehingga akses ditolak (bukan diarahkan ke RW tertentu).
+     */
+    public static function middleware(): array
+    {
+        return [
+            function ($request, $next) {
+                if (User::nomorWilayah(optional($request->user())->rw) === null) {
+                    abort(403, 'Akun Anda belum terhubung ke wilayah RW. Silakan hubungi admin kelurahan untuk melengkapi data wilayah.');
+                }
+
+                return $next($request);
+            },
+        ];
+    }
+
     /**
      * Helper untuk mendapatkan nomor RW 3 digit (misal: '005') dari akun Pengurus RT/RW
      */
     protected function getNomorRw(): string
     {
-        $rw = Auth::user()->rw ?: '005';
-        return str_pad(preg_replace('/[^0-9]/', '', (string) $rw), 3, '0', STR_PAD_LEFT);
+        $rw = User::nomorWilayah(Auth::user()->rw) ?? 0;
+        return str_pad((string) $rw, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Pastikan pemohon permohonan berada dalam cakupan wilayah pengurus yang login.
+     * Di luar cakupan dijawab 404 agar keberadaan tiket tidak terbuka.
+     */
+    protected function pastikanDalamCakupan(PermohonanLayanan $permohonan): void
+    {
+        abort_unless(Auth::user()->berwenangAtasWarga($permohonan->pemohon), 404);
+    }
+
+    /**
+     * Cek apakah keputusan pengantar boleh diambil pada tahap sekarang.
+     * Mengembalikan pesan kesalahan, atau null bila boleh.
+     */
+    protected function alasanTidakBolehMemutuskan(PermohonanLayanan $permohonan, User $pengurus): ?string
+    {
+        if (!$permohonan->jenisLayanan?->perlu_pengantar_rt_rw) {
+            return 'Layanan ini tidak memerlukan surat pengantar RT/RW.';
+        }
+
+        if ($permohonan->status !== 'Diajukan') {
+            return 'Permohonan ini sudah diproses petugas kelurahan atau telah selesai, sehingga pengantar tidak dapat diubah lagi.';
+        }
+
+        $tahap = $permohonan->rekomendasi_rt_rw;
+
+        if ($pengurus->isKetuaRt()) {
+            return in_array($tahap, ['Menunggu', 'Menunggu Verifikasi RT'], true)
+                ? null
+                : 'Permohonan ini sudah tidak berada pada tahap verifikasi Ketua RT.';
+        }
+
+        return $tahap === 'Menunggu Verifikasi RW'
+            ? null
+            : 'Pengantar harus diverifikasi Ketua RT terlebih dahulu sebelum dapat disahkan Ketua RW.';
     }
 
     /**
@@ -100,9 +155,9 @@ class DashboardController extends Controller
                 ->whereIn('rekomendasi_rt_rw', ['Menunggu Verifikasi RW', 'Disetujui', 'Disetujui RT & RW'])
                 ->count();
         } else {
-            // Ketua RW melihat antrean yang sudah lolos RT (Menunggu Verifikasi RW) atau menunggu konfirmasi
+            // Ketua RW hanya mengesahkan pengantar yang sudah lolos Ketua RT
             $menungguCount = (clone $permohonanScopeQuery)
-                ->whereIn('rekomendasi_rt_rw', ['Menunggu Verifikasi RW', 'Menunggu', 'Menunggu Verifikasi RT'])
+                ->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW')
                 ->count();
             $selesaiCount = (clone $permohonanScopeQuery)
                 ->whereIn('rekomendasi_rt_rw', ['Disetujui', 'Disetujui RT & RW'])
@@ -228,6 +283,8 @@ class DashboardController extends Controller
             'arsipSurat',
         ])->where('nomor_tiket', $nomorTiket)->firstOrFail();
 
+        $this->pastikanDalamCakupan($permohonan);
+
         return view('rtrw.permohonan.show', compact('permohonan', 'nomorRw', 'nomorRt'));
     }
 
@@ -239,6 +296,12 @@ class DashboardController extends Controller
         $permohonan = PermohonanLayanan::with(['pemohon', 'jenisLayanan'])
             ->where('nomor_tiket', $nomorTiket)
             ->firstOrFail();
+
+        $this->pastikanDalamCakupan($permohonan);
+
+        if ($pesan = $this->alasanTidakBolehMemutuskan($permohonan, Auth::user())) {
+            return back()->with('error', $pesan);
+        }
 
         $validated = $request->validate([
             'keputusan'     => ['required', 'in:setuju,tolak'],
@@ -275,35 +338,49 @@ class DashboardController extends Controller
             $pesanFlash = "Permohonan dikembalikan kepada warga untuk perbaikan data/berkas.";
         }
 
-        $permohonan->update([
-            'status'                    => $statusLoketBaru,
-            'rekomendasi_rt_rw'         => $statusPengantarBaru,
-            'catatan_rt_rw'             => "[{$jabatan}] " . $validated['catatan_rt_rw'],
-            'diverifikasi_rt_rw_oleh'   => $user->id,
-            'tanggal_rekomendasi_rt_rw' => now(),
-        ]);
+        $gagal = DB::transaction(function () use ($permohonan, $user, $jabatan, $validated, $statusLoketBaru, $statusPengantarBaru, $labelTahap, $statusLama) {
+            // Cek ulang dengan kunci baris agar dua keputusan bersamaan tidak saling menimpa.
+            $terkini = PermohonanLayanan::with('jenisLayanan')->lockForUpdate()->find($permohonan->id);
+            if (!$terkini || ($pesan = $this->alasanTidakBolehMemutuskan($terkini, $user))) {
+                return $pesan ?? 'Permohonan tidak ditemukan.';
+            }
 
-        RiwayatStatusPermohonan::create([
-            'permohonan_layanan_id' => $permohonan->id,
-            'user_id'               => $user->id,
-            'status_sebelumnya'     => $statusLama,
-            'status_baru'           => $statusLoketBaru,
-            'keterangan'            => "[{$labelTahap}] {$validated['catatan_rt_rw']}",
-        ]);
+            $terkini->update([
+                'status'                    => $statusLoketBaru,
+                'rekomendasi_rt_rw'         => $statusPengantarBaru,
+                'catatan_rt_rw'             => "[{$jabatan}] " . $validated['catatan_rt_rw'],
+                'diverifikasi_rt_rw_oleh'   => $user->id,
+                'tanggal_rekomendasi_rt_rw' => now(),
+            ]);
 
-        AuditLog::catat(
-            "Verifikasi {$jabatan} Tiket #{$permohonan->nomor_tiket}",
-            'Kewilayahan RT/RW',
-            "{$user->name} ({$jabatan}) menetapkan status '{$statusPengantarBaru}' untuk permohonan {$permohonan->nomor_tiket}"
-        );
+            RiwayatStatusPermohonan::create([
+                'permohonan_layanan_id' => $terkini->id,
+                'user_id'               => $user->id,
+                'status_sebelumnya'     => $statusLama,
+                'status_baru'           => $statusLoketBaru,
+                'keterangan'            => "[{$labelTahap}] {$validated['catatan_rt_rw']}",
+            ]);
 
-        Notifikasi::kirim(
-            $permohonan->user_id,
-            "Update Pengantar {$jabatan} — Tiket {$permohonan->nomor_tiket}",
-            "{$jabatan} ({$user->name}): {$labelTahap}. Catatan: \"{$validated['catatan_rt_rw']}\"",
-            route('warga.permohonan.show', $permohonan->nomor_tiket),
-            $validated['keputusan'] === 'setuju' ? 'info' : 'warning'
-        );
+            AuditLog::catat(
+                "Verifikasi {$jabatan} Tiket #{$terkini->nomor_tiket}",
+                'Kewilayahan RT/RW',
+                "{$user->name} ({$jabatan}) menetapkan status '{$statusPengantarBaru}' untuk permohonan {$terkini->nomor_tiket}"
+            );
+
+            Notifikasi::kirim(
+                $terkini->user_id,
+                "Update Pengantar {$jabatan} — Tiket {$terkini->nomor_tiket}",
+                "{$jabatan} ({$user->name}): {$labelTahap}. Catatan: \"{$validated['catatan_rt_rw']}\"",
+                route('warga.permohonan.show', $terkini->nomor_tiket),
+                $validated['keputusan'] === 'setuju' ? 'info' : 'warning'
+            );
+
+            return null;
+        });
+
+        if ($gagal) {
+            return back()->with('error', $gagal);
+        }
 
         return redirect()->route('rtrw.permohonan.show', $permohonan->nomor_tiket)
             ->with('success', $pesanFlash);

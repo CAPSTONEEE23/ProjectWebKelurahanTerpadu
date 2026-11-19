@@ -62,8 +62,14 @@ class SuratResmiController extends Controller
         ])->where('nomor_tiket', $nomorTiket)->firstOrFail();
 
         $user = Auth::user();
-        if ($user->isWarga() && $permohonan->user_id !== $user->id) {
-            abort(403, 'Anda tidak memiliki akses terhadap tanda terima ini.');
+
+        if ($user->isWarga()) {
+            abort_unless($permohonan->user_id === $user->id, 403, 'Anda tidak memiliki akses terhadap tanda terima ini.');
+        } elseif ($user->isRtRw()) {
+            // Pengurus RT/RW hanya untuk warga di wilayahnya.
+            abort_unless($user->berwenangAtasWarga($permohonan->pemohon), 403, 'Tanda terima ini bukan untuk warga di wilayah Anda.');
+        } elseif (!$user->hasRole(['admin', 'petugas', 'lurah'])) {
+            abort(403, 'Akses ditolak.');
         }
 
         return view('warga.permohonan.tanda-terima', compact('permohonan'));
