@@ -61,11 +61,12 @@ return [
     |
     | Here you may specify the default timezone for your application, which
     | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | Aplikasi ini melayani warga Kota Tangerang, jadi memakai WIB (Asia/Jakarta)
+    | agar jam, tanggal, dan pergantian bulan nomor tiket sesuai waktu setempat.
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
