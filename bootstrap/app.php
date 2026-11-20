@@ -24,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $menit = max(1, (int) ceil($detik / 60));
             $pesan = "Terlalu banyak percobaan. Demi keamanan, silakan coba lagi dalam {$menit} menit.";
 
-            if ($request->isMethod('POST') && $request->is('login', 'register')) {
+            if ($request->isMethod('POST') && $request->is('login', 'register', 'lupa-sandi', 'atur-ulang-sandi')) {
                 return back()->withInput($request->except(['password', 'password_confirmation']))
                     ->withErrors(['email' => $pesan]);
             }

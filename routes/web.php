@@ -51,6 +51,13 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [Auth\RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [Auth\RegisterController::class, 'register'])->middleware('throttle:register');
+
+    // Pemulihan kata sandi lewat tautan email
+    Route::get('/lupa-sandi', [Auth\PasswordResetController::class, 'showRequestForm'])->name('password.request');
+    Route::post('/lupa-sandi', [Auth\PasswordResetController::class, 'sendLink'])->middleware('throttle:lupa-sandi')->name('password.email');
+    Route::get('/lupa-sandi/terkirim', [Auth\PasswordResetController::class, 'sent'])->name('password.sent');
+    Route::get('/atur-ulang-sandi/{token}', [Auth\PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/atur-ulang-sandi', [Auth\PasswordResetController::class, 'reset'])->middleware('throttle:lupa-sandi')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {

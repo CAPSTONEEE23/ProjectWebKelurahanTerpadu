@@ -229,6 +229,14 @@ class User extends Authenticatable
         return substr($nik, 0, 4) . str_repeat('*', $len - 8) . substr($nik, -4);
     }
 
+    /**
+     * Email pemulihan kata sandi memakai templat berbahasa Indonesia.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetKataSandi($token));
+    }
+
     public function hasRole(string|array $roles): bool
     {
         if (is_array($roles)) {

@@ -15,6 +15,7 @@ Aplikasi web layanan publik Kelurahan Poris Jaya, Kecamatan Batuceper, Kota Tang
 | **Kegiatan** | Agenda kegiatan masyarakat oleh petugas, dilihat warga |
 | **Administrasi** | Pengguna, layanan dan persyaratan, wilayah RW/RT, kategori dan kamus dokumen, berita, pengaturan kelurahan, audit log, laporan cetak |
 | **Notifikasi** | Lonceng notifikasi dalam aplikasi untuk semua peran |
+| **Pemulihan kata sandi** | Tautan sekali pakai lewat email (`/lupa-sandi`) |
 
 ## Peran pengguna
 
@@ -78,6 +79,7 @@ php artisan pengguna:buat-admin admin@kelurahan.example --nama="Administrator"
 | `APP_ENV`, `APP_DEBUG` | Di server publik wajib `production` dan `false` |
 | `APP_TIMEZONE` | Bawaan `Asia/Jakarta` (WIB) |
 | `DB_*` | Koneksi MySQL |
+| `MAIL_*` | Pengiriman email pemulihan kata sandi. Untuk Gmail: `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME` dan `MAIL_FROM_ADDRESS` = alamat Gmail, `MAIL_PASSWORD` = **Sandi Aplikasi** Google (bukan kata sandi Gmail). Bawaan `MAIL_MAILER=log` hanya menulis email ke `storage/logs` |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | CAPTCHA Cloudflare pada login dan daftar. Jika kosong, CAPTCHA mati — **wajib diisi di produksi** |
 
 ## Pengujian

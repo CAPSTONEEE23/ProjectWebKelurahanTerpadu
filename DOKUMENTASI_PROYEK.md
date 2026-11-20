@@ -138,7 +138,8 @@ Berkas lama yang masih di folder publik dipindahkan dengan `php artisan berkas:p
 ## 7. Keamanan
 
 - Otorisasi per peran dan pembatasan wilayah RT/RW (data di luar cakupan dijawab 404).
-- Pembatasan percobaan: login 5/menit per email+IP, pendaftaran 5/menit, pencarian publik 30/menit.
+- Pembatasan percobaan: login 5/menit per email+IP, pendaftaran 5/menit, pencarian publik 30/menit, permintaan tautan pemulihan 5/menit per IP dan 3 per 15 menit per email.
+- Pemulihan kata sandi: tautan sekali pakai berlaku 60 menit; respons selalu sama agar email tidak dapat ditebak; akun nonaktif tidak dipulihkan; sesi di semua perangkat diakhiri setelah kata sandi diganti; tercatat di audit log dan notifikasi aplikasi.
 - CAPTCHA Cloudflare Turnstile (opsional; diwajibkan bila kunci diisi).
 - Isi berita dibersihkan dengan daftar putih tag (`App\Support\HtmlBersih`) saat disimpan dan saat ditampilkan.
 - Manajemen pengguna: kata sandi minimal 8 karakter berisi huruf dan angka; NIK 16 digit; pengguna yang memiliki riwayat layanan tidak dapat dihapus permanen (dinonaktifkan saja); semua aksi tercatat di `t_audit_logs`.
@@ -164,7 +165,7 @@ Berkas lama yang masih di folder publik dipindahkan dengan `php artisan berkas:p
 
 ## 9. Batasan yang diketahui dan rencana
 
-- Notifikasi hanya di dalam aplikasi (belum email/WhatsApp); belum ada fitur lupa kata sandi mandiri (pemulihan lewat loket kelurahan).
+- Notifikasi hanya di dalam aplikasi (belum email/WhatsApp). Pemulihan kata sandi lewat tautan email sudah tersedia (`/lupa-sandi`) dan memerlukan pengaturan `MAIL_*` di `.env`; pemulihan oleh petugas di loket (kata sandi sementara + wajib ganti) belum dibuat.
 - Matriks hak akses di basis data belum menjadi penentu akses (akses ditentukan peran). Jika kelak diperlukan, perlu pemasangan pemeriksaan izin di setiap aksi.
 - Verifikasi pengantar bersifat ketat RT → RW; RT tanpa akun Ketua RT tidak dapat disahkan RW.
 - Tampilan antarmuka sedang menunggu perombakan terencana (konsistensi komponen, ukuran huruf, bahasa) dan akan dikerjakan terpisah dari logika sistem.

@@ -114,16 +114,10 @@
                        class="w-4 h-4 rounded border-slate-300 text-[#b58942] focus:ring-[#b58942]">
                 <span>Ingat Saya</span>
             </label>
-            <button type="button"
-                    onclick="document.getElementById('forgot-password-help').classList.toggle('hidden')"
-                    class="font-semibold text-[#b58942] hover:underline cursor-pointer">
-                Lupa password?
-            </button>
-        </div>
-
-        {{-- Bantuan Lupa Sandi --}}
-        <div id="forgot-password-help" class="hidden p-3.5 rounded-lg bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900 leading-relaxed shadow-2xs">
-            Silakan datang ke loket pelayanan <strong>Kantor Kelurahan Poris Jaya</strong> pada jam operasional (Senin–Jumat, 08.00–15.30 WIB) dengan membawa KTP-el asli untuk verifikasi pemulihan kata sandi akun Anda.
+            <a href="{{ route('password.request') }}"
+               class="font-semibold text-[#b58942] hover:underline">
+                Lupa kata sandi?
+            </a>
         </div>
 
         {{-- Cloudflare Turnstile CAPTCHA --}}
