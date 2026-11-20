@@ -129,7 +129,6 @@ class DashboardController extends Controller implements HasMiddleware
     {
         $user = Auth::user();
         $nomorRw = $this->getNomorRw();
-        $nomorRwInt = ltrim($nomorRw, '0') ?: '1';
         $nomorRt = $this->getNomorRt();
 
         $wilayahRw = WilayahRw::with('rtList')->where('nomor_rw', $nomorRw)->first();
@@ -179,13 +178,9 @@ class DashboardController extends Controller implements HasMiddleware
 
         // Pengaduan warga di wilayah RT/RW ini
         $pengaduanWilayah = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut'])
-            ->where(function ($q) use ($nomorRw, $nomorRwInt, $wilayahRw) {
-                $q->whereHas('pelapor', function ($sub) use ($wilayahRw) {
-                    $this->applyWargaScope($sub, $wilayahRw);
-                })
-                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRw}%")
-                ->orWhere('lokasi_kejadian', 'like', "%RW 0{$nomorRwInt}%")
-                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRwInt}%");
+            // Cakupan ditentukan dari wilayah warga pelapor (bukan menebak dari teks lokasi yang diketik bebas).
+            ->whereHas('pelapor', function ($sub) use ($wilayahRw) {
+                $this->applyWargaScope($sub, $wilayahRw);
             })
             ->latest()
             ->take(4)
@@ -392,19 +387,13 @@ class DashboardController extends Controller implements HasMiddleware
     public function pengaduanIndex(Request $request)
     {
         $nomorRw = $this->getNomorRw();
-        $nomorRwInt = ltrim($nomorRw, '0') ?: '1';
         $nomorRt = $this->getNomorRt();
         $wilayahRw = WilayahRw::where('nomor_rw', $nomorRw)->first();
         $statusFilter = $request->query('status', 'semua');
 
         $query = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut.petugas', 'dokumenLampiran'])
-            ->where(function ($q) use ($nomorRw, $nomorRwInt, $wilayahRw) {
-                $q->whereHas('pelapor', function ($sub) use ($wilayahRw) {
-                    $this->applyWargaScope($sub, $wilayahRw);
-                })
-                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRw}%")
-                ->orWhere('lokasi_kejadian', 'like', "%RW 0{$nomorRwInt}%")
-                ->orWhere('lokasi_kejadian', 'like', "%RW {$nomorRwInt}%");
+            ->whereHas('pelapor', function ($sub) use ($wilayahRw) {
+                $this->applyWargaScope($sub, $wilayahRw);
             });
 
         if ($statusFilter !== 'semua') {

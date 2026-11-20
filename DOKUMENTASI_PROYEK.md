@@ -1,220 +1,170 @@
-# DOKUMENTASI DAN PANDUAN PENGEMBANGAN SISTEM
-## Sistem Informasi Pelayanan Kelurahan Terpadu Berbasis Web pada Kelurahan Poris Jaya
+# DOKUMENTASI TEKNIS SISTEM
+## Sistem Informasi Pelayanan Kelurahan Terpadu — Kelurahan Poris Jaya
+
+*Pembaruan terakhir: November 2026. Dokumen ini menjelaskan kondisi sistem yang berjalan. Untuk cara memasang dan menjalankan, lihat [`README.md`](README.md).*
 
 ---
 
-### 1. RINGKASAN EKSEKUTIF & KONTEKS PROYEK
+## 1. Ringkasan
 
-* **Nama Proyek:** Sistem Informasi Pelayanan Kelurahan Terpadu Poris Jaya
-* **Instansi/Lokasi:** Kelurahan Poris Jaya, Kecamatan Batuceper, Kota Tangerang, Banten
-* **Kategori Proyek:** Proyek Akademik Program Studi Sistem Informasi
-* **Bahasa Aplikasi:** Bahasa Indonesia
-* **Teknologi Utama:**
-  * **Backend:** Laravel 12.x (PHP 8.2+)
-  * **Frontend:** Blade Templating Engine + Tailwind CSS v4 + Vanilla JS
-  * **Database:** MySQL (phpMyAdmin / XAMPP)
-  * **Autentikasi & Otorisasi:** Laravel Session Auth + Role-Based Access Control (RBAC) via Custom Middleware / Spatie RBAC
-
----
-
-### 2. HASIL AUDIT PROYEK (TAHAP 0 — DIAGNOSTIK AWAL)
-
-Berdasarkan pemeriksaan langsung pada sistem:
-1. **Versi PHP:** `PHP 8.2.12 (cli)` — Ekstensi `pdo_mysql`, `mbstring`, `openssl`, `curl` aktif.
-2. **Versi Laravel:** `Laravel Framework 12.69.3` — Dependensi Composer siap.
-3. **Kondisi Database Saat Ini:**
-   * Konfigurasi `.env` bawaan masih mengarah ke `DB_CONNECTION=sqlite`.
-   * Layanan MySQL lokal (XAMPP Port 3306) **sudah aktif dan terdeteksi online**.
-   * Target migrasi: Database MySQL `kelurahan_poris_jaya` pada phpMyAdmin / XAMPP.
-4. **Kondisi Frontend:**
-   * Konfigurasi `package.json` sudah memiliki Tailwind CSS v4 (`@tailwindcss/vite` & `tailwindcss ^4.0.0`).
-   * Dependensi NPM belum diinstal (`node_modules` belum ada, perlu dijalankan `npm install`).
-5. **Autentikasi & Model:**
-   * Masih berupa template awal Laravel (hanya tabel default `users`, `cache`, `jobs`).
-   * Belum ada controller modul, middleware role, atau views khusus kelurahan.
+| | |
+|---|---|
+| **Instansi** | Kelurahan Poris Jaya, Kecamatan Batuceper, Kota Tangerang, Banten |
+| **Jenis proyek** | Proyek akademik (capstone) Program Studi Sistem Informasi |
+| **Backend** | Laravel 12, PHP 8.2+ |
+| **Frontend** | Blade, Tailwind CSS v4 (Vite), JavaScript biasa, Leaflet (peta) |
+| **Database** | MySQL (XAMPP) — pengujian otomatis memakai SQLite di memori |
+| **Zona waktu / bahasa** | `Asia/Jakarta` (WIB) / Bahasa Indonesia |
+| **Otorisasi** | Sesi Laravel + middleware `role` (`CheckRole`) per peran, pembatasan wilayah untuk RT/RW |
 
 ---
 
-### 3. STANDAR STRUKTUR KODE & ARSITEKTUR FILE MODULAR
-
-Untuk menjamin kerapian standar profesional akademik dan industri, sistem dipisahkan berdasarkan domain fungsional dan peran pengguna (*Separation of Concerns*):
+## 2. Struktur kode
 
 ```text
-Kel-poris-jaya/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── Auth/                     # Otentikasi (Login, Register, Password, Profil)
-│   │   │   │   ├── LoginController.php
-│   │   │   │   ├── RegisterController.php
-│   │   │   │   └── ProfileController.php
-│   │   │   ├── Portal/                   # Halaman Publik / Landing Page Warga
-│   │   │   │   ├── HomeController.php
-│   │   │   │   └── LayananPublikController.php
-│   │   │   ├── Admin/                    # Modul Admin
-│   │   │   │   ├── DashboardController.php
-│   │   │   │   ├── UserController.php
-│   │   │   │   ├── RoleController.php
-│   │   │   │   ├── JenisLayananController.php
-│   │   │   │   ├── PermohonanController.php
-│   │   │   │   ├── InventarisController.php
-│   │   │   │   ├── PengaduanController.php
-│   │   │   │   └── LaporanController.php
-│   │   │   ├── Petugas/                  # Modul Petugas Kelurahan
-│   │   │   │   ├── DashboardController.php
-│   │   │   │   ├── VerifikasiPermohonanController.php
-│   │   │   │   ├── TindakLanjutPengaduanController.php
-│   │   │   │   └── TransaksiInventarisController.php
-│   │   │   └── Warga/                    # Modul Warga (Masyarakat)
-│   │   │       ├── DashboardController.php
-│   │   │       ├── PengajuanLayananController.php
-│   │   │       ├── RiwayatPermohonanController.php
-│   │   │       ├── PeminjamanInventarisController.php
-│   │   │       └── PengaduanWargaController.php
-│   │   ├── Middleware/
-│   │   │   └── CheckRole.php             # Middleware proteksi hak akses multi-role
-│   │   └── Requests/                     # Form Request Validasi Khusus
-│   │       ├── Auth/
-│   │       ├── Permohonan/
-│   │       ├── Pengaduan/
-│   │       └── Inventaris/
-│   ├── Models/                           # Eloquent Models & Relasi
-│   │   ├── User.php
-│   │   ├── Role.php
-│   │   ├── JenisLayanan.php
-│   │   ├── SyaratLayanan.php
-│   │   ├── PermohonanLayanan.php
-│   │   ├── DokumenPermohonan.php
-│   │   ├── RiwayatStatusPermohonan.php
-│   │   ├── BarangInventaris.php
-│   │   ├── PeminjamanInventaris.php
-│   │   ├── PengaduanMasyarakat.php
-│   │   └── TindakLanjutPengaduan.php
-├── database/
-│   ├── migrations/                       # Migration terstruktur berurutan
-│   └── seeders/                          # Seeder data awal (Admin, Petugas, Warga, Layanan Dasar)
-├── resources/
-│   ├── css/
-│   │   └── app.css                       # Tema desain, palet warna Poris Jaya, utilities
-│   ├── js/
-│   │   └── app.js                        # Script interaktif (modal, upload preview, alerts)
-│   └── views/
-│       ├── layouts/                      # Base Layouts
-│       │   ├── guest.blade.php           # Layout untuk Portal Publik / Landing & Auth
-│       │   ├── admin.blade.php           # Layout Dashboard Admin
-│       │   ├── petugas.blade.php         # Layout Dashboard Petugas
-│       │   └── warga.blade.php           # Layout Dashboard Warga
-│       ├── components/                   # Komponen Reusable (UI Modular)
-│       │   ├── navbar.blade.php
-│       │   ├── sidebar.blade.php
-│       │   ├── footer.blade.php
-│       │   ├── card-stat.blade.php
-│       │   ├── status-badge.blade.php
-│       │   ├── alert.blade.php
-│       │   ├── modal.blade.php
-│       │   └── file-uploader.blade.php
-│       ├── portal/                       # View Portal Utama / Beranda Publik
-│       ├── auth/                         # View Login, Register, Lupa Password
-│       ├── admin/                        # View Khusus Admin
-│       ├── petugas/                      # View Khusus Petugas
-│       └── warga/                        # View Khusus Warga
-└── routes/
-    ├── web.php                           # Route terstruktur dengan Group Middleware & Prefix
+app/
+├── Console/Commands/          # pengguna:buat-admin, berkas:pindahkan-ke-privat, surat:lengkapi-arsip
+├── Http/
+│   ├── Controllers/
+│   │   ├── Auth/              # Login, Register, Profile
+│   │   ├── Portal/            # Halaman publik (beranda, berita, tracking, ...)
+│   │   ├── Warga/             # Dashboard, Permohonan, Pengaduan, Peminjaman, Kegiatan
+│   │   ├── Petugas/           # Dashboard, Permohonan, Pengaduan, Peminjaman+Inventaris, Kegiatan
+│   │   ├── RtRw/              # Dashboard (verifikasi pengantar, pengaduan, data warga wilayah)
+│   │   ├── Lurah/             # Dashboard, Permohonan (persetujuan)
+│   │   ├── Admin/             # Dashboard, User, Layanan, Berita, Wilayah, Referensi, Pengaturan, AuditLog, Laporan
+│   │   ├── BerkasController.php        # unduhan berkas pribadi terotorisasi
+│   │   ├── SuratResmiController.php    # cetak surat resmi, tanda terima, verifikasi publik (QR)
+│   │   └── NotifikasiController.php
+│   └── Middleware/CheckRole.php
+├── Models/                    # 28 model Eloquent
+├── Rules/Turnstile.php        # validasi CAPTCHA Cloudflare
+└── Support/                   # HtmlBersih (sanitasi HTML), Wilayah (pembakuan nomor RT/RW)
+database/{migrations,seeders}/
+resources/views/               # layouts/, components/, portal/, warga/, petugas/, rtrw/, lurah/, admin/, surat/, auth/
+routes/web.php
+tests/Feature/{Keamanan,Alur}/ # 100+ tes otomatis
 ```
 
 ---
 
-### 4. RANCANGAN STRUKTUR DATABASE MYSQL (BAHASA INDONESIA & STANDAR)
+## 3. Peran dan cakupan akses
 
-Tabel umum sistem menggunakan nama standar (`users`, `roles`), sedangkan tabel domain kelurahan menggunakan bahasa Indonesia yang representatif:
+| Peran (`m_roles.nama_role`) | Area | Pembatasan |
+|---|---|---|
+| `warga` | `/warga/*` | Hanya data miliknya sendiri |
+| `rt_rw` | `/rt-rw/*` | Ketua RT: warga RT dan RW-nya. Ketua RW: seluruh warga di RW-nya. Wajib memiliki data RW; di luar cakupan dijawab 404 |
+| `petugas` | `/petugas/*`, laporan | Semua antrean kelurahan |
+| `lurah` | `/lurah/*`, laporan | Permohonan yang memerlukan persetujuan |
+| `admin` | `/admin/*` | Seluruh pengaturan sistem. Tidak dapat mengubah peran atau menonaktifkan diri sendiri maupun admin aktif terakhir |
 
-```mermaid
-erDiagram
-    ROLES ||--o{ USERS : "memiliki"
-    USERS ||--o{ PERMOHONAN_LAYANAN : "mengajukan"
-    USERS ||--o{ PEMINJAMAN_INVENTARIS : "meminjam"
-    USERS ||--o{ PENGADUAN_MASYARAKAT : "melaporkan"
-    
-    JENIS_LAYANAN ||--o{ SYARAT_LAYANAN : "memerlukan"
-    JENIS_LAYANAN ||--o{ PERMOHONAN_LAYANAN : "diklasifikasikan"
-    
-    PERMOHONAN_LAYANAN ||--o{ DOKUMEN_PERMOHONAN : "melampirkan"
-    PERMOHONAN_LAYANAN ||--o{ RIWAYAT_STATUS_PERMOHONAN : "mencatat"
-    
-    BARANG_INVENTARIS ||--o{ PEMINJAMAN_INVENTARIS : "dipinjam"
-    
-    PENGADUAN_MASYARAKAT ||--o{ TINDAK_LANJUT_PENGADUAN : "memiliki"
+Akses ditentukan oleh peran pada rute (`role:...`). Matriks "hak akses" di basis data (`c_hak_akses`, `c_role_hak_akses`) tidak dipakai sebagai penentu dan tidak lagi ditampilkan di panel admin.
+
+---
+
+## 4. Alur bisnis
+
+### 4.1 Permohonan surat
+
+```text
+Warga mengajukan (status Diajukan)
+   │
+   ├─ layanan perlu pengantar RT/RW?
+   │     ya  → Menunggu Verifikasi RT → (Ketua RT setuju) → Menunggu Verifikasi RW → (Ketua RW sahkan) → Disetujui RT & RW
+   │              └ tolak → status "Perlu Perbaikan", pengantar "Ditolak RT/RW"
+   │     tidak → pengantar "Tidak Diperlukan"
+   ▼
+Petugas memeriksa berkas (setiap dokumen Valid / Tidak Valid)
+   │   selama pengantar belum tuntas, petugas hanya boleh: Perlu Perbaikan atau Ditolak
+   ├─ Perlu Perbaikan → warga mengunggah ulang berkas yang tidak valid → kembali ke Diajukan
+   ▼
+Diverifikasi
+   ├─ layanan perlu persetujuan Lurah → Menunggu Persetujuan Lurah → Disetujui / Ditolak (oleh Lurah)
+   └─ tidak                                       → Disetujui / Diproses
+   ▼
+Selesai  → arsip surat diterbitkan SEKALI: nomor resmi urut per tahun (470/0004-SKCK/KEL.PJ/2026) + kode verifikasi 16 karakter + QR
 ```
 
-#### Rincian Tabel Utama:
-1. **`roles`**: `id`, `nama_role` (`admin`, `petugas`, `warga`), `deskripsi`, `timestamps`.
-2. **`users`**: `id`, `role_id` (FK), `nik` (16 digit, unique), `name`, `email` (unique), `no_hp`, `alamat`, `rt`, `rw`, `password`, `foto_profil`, `is_aktif`, `timestamps`.
-3. **`jenis_layanan`**: `id`, `kode_layanan`, `nama_layanan`, `deskripsi`, `estimasi_hari`, `biaya` (0/Gratis), `icon`, `is_aktif`, `timestamps`.
-4. **`syarat_layanan`**: `id`, `jenis_layanan_id` (FK), `nama_syarat`, `keterangan`, `is_wajib`, `tipe_file`, `timestamps`.
-5. **`permohonan_layanan`**: `id`, `nomor_tiket` (Unique, e.g. `SRV-202610-0001`), `user_id` (FK), `jenis_layanan_id` (FK), `catatan_pemohon`, `status` (`Diajukan`, `Perlu Perbaikan`, `Diverifikasi`, `Diproses`, `Selesai`, `Ditolak`), `catatan_petugas`, `petugas_id` (FK nullable), `tanggal_selesai`, `timestamps`.
-6. **`dokumen_permohonan`**: `id`, `permohonan_layanan_id` (FK), `syarat_layanan_id` (FK), `nama_file_asli`, `path_file`, `ukuran_file`, `status_validasi` (`Menunggu`, `Valid`, `Tidak Valid`), `timestamps`.
-7. **`riwayat_status_permohonan`**: `id`, `permohonan_layanan_id` (FK), `user_id` (FK penindak), `status_sebelumnya`, `status_baru`, `keterangan`, `timestamps`.
-8. **`barang_inventaris`**: `id`, `kode_barang`, `nama_barang`, `kategori`, `jumlah_total`, `jumlah_tersedia`, `kondisi` (`Baik`, `Rusak Ringan`, `Rusak Berat`), `foto_barang`, `lokasi_penyimpanan`, `dapat_dipinjam` (boolean), `timestamps`.
-9. **`peminjaman_inventaris`**: `id`, `nomor_peminjaman` (e.g. `PINJAM-202610-0001`), `user_id` (FK peminjam), `barang_inventaris_id` (FK), `jumlah_pinjam`, `tujuan_peminjaman`, `tanggal_mulai`, `tanggal_selesai_rencana`, `tanggal_kembali_aktual`, `status` (`Diajukan`, `Disetujui`, `Ditolak`, `Sedang Dipinjam`, `Dikembalikan`), `kondisi_sebelum`, `kondisi_sesudah`, `catatan_petugas`, `timestamps`.
-10. **`pengaduan_masyarakat`**: `id`, `nomor_pengaduan` (e.g. `ADU-202610-0001`), `user_id` (FK pelapor), `judul_pengaduan`, `kategori` (`Infrastruktur`, `Kebersihan`, `Ketertiban`, `Pelayanan`, `Lainnya`), `isi_laporan`, `lokasi_kejadian`, `foto_lampiran`, `status` (`Diajukan`, `Diverifikasi`, `Ditindaklanjuti`, `Diteruskan ke Instansi Terkait`, `Selesai`, `Ditolak`), `is_anonim` (boolean), `timestamps`.
-11. **`tindak_lanjut_pengaduan`**: `id`, `pengaduan_masyarakat_id` (FK), `petugas_id` (FK), `tindakan`, `keterangan`, `foto_bukti_tindak_lanjut`, `timestamps`.
+Aturan penting:
+- Arsip surat dibuat saat status menjadi **Selesai**, bukan saat halaman dibuka. Kode QR tidak pernah berganti.
+- Surat resmi hanya dapat dicetak setelah **Selesai**.
+- Keputusan Lurah disimpan di kolom sendiri (`catatan_lurah`, `diputuskan_lurah_oleh`, `tanggal_keputusan_lurah`).
+- Perubahan status dicek ulang di dalam transaksi berkunci agar dua petugas tidak saling menimpa.
+- Verifikasi publik: `/verifikasi-surat/{kode}` (hasil pindai QR) dan `/tracking`.
+
+### 4.2 Pengaduan
+
+`Diajukan → Diverifikasi → Ditindaklanjuti / Diteruskan ke Instansi Terkait → Selesai` (atau `Ditolak` dari Diajukan/Diverifikasi). Setiap tindak lanjut mencatat tindakan, keterangan, dan foto bukti. Pelapor dapat memilih anonim; titik lokasi ditandai di peta. Pengurus RT/RW melihat pengaduan dari warga di wilayahnya.
+
+### 4.3 Peminjaman fasilitas
+
+`Diajukan → Disetujui → Sedang Dipinjam → Dikembalikan` (atau `Ditolak`).
+- **Jadwal** dicek per tanggal terhadap **jumlah total unit** (bukan stok hari ini), di dalam transaksi yang mengunci baris barang. Barang yang terlambat dikembalikan tetap dihitung terpakai.
+- **Stok fisik** (`jumlah_tersedia`) berkurang saat barang **diserahkan** (Sedang Dipinjam) dan bertambah saat **dikembalikan**. Nilainya selalu di antara 0 dan jumlah total.
+- Warga dapat membatalkan selama barang belum diserahkan; pembatalan tercatat sebagai `Ditolak` dengan catatan.
 
 ---
 
-### 5. DESAIN SISTEM & PALET VISUAL (PORIS JAYA BRANDING)
+## 5. Database
 
-* **Warna Utama (Primary Navy/Blue):** `#1E3A8A` (Tailwind `blue-900` / `indigo-950`) — Menyimbolkan ketegasan, profesionalisme pemerintahan kelurahan.
-* **Warna Aksen (Teal/Emerald):** `#0D9488` (Tailwind `teal-600` / `emerald-600`) — Menyimbolkan pelayanan publik yang ramah dan segar.
-* **Warna Netral & Latar:** `#F8FAFC` (Slate 50) dengan kartu putih bersih (`#FFFFFF`) dan border halus (`#E2E8F0`).
-* **Typography:** `Plus Jakarta Sans` / `Inter` dari Google Fonts untuk kenyamanan membaca data formulir dan tabel administrasi.
+Awalan tabel: `c_` konfigurasi, `m_` master, `t_` transaksi.
 
----
+| Kelompok | Tabel |
+|---|---|
+| Konfigurasi | `c_pengaturan_kelurahan`, `c_hak_akses`, `c_role_hak_akses` (tidak dipakai sebagai penentu akses) |
+| Master | `m_roles`, `m_users`, `m_wilayah_rw`, `m_wilayah_rt`, `m_jenis_layanan`, `m_syarat_layanan`, `m_jenis_dokumen`, `m_barang_inventaris` (soft delete), `m_kategori_pengaduan`, `m_kategori_inventaris`, `m_kategori_kegiatan`, `m_kategori_berita` |
+| Transaksi | `t_permohonan_layanan`, `t_dokumen_permohonan`, `t_riwayat_status_permohonan`, `t_arsip_surat_keluar`, `t_peminjaman_inventaris`, `t_riwayat_status_peminjaman`, `t_pengaduan_masyarakat`, `t_tindak_lanjut_pengaduan`, `t_dokumen_pengaduan`, `t_berita_kelurahan`, `t_kegiatan_masyarakat`, `t_audit_logs`, `t_notifikasi` |
 
-### 6. ROADMAP & URUTAN IMPLEMENTASI
-
-[Tahap 1] SELESAI: Setup Fondasi & Konfigurasi Inti
-   ├── [✓] 1.1 Konfigurasi MySQL (.env), npm install, Tailwind CSS v4 & Vite
-   ├── [✓] 1.2 Migrasi 11 Tabel Domain Kelurahan & Seeder Akun Default
-   ├── [✓] 1.3 Autentikasi Multi-role (Admin, Petugas, Warga) & Middleware CheckRole
-   └── [✓] 1.4 Base Layout Modular dengan Identitas Resmi Kota Tangerang (Navbar, Sidebar, Footer)
-   │
-   ▼
-[Tahap 2] SELESAI: Portal Publik & Modul Pelayanan Surat Terpadu
-   ├── [✓] 2.1 Portal Publik (Beranda, Profil Visi Misi, Berita, Pengumuman, Galeri, Tracking)
-   ├── [✓] 2.2 Alur Lengkap Warga (Katalog Surat, Form Dinamis Upload Persyaratan, Riwayat, Stepper Timeline, Cetak Tanda Terima)
-   └── [✓] 2.3 Meja Kerja Petugas Kelurahan (Antrean FIFO/LIFO, Validasi Berkas Valid/Tidak Valid, Transisi Status Berjenjang, Audit Log Riwayat)
-   │
-   ▼
-[Tahap 3] SELESAI: Modul Pengaduan Masyarakat (Aspirasi Warga & Lapangan)
-   ├── [✓] 3.1 Formulir Pengaduan Warga (Kategori, Lokasi/RT RW, Deskripsi, Upload Foto Bukti)
-   ├── [✓] 3.2 Halaman Riwayat & Pelacakan Aduan Warga
-   └── [✓] 3.3 Meja Petugas: Penanganan & Tindak Lanjut Pengaduan Kelurahan (+ Foto Bukti Lapangan)
-   │
-   ▼
-[Tahap 4] SELESAI: Modul Peminjaman Fasilitas & Inventaris Kelurahan
-   ├── [✓] 4.1 Katalog & Ketersediaan Barang Inventaris Publik & Warga
-   ├── [✓] 4.2 Alur Pengajuan Peminjaman oleh Warga & Otomasi Cek Kuota
-   └── [✓] 4.3 Persetujuan & Manajemen Kondisi Barang oleh Petugas + Cetak Bukti Peminjaman
-   │
-   ▼
-[Tahap 5] SELESAI: Modul Administrator, Analitik Eksekutif, & Rekapitulasi Laporan Cetak
-   ├── [✓] 5.1 Dashboard Eksekutif Administrator & Quick Hubs
-   ├── [✓] 5.2 Manajemen Pengguna & Petugas (Filter Role, Search, Tambah Petugas, Reset Password, Status)
-   ├── [✓] 5.3 Master Layanan Surat & Persyaratan Berkas (Toggle Aktif, Edit Hari/Biaya, Tambah/Hapus Syarat)
-   ├── [✓] 5.4 Pusat Laporan & Rekapitulasi Eksekutif Siap Cetak (Kop Surat Resmi, Surat, Pengaduan, Inventaris, Tanda Tangan Lurah)
-   ├── [✓] 5.5 CMS Berita & Pengumuman Portal Publik (Tulis, Publikasi, Baca Detail Berita)
-   └── [✓] 5.6 Pengaturan Profil Resmi Kelurahan (Nama Lurah, NIP, Alamat, Kontak, Jam Layanan)
+Ketentuan:
+- **Status** disimpan sebagai teks. Kelompok status yang sering dipakai statistik dipusatkan sebagai konstanta model: `PermohonanLayanan::STATUS_DALAM_PROSES`, `STATUS_ANTREAN_PETUGAS`; `PengaduanMasyarakat::STATUS_DALAM_PROSES`; `PeminjamanInventaris::STATUS_MENGIKAT_JADWAL`.
+- **Kategori** (pengaduan, berita, kegiatan, inventaris) bersumber dari tabel master yang dikelola admin; daftar bawaan hanya dipakai bila tabel kosong.
+- **Nomor RT/RW** dibandingkan sebagai angka dan disimpan tiga digit (`005`) lewat `App\Support\Wilayah`.
+- **Waktu** disimpan menurut zona waktu aplikasi (WIB). Migrasi `2026_11_20_110000` menggeser data lama dari UTC; hanya menyentuh tabel aplikasi (awalan `c_`, `m_`, `t_`) pada database yang sedang dipakai.
+- **Nomor surat** memakai kolom `tahun_surat` dan `nomor_urut` (unik per tahun).
 
 ---
 
-### 7. REKOMENDASI IMPLEMENTASI PERTAMA
+## 6. Berkas dan penyimpanan
 
-**Pertanyaan:** *Apakah setup database dulu, atau buat halaman portal/landing page dulu?*
+| Jenis | Lokasi | Akses |
+|---|---|---|
+| KTP/KK dan dokumen persyaratan, foto pengaduan, bukti tindak lanjut | `storage/app/private` | Hanya lewat `BerkasController` (`/berkas/...`): pemilik, admin/petugas/lurah, dan pengurus RT/RW yang berwenang |
+| Gambar berita, kegiatan, barang | `storage/app/public` | Publik (`/storage/...`) |
 
-**Rekomendasi Terbaik:**
-Langkah pertama yang paling kokoh dan benar secara arsitektur Laravel adalah **Setup Fondasi Database MySQL + NPM Assets (Tahap 1.1 & 1.2)**:
-1. Menghubungkan `.env` ke MySQL XAMPP (Database: `kelurahan_poris_jaya`).
-2. Menjalankan `npm install` agar Tailwind CSS & Vite siap menyusun UI portal dan dashboard secara presisi tanpa kendala styling.
-3. Menjalankan migrasi tabel master (`roles`, `users`, `jenis_layanan`, dll.) beserta seeder akun default (`admin@porisjaya.go.id`, `petugas@porisjaya.go.id`, `warga@porisjaya.go.id`).
+Berkas lama yang masih di folder publik dipindahkan dengan `php artisan berkas:pindahkan-ke-privat`.
 
-Setelah fondasi database dan assets aktif (hanya butuh 1 langkah terukur), kita langsung membangun **Halaman Portal Publik Kelurahan Poris Jaya** yang terintegrasi dinamis dengan data layanan dan sistem autentikasi.
+---
+
+## 7. Keamanan
+
+- Otorisasi per peran dan pembatasan wilayah RT/RW (data di luar cakupan dijawab 404).
+- Pembatasan percobaan: login 5/menit per email+IP, pendaftaran 5/menit, pencarian publik 30/menit.
+- CAPTCHA Cloudflare Turnstile (opsional; diwajibkan bila kunci diisi).
+- Isi berita dibersihkan dengan daftar putih tag (`App\Support\HtmlBersih`) saat disimpan dan saat ditampilkan.
+- Manajemen pengguna: kata sandi minimal 8 karakter berisi huruf dan angka; NIK 16 digit; pengguna yang memiliki riwayat layanan tidak dapat dihapus permanen (dinonaktifkan saja); semua aksi tercatat di `t_audit_logs`.
+- Akun demo berkata sandi bawaan tidak dibuat di lingkungan `production`.
+- Ekstensi berkas unggahan ditentukan dari isi berkas, bukan nama dari klien.
+
+---
+
+## 8. Pengujian
+
+`php artisan test` — tes memakai SQLite di memori. Berkas tes di `tests/Feature/`:
+
+| Folder/berkas | Isi |
+|---|---|
+| `Keamanan/` | Akses RT/RW, berkas privat, pembatasan percobaan, sanitasi berita, manajemen pengguna, akun demo, profil wilayah |
+| `Alur/AlurPermohonanTest` | Pengantar RT/RW sebagai syarat, perbaikan berkas, arsip surat dan QR, keputusan Lurah |
+| `Alur/PeminjamanTest` | Jadwal, stok fisik, pembatalan |
+| `Alur/RegistrasiWargaTest`, `PengaduanDanAdminTest`, `StatistikStatusTest`, `PerapianSistemTest` | Pendaftaran, alur pengaduan, admin, statistik, kategori, notifikasi |
+| `Alur/HalamanPerPeranTest` | Membuka seluruh halaman utama tiap peran dengan data nyata |
+| `ZonaWaktuTest` | Zona waktu WIB dan migrasi pergeseran |
+
+---
+
+## 9. Batasan yang diketahui dan rencana
+
+- Notifikasi hanya di dalam aplikasi (belum email/WhatsApp); belum ada fitur lupa kata sandi mandiri (pemulihan lewat loket kelurahan).
+- Matriks hak akses di basis data belum menjadi penentu akses (akses ditentukan peran). Jika kelak diperlukan, perlu pemasangan pemeriksaan izin di setiap aksi.
+- Verifikasi pengantar bersifat ketat RT → RW; RT tanpa akun Ketua RT tidak dapat disahkan RW.
+- Tampilan antarmuka sedang menunggu perombakan terencana (konsistensi komponen, ukuran huruf, bahasa) dan akan dikerjakan terpisah dari logika sistem.

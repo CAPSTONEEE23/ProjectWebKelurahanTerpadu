@@ -38,7 +38,7 @@ class PeminjamanController extends Controller
         $query = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas']);
 
         if ($status === 'aktif') {
-            $query->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam']);
+            $query->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL);
         } elseif ($status !== 'semua') {
             $query->where('status', $status);
         }
@@ -69,7 +69,7 @@ class PeminjamanController extends Controller
 
         $counts = [
             'semua'           => PeminjamanInventaris::count(),
-            'aktif'           => PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count(),
+            'aktif'           => PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)->count(),
             'Diajukan'        => PeminjamanInventaris::where('status', 'Diajukan')->count(),
             'Disetujui'       => PeminjamanInventaris::where('status', 'Disetujui')->count(),
             'Sedang Dipinjam' => PeminjamanInventaris::where('status', 'Sedang Dipinjam')->count(),
@@ -327,7 +327,7 @@ class PeminjamanController extends Controller
 
         // Periksa apakah masih ada transaksi peminjaman aktif
         $hasActiveLoans = PeminjamanInventaris::where('barang_inventaris_id', $barang->id)
-            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
             ->exists();
 
         if ($hasActiveLoans) {

@@ -33,7 +33,7 @@ class DashboardController extends Controller
             ->get();
 
         $antreanPeminjaman = PeminjamanInventaris::with(['peminjam', 'barang'])
-            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
             ->latest()
             ->take(6)
             ->get();

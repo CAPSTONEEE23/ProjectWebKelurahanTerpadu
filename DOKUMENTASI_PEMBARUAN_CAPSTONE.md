@@ -127,4 +127,36 @@ Seluruh 7 Modul Capstone telah selesai diimplementasikan dengan penyelarasan keb
    * Komponen lonceng notifikasi *in-app* di bilah atas (*topbar*) untuk Warga, Petugas, Lurah, dan Admin.
    * Fitur rekapitulasi laporan dan cetak/simpan PDF ber-Kop Resmi Kelurahan Poris Jaya yang dapat diakses oleh Admin, Lurah, dan Petugas.
 
+---
 
+### 7. PEMBARUAN STABILISASI & KEAMANAN (NOVEMBER 2026)
+
+Setelah ketujuh modul selesai, dilakukan peninjauan menyeluruh dan perbaikan bertahap. Catatan: sistem kini memiliki **5 peran** (Admin, Petugas, Lurah, **Pengurus RT/RW**, Warga); peran RT/RW ditambahkan setelah bagian 6 di atas ditulis. Seluruh perbaikan diuji dengan tes otomatis (`php artisan test`).
+
+#### 7.1 Keamanan
+| Temuan | Perbaikan |
+|---|---|
+| Pengurus RT/RW dapat membuka dan memutuskan permohonan warga wilayah lain | Pembatasan cakupan wilayah (RT/RW, nomor dibandingkan sebagai angka); di luar cakupan dijawab 404; akun tanpa data RW ditolak |
+| Keputusan RW dapat melompati RT dan menimpa permohonan yang sudah selesai | Urutan RT → RW dipaksa; keputusan dicek ulang dalam transaksi berkunci |
+| Berkas KTP/KK dan foto pengaduan dapat diunduh siapa pun yang tahu alamatnya | Penyimpanan privat dan unduhan terotorisasi (`/berkas/...`); perintah `berkas:pindahkan-ke-privat` untuk berkas lama |
+| Tanpa pembatasan percobaan login | Pembatasan login, pendaftaran, dan pencarian publik |
+| Isi berita ditampilkan sebagai HTML mentah (XSS) | Sanitasi daftar putih saat simpan dan saat tampil |
+| Admin dapat mengunci diri sendiri; pengguna berriwayat dapat dihapus berantai | Perlindungan diri sendiri dan admin aktif terakhir; hapus permanen ditolak bila ada riwayat; kata sandi kuat; log audit |
+| Akun demo berkata sandi lemah ikut terbuat di produksi | Dilewati di `production`; perintah `pengguna:buat-admin` |
+| Warga/pengurus dapat mengubah RT/RW sendiri | Pengurus tidak dapat mengubah; warga hanya memilih wilayah terdaftar |
+
+#### 7.2 Alur bisnis
+- Pengantar RT/RW menjadi syarat sebelum petugas memproses; petugas tetap dapat mengembalikan atau menolak.
+- Warga dapat **mengunggah ulang berkas** pada status "Perlu Perbaikan" (sebelumnya alur berhenti di sana).
+- **Arsip surat** diterbitkan satu kali saat Selesai; kode QR tidak berganti; nomor surat berurutan per tahun (bukan berdasar ID); surat resmi hanya dicetak setelah Selesai.
+- **Keputusan Lurah** disimpan di kolom sendiri sehingga catatan petugas tidak tertimpa.
+- **Peminjaman:** bentrok jadwal dicek per tanggal terhadap total unit dalam transaksi berkunci; stok fisik berkurang saat diserahkan; warga dapat membatalkan sebelum penyerahan.
+- Pendaftaran memvalidasi RT/RW terhadap data master; perhitungan laporan dan dashboard disesuaikan dengan status yang benar-benar ada.
+
+#### 7.3 Perapian
+- Zona waktu aplikasi menjadi **WIB** (migrasi menggeser data lama +7 jam).
+- Daftar kategori pengaduan/berita bersumber dari tabel master yang dikelola admin.
+- Cakupan pengaduan RT/RW ditentukan dari wilayah pelapor (bukan pencocokan teks lokasi).
+- Validasi ubah kegiatan disamakan dengan tambah kegiatan; notifikasi massal dikirim dengan satu penyimpanan; hitungan dashboard digabung.
+- Matriks hak akses RBAC (yang tidak berpengaruh pada akses) disembunyikan dari panel admin.
+- `README.md` dan `DOKUMENTASI_PROYEK.md` ditulis ulang sesuai kondisi sistem.

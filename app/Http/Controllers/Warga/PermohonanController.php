@@ -58,14 +58,15 @@ class PermohonanController extends Controller
 
         $permohonanList = $query->latest()->paginate(10)->withQueryString();
 
-        // Statistik ringkas untuk tab filter (sinkron 100% dengan query filter)
+        // Statistik ringkas untuk tab filter: satu kueri pengelompokan.
+        $perStatus = PermohonanLayanan::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
         $counts = [
-            'semua'     => PermohonanLayanan::where('user_id', $userId)->count(),
-            'Diajukan'  => PermohonanLayanan::where('user_id', $userId)->where('status', 'Diajukan')->count(),
-            'Diproses'  => PermohonanLayanan::where('user_id', $userId)->whereIn('status', $statusDiproses)->count(),
-            'Selesai'   => PermohonanLayanan::where('user_id', $userId)->where('status', 'Selesai')->count(),
-            'Perbaikan' => PermohonanLayanan::where('user_id', $userId)->where('status', 'Perlu Perbaikan')->count(),
-            'Ditolak'   => PermohonanLayanan::where('user_id', $userId)->where('status', 'Ditolak')->count(),
+            'semua'     => (int) $perStatus->sum(),
+            'Diajukan'  => (int) ($perStatus['Diajukan'] ?? 0),
+            'Diproses'  => (int) collect($statusDiproses)->sum(fn ($s) => $perStatus[$s] ?? 0),
+            'Selesai'   => (int) ($perStatus['Selesai'] ?? 0),
+            'Perbaikan' => (int) ($perStatus['Perlu Perbaikan'] ?? 0),
+            'Ditolak'   => (int) ($perStatus['Ditolak'] ?? 0),
         ];
 
         return view('warga.permohonan.index', compact('permohonanList', 'statusFilter', 'search', 'counts'));
@@ -230,16 +231,13 @@ class PermohonanController extends Controller
             );
 
             // Notifikasi untuk Petugas
-            $petugasList = User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->get();
-            foreach ($petugasList as $ptg) {
-                Notifikasi::kirim(
-                    $ptg->id,
-                    "Permohonan Surat Baru #{$permohonan->nomor_tiket}",
-                    "Permohonan {$layanan->nama_layanan} baru dari " . Auth::user()->name . " menunggu verifikasi.",
-                    route('petugas.permohonan.show', $permohonan->nomor_tiket),
-                    'pelayanan'
-                );
-            }
+            Notifikasi::kirimKePeran(
+                'petugas',
+                "Permohonan Surat Baru #{$permohonan->nomor_tiket}",
+                "Permohonan {$layanan->nama_layanan} baru dari " . Auth::user()->name . " menunggu verifikasi.",
+                route('petugas.permohonan.show', $permohonan->nomor_tiket),
+                'pelayanan'
+            );
 
             return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)
                 ->with('success', "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Petugas kami akan segera memverifikasi berkas Anda.");
@@ -367,15 +365,13 @@ class PermohonanController extends Controller
 
         AuditLog::catat("Perbaikan Berkas #{$permohonan->nomor_tiket}", 'Pelayanan', 'Pemohon mengirim perbaikan berkas permohonan.');
 
-        foreach (User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->pluck('id') as $petugasId) {
-            Notifikasi::kirim(
-                $petugasId,
-                "Perbaikan Berkas #{$permohonan->nomor_tiket}",
-                'Pemohon telah mengirim perbaikan berkas dan permohonan kembali menunggu pemeriksaan.',
-                route('petugas.permohonan.show', $permohonan->nomor_tiket),
-                'pelayanan'
-            );
-        }
+        Notifikasi::kirimKePeran(
+            'petugas',
+            "Perbaikan Berkas #{$permohonan->nomor_tiket}",
+            'Pemohon telah mengirim perbaikan berkas dan permohonan kembali menunggu pemeriksaan.',
+            route('petugas.permohonan.show', $permohonan->nomor_tiket),
+            'pelayanan'
+        );
 
         $pesan = $ulangDariRt
             ? 'Perbaikan berhasil dikirim. Permohonan Anda akan diperiksa kembali oleh Ketua RT, lalu Ketua RW.'

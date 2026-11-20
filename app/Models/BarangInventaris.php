@@ -50,6 +50,11 @@ class BarangInventaris extends Model
     protected static function booted(): void
     {
         static::saving(function (BarangInventaris $barang) {
+            // Stok tersedia tidak boleh negatif atau melebihi jumlah unit yang dimiliki.
+            if ($barang->jumlah_total !== null && $barang->jumlah_tersedia !== null) {
+                $barang->jumlah_tersedia = max(0, min((int) $barang->jumlah_tersedia, (int) $barang->jumlah_total));
+            }
+
             try {
                 if (!empty($barang->kategori) && empty($barang->kategori_inventaris_id)) {
                     $kat = KategoriInventaris::where('nama_kategori', $barang->kategori)->first();

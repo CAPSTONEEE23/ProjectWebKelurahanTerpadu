@@ -56,11 +56,11 @@ class KegiatanController extends Controller
     }
 
     /**
-     * Simpan agenda kegiatan baru.
+     * Aturan validasi bersama untuk tambah dan ubah kegiatan (agar keduanya selalu sama ketat).
      */
-    public function store(Request $request)
+    protected function aturanKegiatan(): array
     {
-        $validated = $request->validate([
+        return [
             'nama_kegiatan'        => 'required|string|max:200',
             'kategori_kegiatan_id' => 'nullable|exists:m_kategori_kegiatan,id',
             'deskripsi'            => 'required|string|min:10',
@@ -71,16 +71,31 @@ class KegiatanController extends Controller
             'penyelenggara'        => 'required|string|max:150',
             'foto_kegiatan'        => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
             'is_publikasi'         => 'boolean',
-        ], [
+        ];
+    }
+
+    protected function pesanKegiatan(): array
+    {
+        return [
             'nama_kegiatan.required'    => 'Nama kegiatan wajib diisi.',
             'deskripsi.required'        => 'Uraian atau deskripsi kegiatan wajib diisi.',
             'tanggal_kegiatan.required' => 'Tanggal pelaksanaan kegiatan wajib diisi.',
+            'waktu_mulai.date_format'   => 'Format waktu mulai tidak valid. Gunakan format jam:menit, contoh 08:00.',
+            'waktu_selesai.date_format' => 'Format waktu selesai tidak valid. Gunakan format jam:menit, contoh 12:00.',
             'lokasi.required'           => 'Lokasi kegiatan wajib dicantumkan.',
             'penyelenggara.required'    => 'Penyelenggara / penanggung jawab wajib dicantumkan.',
             'foto_kegiatan.image'       => 'Foto banner kegiatan harus berupa gambar.',
             'foto_kegiatan.max'         => 'Ukuran foto maksimal 3 MB.',
             'waktu_selesai.after'       => 'Waktu selesai harus lebih akhir dari waktu mulai.',
-        ]);
+        ];
+    }
+
+    /**
+     * Simpan agenda kegiatan baru.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate($this->aturanKegiatan(), $this->pesanKegiatan());
 
         $fotoPath = null;
         if ($request->hasFile('foto_kegiatan')) {
@@ -144,18 +159,7 @@ class KegiatanController extends Controller
     {
         $kegiatan = KegiatanMasyarakat::findOrFail($id);
 
-        $validated = $request->validate([
-            'nama_kegiatan'        => 'required|string|max:200',
-            'kategori_kegiatan_id' => 'nullable|exists:m_kategori_kegiatan,id',
-            'deskripsi'            => 'required|string|min:10',
-            'tanggal_kegiatan'     => 'required|date',
-            'waktu_mulai'          => 'nullable',
-            'waktu_selesai'        => 'nullable',
-            'lokasi'               => 'required|string|max:255',
-            'penyelenggara'        => 'required|string|max:150',
-            'foto_kegiatan'        => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
-            'is_publikasi'         => 'boolean',
-        ]);
+        $validated = $request->validate($this->aturanKegiatan(), $this->pesanKegiatan());
 
         if ($request->hasFile('foto_kegiatan')) {
             if ($kegiatan->foto_kegiatan && Storage::disk('public')->exists($kegiatan->foto_kegiatan)) {

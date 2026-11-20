@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\DokumenPengaduan;
 use App\Models\Notifikasi;
+use App\Models\KategoriPengaduan;
 use App\Models\PengaduanMasyarakat;
 use App\Models\TindakLanjutPengaduan;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class PengaduanController extends Controller
         $query = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut']);
 
         if ($status === 'aktif') {
-            $query->whereIn('status', ['Diajukan', 'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait']);
+            $query->whereIn('status', ['Diajukan', ...PengaduanMasyarakat::STATUS_DALAM_PROSES]);
         } elseif ($status !== 'semua') {
             $query->where('status', $status);
         }
@@ -68,14 +69,7 @@ class PengaduanController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $kategoriList = [
-            'Infrastruktur',
-            'Kebersihan & Lingkungan',
-            'Ketertiban & Keamanan',
-            'Pelayanan Administrasi',
-            'Sosial & Kemasyarakatan',
-            'Lainnya',
-        ];
+        $kategoriList = KategoriPengaduan::daftarNamaUntukFilter();
 
         return view('petugas.pengaduan.index', compact(
             'pengaduanList', 'status', 'kategori', 'search', 'counts', 'kategoriList'
@@ -233,14 +227,7 @@ class PengaduanController extends Controller
             }
         }
 
-        $kategoriList = [
-            'Infrastruktur',
-            'Kebersihan & Lingkungan',
-            'Ketertiban & Keamanan',
-            'Pelayanan Administrasi',
-            'Sosial & Kemasyarakatan',
-            'Lainnya',
-        ];
+        $kategoriList = KategoriPengaduan::daftarNamaUntukFilter();
 
         $statusList = [
             'Diajukan',

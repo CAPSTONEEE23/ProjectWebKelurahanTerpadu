@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Warga;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\DokumenPengaduan;
+use App\Models\KategoriPengaduan;
 use App\Models\Notifikasi;
 use App\Models\PengaduanMasyarakat;
 use Illuminate\Http\Request;
@@ -17,14 +18,8 @@ class PengaduanController extends Controller
     /**
      * Daftar kategori resmi pengaduan sesuai enum database.
      */
-    public const KATEGORI = [
-        'Infrastruktur',
-        'Kebersihan & Lingkungan',
-        'Ketertiban & Keamanan',
-        'Pelayanan Administrasi',
-        'Sosial & Kemasyarakatan',
-        'Lainnya',
-    ];
+    /** @deprecated Gunakan KategoriPengaduan::daftarNama(); dipertahankan agar kode lama tetap berjalan. */
+    public const KATEGORI = KategoriPengaduan::BAWAAN;
 
     /**
      * Menampilkan riwayat seluruh pengaduan milik warga yang login.
@@ -82,8 +77,7 @@ class PengaduanController extends Controller
      */
     public function create()
     {
-        $masterKategori = \App\Models\KategoriPengaduan::where('is_aktif', true)->orderBy('id')->pluck('nama_kategori')->toArray();
-        $kategoriList = !empty($masterKategori) ? $masterKategori : self::KATEGORI;
+        $kategoriList = KategoriPengaduan::daftarNama();
         $user = Auth::user();
 
         return view('warga.pengaduan.create', compact('kategoriList', 'user'));
@@ -94,8 +88,7 @@ class PengaduanController extends Controller
      */
     public function store(Request $request)
     {
-        $masterKategori = \App\Models\KategoriPengaduan::where('is_aktif', true)->pluck('nama_kategori')->toArray();
-        $allowedKategori = array_unique(array_merge(self::KATEGORI, $masterKategori));
+        $allowedKategori = KategoriPengaduan::daftarNama();
 
         $validated = $request->validate([
             'judul_pengaduan' => 'required|string|min:10|max:200',

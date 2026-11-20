@@ -15,33 +15,23 @@ class DashboardController extends Controller
     {
         $userId = Auth::id();
 
-        $totalPermohonan = PermohonanLayanan::where('user_id', $userId)->count();
-        $permohonanAktif = PermohonanLayanan::where('user_id', $userId)
-            ->whereIn('status', [
-                'Diajukan',
-                'Perlu Perbaikan',
-                'Diverifikasi',
-                'Menunggu Persetujuan Lurah',
-                'Disetujui',
-                'Diproses',
-            ])
-            ->count();
-        $permohonanRevisi = PermohonanLayanan::where('user_id', $userId)
-            ->where('status', 'Perlu Perbaikan')
-            ->count();
-        $permohonanSelesai = PermohonanLayanan::where('user_id', $userId)
-            ->where('status', 'Selesai')
-            ->count();
+        // Satu kueri pengelompokan per entitas, lalu dijumlahkan di PHP (bukan 9 kueri hitung terpisah).
+        $perStatusPermohonan = PermohonanLayanan::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
+        $perStatusPengaduan = PengaduanMasyarakat::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
+        $perStatusPeminjaman = PeminjamanInventaris::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
 
-        $totalPengaduan = PengaduanMasyarakat::where('user_id', $userId)->count();
-        $pengaduanAktif = PengaduanMasyarakat::where('user_id', $userId)
-            ->whereNotIn('status', ['Selesai', 'Ditolak'])
-            ->count();
+        $jumlah = fn ($koleksi, array $status) => (int) collect($status)->sum(fn ($s) => $koleksi[$s] ?? 0);
 
-        $totalPeminjaman = PeminjamanInventaris::where('user_id', $userId)->count();
-        $peminjamanAktif = PeminjamanInventaris::where('user_id', $userId)
-            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
-            ->count();
+        $totalPermohonan = (int) $perStatusPermohonan->sum();
+        $permohonanAktif = $jumlah($perStatusPermohonan, array_merge(PermohonanLayanan::STATUS_ANTREAN_PETUGAS, ['Menunggu Persetujuan Lurah']));
+        $permohonanRevisi = $jumlah($perStatusPermohonan, ['Perlu Perbaikan']);
+        $permohonanSelesai = $jumlah($perStatusPermohonan, ['Selesai']);
+
+        $totalPengaduan = (int) $perStatusPengaduan->sum();
+        $pengaduanAktif = $totalPengaduan - $jumlah($perStatusPengaduan, ['Selesai', 'Ditolak']);
+
+        $totalPeminjaman = (int) $perStatusPeminjaman->sum();
+        $peminjamanAktif = $jumlah($perStatusPeminjaman, PeminjamanInventaris::STATUS_MENGIKAT_JADWAL);
 
         $permohonanTerbaru = PermohonanLayanan::with(['jenisLayanan'])
             ->where('user_id', $userId)

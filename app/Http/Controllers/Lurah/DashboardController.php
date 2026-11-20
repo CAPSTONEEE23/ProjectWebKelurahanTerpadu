@@ -27,12 +27,12 @@ class DashboardController extends Controller
 
             // Statistik Pengaduan Masyarakat
             'total_pengaduan'   => PengaduanMasyarakat::count(),
-            'pengaduan_aktif'   => PengaduanMasyarakat::whereIn('status', ['Diajukan', 'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait'])->count(),
+            'pengaduan_aktif'   => PengaduanMasyarakat::whereIn('status', ['Diajukan', ...PengaduanMasyarakat::STATUS_DALAM_PROSES])->count(),
             'pengaduan_selesai' => PengaduanMasyarakat::where('status', 'Selesai')->count(),
 
             // Statistik Peminjaman Fasilitas
             'total_peminjaman'  => PeminjamanInventaris::count(),
-            'peminjaman_aktif'  => PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count(),
+            'peminjaman_aktif'  => PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)->count(),
 
             // Kegiatan Masyarakat
             'kegiatan_publik'   => KegiatanMasyarakat::where('is_publikasi', true)->count(),

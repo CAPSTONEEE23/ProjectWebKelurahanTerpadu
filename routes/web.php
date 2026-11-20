@@ -159,7 +159,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/referensi/jenis-dokumen/{dokumen}', [Admin\ReferensiController::class, 'updateJenisDokumen'])->name('referensi.dokumen.update');
     Route::delete('/referensi/jenis-dokumen/{dokumen}', [Admin\ReferensiController::class, 'destroyJenisDokumen'])->name('referensi.dokumen.destroy');
 
-    Route::put('/referensi/rbac', [Admin\ReferensiController::class, 'updateRoleHakAkses'])->name('referensi.rbac.update');
 });
 
 /*

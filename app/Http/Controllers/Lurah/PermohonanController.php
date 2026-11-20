@@ -159,16 +159,13 @@ class PermohonanController extends Controller
         );
 
         // Kirim Notifikasi ke Petugas Verifikator agar bisa segera menyelesaikan cetak surat
-        $petugasUsers = User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->get();
-        foreach ($petugasUsers as $ptg) {
-            Notifikasi::kirim(
-                $ptg->id,
-                "Berkas {$permohonan->nomor_tiket} Telah {$statusBaru} Lurah",
-                "Permohonan {$permohonan->jenisLayanan->nama_layanan} telah diputuskan oleh Lurah ({$statusBaru}). Silakan tindak lanjuti.",
-                route('petugas.permohonan.show', $permohonan->nomor_tiket),
-                'info'
-            );
-        }
+        Notifikasi::kirimKePeran(
+            'petugas',
+            "Berkas {$permohonan->nomor_tiket} Telah {$statusBaru} Lurah",
+            "Permohonan {$permohonan->jenisLayanan->nama_layanan} telah diputuskan oleh Lurah ({$statusBaru}). Silakan tindak lanjuti.",
+            route('petugas.permohonan.show', $permohonan->nomor_tiket),
+            'info'
+        );
 
         return redirect()->route('lurah.permohonan.show', $permohonan->nomor_tiket)
             ->with('success', "Keputusan Lurah untuk berkas {$permohonan->nomor_tiket} ({$statusBaru}) berhasil disimpan.");

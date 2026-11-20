@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\BarangInventaris;
 use App\Models\BeritaKelurahan;
+use App\Models\KategoriBerita;
 use App\Models\JenisLayanan;
 use App\Models\PeminjamanInventaris;
 use App\Models\PengaduanMasyarakat;
@@ -123,7 +124,9 @@ class HomeController extends Controller
         }
 
         $beritaList = $query->paginate(6)->withQueryString();
-        $kategoriList = ['Pelayanan Publik', 'Kemasyarakatan', 'Kesehatan', 'Pembangunan'];
+        // Daftar filter mengikuti kategori berita yang dikelola admin (cadangan bila tabel master kosong).
+        $kategoriList = KategoriBerita::where('is_aktif', true)->orderBy('nama_kategori')->pluck('nama_kategori')->all()
+            ?: ['Pelayanan Publik', 'Kemasyarakatan', 'Kesehatan', 'Pembangunan'];
 
         return view('portal.berita', compact('beritaList', 'kategoriList'));
     }

@@ -29,7 +29,7 @@ class PeminjamanController extends Controller
             ->where('user_id', $userId);
 
         if ($status === 'aktif') {
-            $query->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam']);
+            $query->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL);
         } elseif ($status !== 'semua' && !empty($status)) {
             $query->where('status', $status);
         }
@@ -47,20 +47,15 @@ class PeminjamanController extends Controller
 
         $peminjamanList = $query->latest()->paginate(10)->withQueryString();
 
+        $perStatus = PeminjamanInventaris::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
         $counts = [
-            'semua' => PeminjamanInventaris::where('user_id', $userId)->count(),
-            'aktif' => PeminjamanInventaris::where('user_id', $userId)
-                ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])->count(),
-            'Diajukan' => PeminjamanInventaris::where('user_id', $userId)
-                ->where('status', 'Diajukan')->count(),
-            'Disetujui' => PeminjamanInventaris::where('user_id', $userId)
-                ->where('status', 'Disetujui')->count(),
-            'Sedang Dipinjam' => PeminjamanInventaris::where('user_id', $userId)
-                ->where('status', 'Sedang Dipinjam')->count(),
-            'Dikembalikan' => PeminjamanInventaris::where('user_id', $userId)
-                ->where('status', 'Dikembalikan')->count(),
-            'Ditolak' => PeminjamanInventaris::where('user_id', $userId)
-                ->where('status', 'Ditolak')->count(),
+            'semua'           => (int) $perStatus->sum(),
+            'aktif'           => (int) collect(PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)->sum(fn ($s) => $perStatus[$s] ?? 0),
+            'Diajukan'        => (int) ($perStatus['Diajukan'] ?? 0),
+            'Disetujui'       => (int) ($perStatus['Disetujui'] ?? 0),
+            'Sedang Dipinjam' => (int) ($perStatus['Sedang Dipinjam'] ?? 0),
+            'Dikembalikan'    => (int) ($perStatus['Dikembalikan'] ?? 0),
+            'Ditolak'         => (int) ($perStatus['Ditolak'] ?? 0),
         ];
 
         return view('warga.peminjaman.index', compact('peminjamanList', 'status', 'search', 'counts'));
@@ -92,7 +87,7 @@ class PeminjamanController extends Controller
         $query = BarangInventaris::where('dapat_dipinjam', true)
             ->withCount([
                 'peminjaman as jadwal_aktif_count' => function ($q) use ($today) {
-                    $q->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+                    $q->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
                       ->where('tanggal_selesai_rencana', '>=', $today);
                 },
             ]);
@@ -117,7 +112,7 @@ class PeminjamanController extends Controller
 
         // Jadwal peminjaman pada bulan kalender terpilih (tanpa mengekspos identitas peminjam lain)
         $jadwalBulanIni = PeminjamanInventaris::with('barang:id,nama_barang,kode_barang,kategori,jumlah_total')
-            ->whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+            ->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
             ->where('tanggal_mulai', '<=', $akhirBulan)
             ->where('tanggal_selesai_rencana', '>=', $awalBulan)
             ->orderBy('tanggal_mulai')
@@ -172,7 +167,7 @@ class PeminjamanController extends Controller
             $barangTerpilih = BarangInventaris::find($barangTerpilihId);
         }
 
-        $jadwalAktif = PeminjamanInventaris::whereIn('status', ['Diajukan', 'Disetujui', 'Sedang Dipinjam'])
+        $jadwalAktif = PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
             ->where('tanggal_selesai_rencana', '>=', $today)
             ->orderBy('tanggal_mulai')
             ->get(['barang_inventaris_id', 'jumlah_pinjam', 'tanggal_mulai', 'tanggal_selesai_rencana', 'status']);
@@ -295,19 +290,13 @@ class PeminjamanController extends Controller
         );
 
         // Notifikasi untuk Seluruh Petugas
-        $petugasList = User::whereHas('role', function ($r) {
-            $r->where('nama_role', 'petugas');
-        })->get();
-
-        foreach ($petugasList as $petugas) {
-            Notifikasi::kirim(
-                $petugas->id,
-                "Pengajuan Peminjaman Masuk",
-                "Permohonan baru {$peminjaman->nomor_peminjaman} ({$barang->nama_barang}) dari " . Auth::user()->name . ".",
-                route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman),
-                'peminjaman'
-            );
-        }
+        Notifikasi::kirimKePeran(
+            'petugas',
+            "Pengajuan Peminjaman Masuk",
+            "Permohonan baru {$peminjaman->nomor_peminjaman} ({$barang->nama_barang}) dari " . Auth::user()->name . ".",
+            route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman),
+            'peminjaman'
+        );
 
         return redirect()->route('warga.peminjaman.show', $peminjaman->nomor_peminjaman)
             ->with('success', "Pengajuan peminjaman fasilitas berhasil diajukan dengan nomor tiket \"{$peminjaman->nomor_peminjaman}\". Silakan menunggu verifikasi petugas kelurahan.");
@@ -365,15 +354,13 @@ class PeminjamanController extends Controller
             'Peminjaman ' . ($peminjaman->barang->nama_barang ?? 'fasilitas') . " dibatalkan oleh pemohon (sebelumnya: {$statusLama})."
         );
 
-        foreach (User::whereHas('role', fn ($r) => $r->where('nama_role', 'petugas'))->pluck('id') as $petugasId) {
-            Notifikasi::kirim(
-                $petugasId,
-                "Peminjaman {$peminjaman->nomor_peminjaman} Dibatalkan",
-                'Pemohon membatalkan peminjaman ' . ($peminjaman->barang->nama_barang ?? 'fasilitas') . '. Jadwal pada tanggal tersebut kembali kosong.',
-                route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman),
-                'info'
-            );
-        }
+        Notifikasi::kirimKePeran(
+            'petugas',
+            "Peminjaman {$peminjaman->nomor_peminjaman} Dibatalkan",
+            'Pemohon membatalkan peminjaman ' . ($peminjaman->barang->nama_barang ?? 'fasilitas') . '. Jadwal pada tanggal tersebut kembali kosong.',
+            route('petugas.peminjaman.show', $peminjaman->nomor_peminjaman),
+            'info'
+        );
 
         return redirect()->route('warga.peminjaman.index')
             ->with('success', "Permohonan peminjaman {$nomorPeminjaman} telah berhasil dibatalkan.");

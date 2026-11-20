@@ -271,16 +271,13 @@ class PermohonanController extends Controller
 
         // Jika diteruskan ke Lurah, kirim notifikasi ke Lurah
         if ($statusBaru === 'Menunggu Persetujuan Lurah') {
-            $lurahUsers = User::whereHas('role', fn ($r) => $r->where('nama_role', 'lurah'))->get();
-            foreach ($lurahUsers as $lurah) {
-                Notifikasi::kirim(
-                    $lurah->id,
-                    "Permohonan Butuh Persetujuan Lurah",
-                    "Berkas {$permohonan->nomor_tiket} ({$permohonan->jenisLayanan->nama_layanan}) telah diverifikasi petugas dan menunggu pengesahan Anda.",
-                    route('lurah.permohonan.show', $permohonan->nomor_tiket),
-                    'warning'
-                );
-            }
+            Notifikasi::kirimKePeran(
+                'lurah',
+                "Permohonan Butuh Persetujuan Lurah",
+                "Berkas {$permohonan->nomor_tiket} ({$permohonan->jenisLayanan->nama_layanan}) telah diverifikasi petugas dan menunggu pengesahan Anda.",
+                route('lurah.permohonan.show', $permohonan->nomor_tiket),
+                'warning'
+            );
         }
 
         return redirect()->route('petugas.permohonan.show', $permohonan->nomor_tiket)

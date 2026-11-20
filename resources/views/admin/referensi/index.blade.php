@@ -1,16 +1,16 @@
-@extends('layouts.admin', ['title' => 'Master Kategori, Dokumen, & RBAC'])
+@extends('layouts.admin', ['title' => 'Master Kategori & Kamus Dokumen'])
 
 @section('content')
 <div class="max-w-7xl mx-auto space-y-6">
 
     {{-- Header --}}
     <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Tata Kelola Master Data & Konfigurasi Hak Akses (m_* & c_*)</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Tata Kelola Master Data</span>
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
-            Master Kategori Referensi, Kamus Dokumen, & Matriks RBAC
+            Master Kategori & Kamus Dokumen
         </h1>
         <p class="text-xs text-slate-500 mt-1">
-            Pusat pengaturan tabel referensi master (`m_kategori_*`, `m_jenis_dokumen`) serta matriks otorisasi hak akses peran (`c_hak_akses` & `c_role_hak_akses`).
+            Kelola kategori pengaduan, inventaris, kegiatan, berita, dan kamus jenis dokumen yang dipakai di seluruh layanan kelurahan.
         </p>
     </div>
 
@@ -42,11 +42,6 @@
            class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'dokumen' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
             <span>🗂️ Kamus Jenis Dokumen</span>
             <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'dokumen' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700' }}">{{ $jenisDokumen->count() }}</span>
-        </a>
-        <a href="{{ route('admin.referensi.index', ['tab' => 'rbac']) }}"
-           class="px-4 py-2.5 rounded-xl transition flex items-center gap-2 {{ $tab === 'rbac' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-            <span>🛡️ Matriks Hak Akses (RBAC)</span>
-            <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'rbac' ? 'bg-teal-500 text-slate-950' : 'bg-slate-200 text-slate-700' }}">{{ $hakAksesList->count() }}</span>
         </a>
     </div>
 
@@ -575,88 +570,6 @@
             </div>
         </div>
 
-    {{-- ================= TAB 6: MATRIKS KONFIGURASI HAK AKSES ROLE (RBAC) ================= --}}
-    @elseif($tab === 'rbac')
-        <form action="{{ route('admin.referensi.rbac.update') }}" method="POST" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-            @csrf
-            @method('PUT')
-
-            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-sm font-extrabold text-slate-900">Matriks Konfigurasi Hak Akses Role (`c_hak_akses` & `c_role_hak_akses`)</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Atur kewenangan granular (<strong class="text-slate-700">V</strong>=View, <strong class="text-slate-700">C</strong>=Create, <strong class="text-slate-700">U</strong>=Update, <strong class="text-slate-700">D</strong>=Delete, <strong class="text-slate-700">A</strong>=Approve) untuk masing-masing peran pengguna.
-                    </p>
-                </div>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-sm transition shrink-0 cursor-pointer">
-                    💾 Simpan Matriks RBAC
-                </button>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-slate-900 text-white">
-                            <th class="py-3.5 px-4 font-bold uppercase tracking-wider text-[10px]">Modul Sistem (`c_hak_akses`)</th>
-                            @foreach($roles as $role)
-                                <th class="py-3.5 px-4 font-bold uppercase tracking-wider text-[10px] text-center border-l border-slate-700">
-                                    <span class="block text-teal-300">{{ strtoupper($role->nama_role) }}</span>
-                                    <span class="text-[9px] text-slate-400 font-normal">V / C / U / D / A</span>
-                                </th>
-                            @endforeach
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200">
-                        @foreach($hakAksesList as $hak)
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="py-3.5 px-4">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">{{ $hak->kode_akses }}</span>
-                                        <span class="font-extrabold text-slate-900">{{ $hak->nama_modul }}</span>
-                                    </div>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $hak->grup_menu }} &bull; <code class="font-mono text-[10px] text-teal-700">{{ $hak->url_path }}</code></p>
-                                </td>
-
-                                @foreach($roles as $role)
-                                    @php
-                                        $pivot = $hak->roleHakAkses->firstWhere('role_id', $role->id);
-                                    @endphp
-                                    <td class="py-3 px-3 text-center border-l border-slate-100">
-                                        <div class="inline-flex items-center justify-center gap-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/80">
-                                            <label class="flex flex-col items-center gap-0.5 cursor-pointer" title="View (Lihat)">
-                                                <span class="text-[9px] font-bold text-slate-500">V</span>
-                                                <input type="checkbox" name="akses[{{ $role->id }}][{{ $hak->id }}][can_view]" value="1"
-                                                       {{ ($pivot && $pivot->can_view) ? 'checked' : '' }} class="rounded text-teal-600">
-                                            </label>
-                                            <label class="flex flex-col items-center gap-0.5 cursor-pointer" title="Create (Tambah)">
-                                                <span class="text-[9px] font-bold text-slate-500">C</span>
-                                                <input type="checkbox" name="akses[{{ $role->id }}][{{ $hak->id }}][can_create]" value="1"
-                                                       {{ ($pivot && $pivot->can_create) ? 'checked' : '' }} class="rounded text-blue-600">
-                                            </label>
-                                            <label class="flex flex-col items-center gap-0.5 cursor-pointer" title="Update (Ubah)">
-                                                <span class="text-[9px] font-bold text-slate-500">U</span>
-                                                <input type="checkbox" name="akses[{{ $role->id }}][{{ $hak->id }}][can_update]" value="1"
-                                                       {{ ($pivot && $pivot->can_update) ? 'checked' : '' }} class="rounded text-amber-600">
-                                            </label>
-                                            <label class="flex flex-col items-center gap-0.5 cursor-pointer" title="Delete (Hapus)">
-                                                <span class="text-[9px] font-bold text-slate-500">D</span>
-                                                <input type="checkbox" name="akses[{{ $role->id }}][{{ $hak->id }}][can_delete]" value="1"
-                                                       {{ ($pivot && $pivot->can_delete) ? 'checked' : '' }} class="rounded text-rose-600">
-                                            </label>
-                                            <label class="flex flex-col items-center gap-0.5 cursor-pointer" title="Approve (Otorisasi)">
-                                                <span class="text-[9px] font-bold text-slate-500">A</span>
-                                                <input type="checkbox" name="akses[{{ $role->id }}][{{ $hak->id }}][can_approve]" value="1"
-                                                       {{ ($pivot && $pivot->can_approve) ? 'checked' : '' }} class="rounded text-purple-600">
-                                            </label>
-                                        </div>
-                                    </td>
-                                @endforeach
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </form>
     @endif
 
 </div>

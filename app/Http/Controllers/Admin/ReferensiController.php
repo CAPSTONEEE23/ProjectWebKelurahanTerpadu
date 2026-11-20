@@ -4,25 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\HakAkses;
 use App\Models\JenisDokumen;
 use App\Models\KategoriBerita;
 use App\Models\KategoriInventaris;
 use App\Models\KategoriKegiatan;
 use App\Models\KategoriPengaduan;
-use App\Models\Role;
-use App\Models\RoleHakAkses;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ReferensiController extends Controller
 {
     /**
-     * Halaman terpadu manajemen Master Referensi & Matriks RBAC Hak Akses
+     * Halaman terpadu manajemen Master Referensi (kategori dan kamus dokumen)
      */
     public function index(Request $request)
     {
         $tab = $request->query('tab', 'pengaduan');
+        if (!in_array($tab, ['pengaduan', 'inventaris', 'kegiatan', 'berita', 'dokumen'], true)) {
+            $tab = 'pengaduan';
+        }
 
         $kategoriPengaduan = KategoriPengaduan::withCount('pengaduan')->orderBy('kode_kategori')->get();
         $kategoriInventaris = KategoriInventaris::withCount('barang')->orderBy('kode_kategori')->get();
@@ -30,18 +30,13 @@ class ReferensiController extends Controller
         $kategoriBerita = KategoriBerita::withCount('berita')->orderBy('kode_kategori')->get();
         $jenisDokumen = JenisDokumen::withCount('syaratLayanan')->orderBy('kode_dokumen')->get();
 
-        $roles = Role::orderBy('id')->get();
-        $hakAksesList = HakAkses::with('roleHakAkses')->orderBy('urutan')->get();
-
         return view('admin.referensi.index', compact(
             'tab',
             'kategoriPengaduan',
             'kategoriInventaris',
             'kategoriKegiatan',
             'kategoriBerita',
-            'jenisDokumen',
-            'roles',
-            'hakAksesList'
+            'jenisDokumen'
         ));
     }
 
@@ -343,44 +338,4 @@ class ReferensiController extends Controller
         return redirect()->route('admin.referensi.index', ['tab' => 'dokumen'])
             ->with('success', "Jenis dokumen '{$nama}' berhasil dihapus.");
     }
-
-    /* =========================================================================
-     | 6. MATRIKS KONFIGURASI HAK AKSES ROLE (c_hak_akses & c_role_hak_akses)
-     | ========================================================================= */
-    public function updateRoleHakAkses(Request $request)
-    {
-        $matrix = $request->input('akses', []);
-        $roles = Role::all();
-        $hakAksesList = HakAkses::all();
-
-        foreach ($roles as $role) {
-            foreach ($hakAksesList as $hak) {
-                $cell = $matrix[$role->id][$hak->id] ?? [];
-
-                RoleHakAkses::updateOrCreate(
-                    [
-                        'role_id'      => $role->id,
-                        'hak_akses_id' => $hak->id,
-                    ],
-                    [
-                        'can_view'    => isset($cell['can_view']),
-                        'can_create'  => isset($cell['can_create']),
-                        'can_update'  => isset($cell['can_update']),
-                        'can_delete'  => isset($cell['can_delete']),
-                        'can_approve' => isset($cell['can_approve']),
-                    ]
-                );
-            }
-        }
-
-        AuditLog::catat(
-            'Pembaruan Matriks Hak Akses Role (RBAC)',
-            'Konfigurasi Keamanan',
-            'Administrator memperbarui konfigurasi matriks hak akses modul (c_role_hak_akses).'
-        );
-
-        return redirect()->route('admin.referensi.index', ['tab' => 'rbac'])
-            ->with('success', 'Matriks konfigurasi Hak Akses Role (RBAC) berhasil disimpan.');
-    }
 }
-

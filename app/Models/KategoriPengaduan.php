@@ -12,6 +12,37 @@ class KategoriPengaduan extends Model
 
     protected $table = 'm_kategori_pengaduan';
 
+    /** Cadangan bila tabel master masih kosong (mis. pemasangan baru sebelum seeding). */
+    public const BAWAAN = [
+        'Infrastruktur',
+        'Kebersihan & Lingkungan',
+        'Ketertiban & Keamanan',
+        'Pelayanan Administrasi',
+        'Sosial & Kemasyarakatan',
+        'Lainnya',
+    ];
+
+    /**
+     * Nama kategori yang aktif sesuai pengaturan admin (satu-satunya sumber daftar kategori pengaduan).
+     */
+    public static function daftarNama(): array
+    {
+        $nama = static::where('is_aktif', true)->orderBy('id')->pluck('nama_kategori')->all();
+
+        return $nama ?: self::BAWAAN;
+    }
+
+    /**
+     * Untuk filter petugas: kategori aktif ditambah kategori yang sudah terpakai pada pengaduan lama,
+     * agar pengaduan dengan kategori yang kini dinonaktifkan tetap bisa disaring.
+     */
+    public static function daftarNamaUntukFilter(): array
+    {
+        $terpakai = PengaduanMasyarakat::query()->whereNotNull('kategori')->distinct()->pluck('kategori')->all();
+
+        return array_values(array_unique(array_merge(static::daftarNama(), $terpakai)));
+    }
+
     protected $fillable = [
         'kode_kategori',
         'nama_kategori',
