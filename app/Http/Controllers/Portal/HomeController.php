@@ -54,7 +54,7 @@ class HomeController extends Controller
         $pengumumanTerbaru = BeritaKelurahan::where('is_publikasi', true)
             ->where('kategori', 'Pengumuman')
             ->latest('published_at')
-            ->take(4)
+            ->take(3)
             ->get();
 
         $totalRw = WilayahRw::where('is_aktif', true)->count();

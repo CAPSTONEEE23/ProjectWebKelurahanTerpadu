@@ -108,7 +108,7 @@
 </section>
 
 {{-- ========== 2. SEJARAH PORIS JAYA & PETA WILAYAH (GAYA PORTAL KELURAHAN JAKARTA TIMUR / SUSUKAN) ========== --}}
-<section class="bg-white py-14 sm:py-16">
+<section class="bg-white pt-20 sm:pt-24 pb-14 sm:pb-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
@@ -142,38 +142,45 @@
 
             {{-- Sisi Kanan (6 Kolom): Kartu Peta Siluet Wilayah Administratif Kecamatan Batuceper (Highlight Poris Jaya) --}}
             <div class="lg:col-span-6">
-                <div class="bg-white rounded-xl shadow-[0_8px_30px_rgba(15,23,42,0.08)] border border-slate-100 p-6 sm:p-8 flex flex-col items-center">
-                    
+                <div class="bg-white rounded-xl shadow-[0_8px_30px_rgba(15,23,42,0.08)] border border-slate-100 p-5 sm:p-6 flex flex-col items-center">
+
                     {{-- SVG Peta Administratif Kecamatan Batuceper dengan Highlight Kelurahan Poris Jaya --}}
-                    <div class="w-full max-w-[320px] aspect-square flex items-center justify-center">
-                        <svg viewBox="0 0 360 360" class="w-full h-full drop-shadow-xs" style="font-family: inherit;" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            {{-- Batusari (Utara) --}}
-                            <path d="M135 30 L215 25 L230 85 L180 105 L125 90 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <text x="175" y="68" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Batusari</text>
+                    <div class="w-full max-w-[310px] aspect-[400/380] flex items-center justify-center">
+                        <svg viewBox="0 0 400 380" class="w-full h-full" style="font-family: inherit;" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Peta Administratif Kecamatan Batuceper dengan highlight Kelurahan Poris Jaya">
+                            <g style="filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));">
+                                {{-- Batusari (Utara) --}}
+                                <path d="M140 36 L234 32 L246 92 L188 110 L128 94 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <text x="188" y="75" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Batusari</text>
 
-                            {{-- Batuceper (Tengah-Barat) --}}
-                            <path d="M85 95 L125 90 L180 105 L175 165 L110 175 L75 135 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <text x="130" y="138" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Batuceper</text>
+                                {{-- Batuceper (Barat Laut) --}}
+                                <path d="M76 100 L128 94 L188 110 L180 170 L102 182 L62 142 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <text x="124" y="142" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Batuceper</text>
 
-                            {{-- Batujaya (Tengah) --}}
-                            <path d="M180 105 L230 85 L265 130 L245 185 L175 165 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <text x="218" y="142" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Batujaya</text>
+                                {{-- Batujaya (Tengah) --}}
+                                <path d="M188 110 L246 92 L250 138 L250 188 L180 170 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <text x="217" y="144" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Batujaya</text>
 
-                            {{-- Kebon Besar (Timur) --}}
-                            <path d="M230 85 L295 75 L315 150 L265 165 L265 130 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <text x="282" y="120" fill="#FFFFFF" font-size="9.5" font-weight="600" text-anchor="middle">Kebon Besar</text>
+                                {{-- Kebon Besar (Timur) --}}
+                                <path d="M246 92 L342 82 L356 166 L278 184 L250 188 L250 138 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <text x="302" y="138" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Kebon Besar</text>
 
-                            {{-- PORIS JAYA (Barat Daya - Highlight Utama Navy) --}}
-                            <path d="M70 180 L110 175 L175 165 L185 245 L130 295 L65 255 Z" fill="#0a2647" stroke="#FFFFFF" stroke-width="3"/>
-                            <text x="128" y="225" fill="#e2b86b" font-size="11.5" font-weight="800" text-anchor="middle">Poris Jaya</text>
+                                {{-- Poris Gaga (Selatan Tengah) --}}
+                                <path d="M180 170 L250 188 L262 270 L190 282 L188 250 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <text x="220" y="232" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Poris Gaga</text>
 
-                            {{-- Poris Gaga (Selatan Tengah) --}}
-                            <path d="M175 165 L245 185 L250 265 L185 275 L185 245 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <text x="215" y="228" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Poris Gaga</text>
+                                {{-- Poris Gaga Baru (Tenggara) --}}
+                                <path d="M188 250 L190 282 L262 270 L278 338 L174 348 L130 304 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                <text x="208" y="314" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Poris Gaga Baru</text>
 
-                            {{-- Poris Gaga Baru (Tenggara) --}}
-                            <path d="M185 275 L250 265 L265 325 L165 335 L130 295 L185 245 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <text x="202" y="305" fill="#FFFFFF" font-size="9.5" font-weight="600" text-anchor="middle">Poris Gaga Baru</text>
+                                {{-- PORIS JAYA (Barat Daya - Highlight Utama Navy, Dirender Terakhir Agar Border Utuh) --}}
+                                <path d="M54 188 L102 182 L180 170 L188 250 L130 304 L45 262 Z" fill="#0a2647" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+                                {{-- Penanda Lokasi Gold pada Poris Jaya --}}
+                                <circle cx="118" cy="212" r="11" fill="#e2b86b" fill-opacity="0.18"/>
+                                <path d="M118 201C113.58 201 110 204.58 110 209C110 214.5 118 223 118 223C118 223 126 214.5 126 209C126 204.58 122.42 201 118 201Z" fill="#e2b86b"/>
+                                <circle cx="118" cy="209" r="3" fill="#0a2647"/>
+                                <text x="118" y="246" fill="#e2b86b" font-size="12" font-weight="800" text-anchor="middle">Poris Jaya</text>
+                            </g>
                         </svg>
                     </div>
 
