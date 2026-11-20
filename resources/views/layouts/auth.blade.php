@@ -16,11 +16,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    @php
+        $berkasIlustrasi = public_path('images/login-illustration.jpg');
+        $urlIlustrasi = asset('images/login-illustration.jpg') . '?v=' . (file_exists($berkasIlustrasi) ? filemtime($berkasIlustrasi) : 1);
+    @endphp
+    {{-- Muat ilustrasi lebih awal agar tidak muncul terlambat (penyebab layar "berkedip") --}}
+    <link rel="preload" as="image" href="{{ $urlIlustrasi }}" fetchpriority="high">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- Cloudflare Turnstile Script --}}
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     {{-- Jarak antar elemen form dirapatkan (bukan dikecilkan) saat layar desktop pendek, agar tetap pas tanpa scroll --}}
     <style>
+        /* Perpindahan antar halaman masuk/pemulihan dibuat halus: ilustrasi tetap diam, hanya formulir yang memudar. */
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition { navigation: auto; }
+            ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+            ::view-transition-group(auth-ilustrasi),
+            ::view-transition-old(auth-ilustrasi),
+            ::view-transition-new(auth-ilustrasi) { animation: none; }
+            .auth-ilustrasi { view-transition-name: auth-ilustrasi; }
+        }
         .auth-stack { display: flex; flex-direction: column; gap: 1.5rem; }
         .auth-form-stack { display: flex; flex-direction: column; gap: 1rem; }
         @media (min-width: 1024px) and (max-height: 860px) {
@@ -50,9 +66,11 @@
 
         {{-- Kolom Kanan: Ilustrasi Pelayanan Warga (Desktop) --}}
         <div class="hidden lg:flex flex-1 relative bg-white overflow-hidden items-start justify-center pt-6 xl:pt-8 px-6 xl:px-10 pb-6 select-none">
-            <div class="relative w-full max-w-5xl">
-                <img src="{{ asset('images/login-illustration.jpg') }}?v={{ file_exists(public_path('images/login-illustration.jpg')) ? filemtime(public_path('images/login-illustration.jpg')) : time() }}"
+            <div class="auth-ilustrasi relative w-full max-w-5xl">
+                <img src="{{ $urlIlustrasi }}"
                      alt="Pelayanan Publik Kelurahan Poris Jaya"
+                     width="1024" height="571"
+                     fetchpriority="high" decoding="sync"
                      class="w-full h-auto block select-none">
 
                 {{-- Teks di area lengkungan putih bawah ilustrasi --}}

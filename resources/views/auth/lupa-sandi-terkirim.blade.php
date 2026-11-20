@@ -1,6 +1,7 @@
 @extends('layouts.auth', ['title' => 'Periksa Email Anda'])
 
 @section('content')
+@php $menit = (int) config('auth.passwords.' . config('auth.defaults.passwords') . '.expire', 60); @endphp
 <div class="auth-stack">
 
     {{-- Identitas Instansi --}}
@@ -16,11 +17,6 @@
 
     {{-- Judul --}}
     <div class="space-y-2.5">
-        <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
-            </svg>
-        </span>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Periksa Email Anda</h1>
         <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
             @if($emailSamaran)
@@ -35,7 +31,7 @@
     <ol class="space-y-3">
         @foreach ([
             'Buka email dari Kelurahan Poris Jaya.',
-            'Klik tombol "Atur Ulang Kata Sandi" di dalam email. Tautan berlaku 60 menit.',
+            'Klik tombol "Atur Ulang Kata Sandi" di dalam email. Tautan berlaku ' . $menit . ' menit.',
             'Buat kata sandi baru, lalu masuk kembali ke akun Anda.',
         ] as $i => $langkah)
             <li class="flex items-start gap-3 text-xs sm:text-sm text-slate-600 leading-relaxed">

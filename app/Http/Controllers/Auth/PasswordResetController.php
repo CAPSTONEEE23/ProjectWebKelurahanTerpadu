@@ -24,7 +24,7 @@ class PasswordResetController extends Controller
     /** Formulir permintaan tautan. */
     public function showRequestForm()
     {
-        return view('auth.lupa-sandi', ['pengaturan' => PengaturanKelurahan::getAktif()]);
+        return view('auth.lupa-sandi');
     }
 
     /**

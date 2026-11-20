@@ -43,7 +43,7 @@ class PemulihanKataSandiTest extends TestCase
 
     public function test_halaman_pemulihan_dapat_dibuka_tamu_dan_mengarahkan_pengguna_yang_sudah_masuk(): void
     {
-        $this->get(route('password.request'))->assertOk()->assertSee('Lupa Kata Sandi?')->assertSee('Kirim Tautan Pemulihan')->assertSee('Tidak bisa mengakses email Anda?');
+        $this->get(route('password.request'))->assertOk()->assertSee('Lupa Kata Sandi')->assertSee('Cara Atur Ulang Kata Sandi')->assertSee('Kirim Tautan ke Email')->assertDontSee('Tidak bisa mengakses email Anda?');
         $this->get(route('password.sent'))->assertOk()->assertSee('Periksa Email Anda');
         $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@b.test']))->assertOk()->assertSee('Buat Kata Sandi Baru');
 
