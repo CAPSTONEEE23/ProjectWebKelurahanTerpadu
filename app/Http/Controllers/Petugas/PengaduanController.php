@@ -9,6 +9,8 @@ use App\Models\Notifikasi;
 use App\Models\KategoriPengaduan;
 use App\Models\PengaduanMasyarakat;
 use App\Models\TindakLanjutPengaduan;
+use App\Models\WilayahRw;
+use App\Support\WilayahPorisJaya;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -29,13 +31,19 @@ class PengaduanController extends Controller
     ];
 
     /**
-     * Daftar seluruh pengaduan masuk dengan filter & pencarian.
+     * Daftar seluruh pengaduan masuk dengan filter, pencarian, dan pengurutan aman.
      */
     public function index(Request $request)
     {
         $status    = $request->query('status', 'aktif');
         $kategori  = $request->query('kategori');
-        $search    = trim($request->query('q', ''));
+        $search    = trim((string) $request->query('q', ''));
+
+        $allowedSorts = ['nomor_pengaduan', 'judul_pengaduan', 'kategori', 'created_at', 'status'];
+        $sortParam    = $request->query('sort');
+        $sort         = in_array($sortParam, $allowedSorts, true) ? $sortParam : 'created_at';
+        $defaultDir   = ($status === 'aktif' && empty($sortParam)) ? 'asc' : 'desc';
+        $dir          = strtolower((string) $request->query('dir', $defaultDir)) === 'asc' ? 'asc' : 'desc';
 
         $query = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut']);
 
@@ -61,7 +69,7 @@ class PengaduanController extends Controller
             });
         }
 
-        $status === 'aktif' ? $query->oldest() : $query->latest();
+        $query->orderBy($sort, $dir);
 
         $pengaduanList = $query->paginate(10)->withQueryString();
 
@@ -72,7 +80,7 @@ class PengaduanController extends Controller
         $kategoriList = KategoriPengaduan::daftarNamaUntukFilter();
 
         return view('petugas.pengaduan.index', compact(
-            'pengaduanList', 'status', 'kategori', 'search', 'counts', 'kategoriList'
+            'pengaduanList', 'status', 'kategori', 'search', 'counts', 'kategoriList', 'sort', 'dir'
         ));
     }
 
@@ -86,8 +94,9 @@ class PengaduanController extends Controller
             ->firstOrFail();
 
         $statusTujuan = self::ALUR_STATUS[$pengaduan->status] ?? [];
+        $gisConfig = WilayahPorisJaya::leafletConfig();
 
-        return view('petugas.pengaduan.show', compact('pengaduan', 'statusTujuan'));
+        return view('petugas.pengaduan.show', compact('pengaduan', 'statusTujuan', 'gisConfig'));
     }
 
     /**
@@ -217,6 +226,7 @@ class PengaduanController extends Controller
                     'lokasi'           => $item->lokasi_kejadian,
                     'latitude'         => (float) $item->latitude,
                     'longitude'        => (float) $item->longitude,
+                    'di_dalam_wilayah' => WilayahPorisJaya::isInside((float) $item->latitude, (float) $item->longitude),
                     'pelapor'          => $item->is_anonim ? 'Warga (Anonim)' : ($item->pelapor->name ?? 'Warga Poris Jaya'),
                     'tanggal'          => $item->created_at->translatedFormat('d M Y, H:i'),
                     'foto'             => $item->foto_lampiran ? route('berkas.pengaduan', $item->nomor_pengaduan) : null,
@@ -226,6 +236,23 @@ class PengaduanController extends Controller
                 $tanpaKoordinat[] = $item;
             }
         }
+
+        $rwPoints = WilayahRw::where('is_aktif', true)
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->orderBy('nomor_rw')
+            ->get()
+            ->map(fn ($rw) => [
+                'nomor_rw'  => $rw->nomor_rw,
+                'ketua'     => $rw->nama_ketua_rw,
+                'alamat'    => $rw->alamat_sekretariat,
+                'latitude'  => (float) $rw->latitude,
+                'longitude' => (float) $rw->longitude,
+            ])
+            ->values()
+            ->all();
+
+        $gisConfig = WilayahPorisJaya::leafletConfig();
 
         $kategoriList = KategoriPengaduan::daftarNamaUntukFilter();
 
@@ -239,7 +266,7 @@ class PengaduanController extends Controller
         ];
 
         return view('petugas.pengaduan.gis', compact(
-            'points', 'tanpaKoordinat', 'status', 'kategori', 'kategoriList', 'statusList'
+            'points', 'tanpaKoordinat', 'status', 'kategori', 'kategoriList', 'statusList', 'rwPoints', 'gisConfig'
         ));
     }
 }

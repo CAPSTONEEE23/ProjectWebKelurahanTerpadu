@@ -27,30 +27,37 @@ class PeminjamanController extends Controller
     ];
 
     /**
-     * Daftar antrean peminjaman fasilitas masuk dengan filter & pencarian.
+     * Daftar antrean peminjaman fasilitas masuk dengan filter, pencarian, dan pengurutan aman.
      */
     public function index(Request $request)
     {
         $status   = $request->query('status', 'aktif');
         $barangId = $request->query('barang_id');
-        $search   = trim($request->query('q', ''));
+        $search   = trim((string) $request->query('q', ''));
 
-        $query = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas']);
+        $allowedSorts = ['nomor_peminjaman', 'peminjam', 'barang', 'tanggal_mulai', 'status'];
+        $sortParam    = $request->query('sort');
+        $sort         = in_array($sortParam, $allowedSorts, true) ? $sortParam : ($status === 'aktif' ? 'tanggal_mulai' : 'created_at');
+        $defaultDir   = ($status === 'aktif' && empty($sortParam)) ? 'asc' : 'desc';
+        $dir          = strtolower((string) $request->query('dir', $defaultDir)) === 'asc' ? 'asc' : 'desc';
+
+        $query = PeminjamanInventaris::with(['peminjam', 'barang', 'petugas'])
+            ->select('t_peminjaman_inventaris.*');
 
         if ($status === 'aktif') {
-            $query->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL);
+            $query->whereIn('t_peminjaman_inventaris.status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL);
         } elseif ($status !== 'semua') {
-            $query->where('status', $status);
+            $query->where('t_peminjaman_inventaris.status', $status);
         }
 
         if (!empty($barangId)) {
-            $query->where('barang_inventaris_id', $barangId);
+            $query->where('t_peminjaman_inventaris.barang_inventaris_id', $barangId);
         }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('nomor_peminjaman', 'like', "%{$search}%")
-                  ->orWhere('tujuan_peminjaman', 'like', "%{$search}%")
+                $q->where('t_peminjaman_inventaris.nomor_peminjaman', 'like', "%{$search}%")
+                  ->orWhere('t_peminjaman_inventaris.tujuan_peminjaman', 'like', "%{$search}%")
                   ->orWhereHas('peminjam', function ($sub) use ($search) {
                       $sub->where('name', 'like', "%{$search}%")
                           ->orWhere('nik', 'like', "%{$search}%")
@@ -63,7 +70,15 @@ class PeminjamanController extends Controller
             });
         }
 
-        $status === 'aktif' ? $query->oldest('tanggal_mulai') : $query->latest();
+        if ($sort === 'peminjam') {
+            $query->leftJoin('users', 't_peminjaman_inventaris.user_id', '=', 'users.id')
+                ->orderBy('users.name', $dir);
+        } elseif ($sort === 'barang') {
+            $query->leftJoin('m_barang_inventaris', 't_peminjaman_inventaris.barang_inventaris_id', '=', 'm_barang_inventaris.id')
+                ->orderBy('m_barang_inventaris.nama_barang', $dir);
+        } else {
+            $query->orderBy("t_peminjaman_inventaris.{$sort}", $dir);
+        }
 
         $peminjamanList = $query->paginate(10)->withQueryString();
 
@@ -80,7 +95,7 @@ class PeminjamanController extends Controller
         $daftarBarang = BarangInventaris::orderBy('nama_barang')->get();
 
         return view('petugas.peminjaman.index', compact(
-            'peminjamanList', 'status', 'barangId', 'search', 'counts', 'daftarBarang'
+            'peminjamanList', 'status', 'barangId', 'search', 'counts', 'daftarBarang', 'sort', 'dir'
         ));
     }
 
@@ -96,6 +111,18 @@ class PeminjamanController extends Controller
         $statusTujuan = self::ALUR_STATUS[$peminjaman->status] ?? [];
 
         return view('petugas.peminjaman.show', compact('peminjaman', 'statusTujuan'));
+    }
+
+    /**
+     * Cetak lembar tanda terima / berita acara peminjaman untuk petugas.
+     */
+    public function tandaTerima(string $nomorPeminjaman)
+    {
+        $peminjaman = PeminjamanInventaris::with(['barang', 'petugas', 'peminjam'])
+            ->where('nomor_peminjaman', $nomorPeminjaman)
+            ->firstOrFail();
+
+        return view('warga.peminjaman.tanda-terima', compact('peminjaman'));
     }
 
     /**
@@ -219,7 +246,11 @@ class PeminjamanController extends Controller
         $tab      = $request->query('tab', 'aktif'); // 'aktif' atau 'arsip'
         $kategori = $request->query('kategori');
         $kondisi  = $request->query('kondisi');
-        $search   = trim($request->query('q', ''));
+        $search   = trim((string) $request->query('q', ''));
+
+        $allowedSorts = ['kode_barang', 'nama_barang', 'jumlah_total', 'jumlah_tersedia', 'kondisi'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'nama_barang';
+        $dir          = strtolower((string) $request->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
 
         $query = ($tab === 'arsip') ? BarangInventaris::onlyTrashed() : BarangInventaris::query();
 
@@ -239,7 +270,7 @@ class PeminjamanController extends Controller
             });
         }
 
-        $barangList = $query->orderBy('nama_barang')->paginate(15)->withQueryString();
+        $barangList = $query->orderBy($sort, $dir)->paginate(15)->withQueryString();
 
         $countAktif = BarangInventaris::count();
         $countArsip = BarangInventaris::onlyTrashed()->count();
@@ -249,7 +280,7 @@ class PeminjamanController extends Controller
         $kategoriList = $masterKat->merge($existingKat)->unique()->values();
 
         return view('petugas.peminjaman.inventaris', compact(
-            'barangList', 'kategoriList', 'kategori', 'kondisi', 'search', 'tab', 'countAktif', 'countArsip'
+            'barangList', 'kategoriList', 'kategori', 'kondisi', 'search', 'tab', 'countAktif', 'countArsip', 'sort', 'dir'
         ));
     }
 

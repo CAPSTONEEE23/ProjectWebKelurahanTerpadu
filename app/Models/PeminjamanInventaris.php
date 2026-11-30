@@ -19,6 +19,8 @@ class PeminjamanInventaris extends Model
         'barang_inventaris_id',
         'jumlah_pinjam',
         'tujuan_peminjaman',
+        'surat_permohonan',
+        'nama_surat_asli',
         'tanggal_mulai',
         'tanggal_selesai_rencana',
         'tanggal_kembali_aktual',

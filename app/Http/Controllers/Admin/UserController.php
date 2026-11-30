@@ -20,7 +20,12 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $roles = Role::all();
-        $query = User::with('role')->latest();
+
+        $allowedSorts = ['name', 'email', 'role_id', 'is_aktif', 'created_at'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'created_at';
+        $dir          = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+
+        $query = User::with('role');
 
         // Filter berdasarkan role
         if ($request->filled('role_id')) {
@@ -29,7 +34,7 @@ class UserController extends Controller
 
         // Pencarian nama, NIK, email, no_hp
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim((string) $request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('nik', 'like', "%{$search}%")
@@ -38,16 +43,18 @@ class UserController extends Controller
             });
         }
 
+        $query->orderBy($sort, $dir);
+
         $users = $query->paginate(10)->withQueryString();
 
         $stats = [
-            'total' => User::count(),
-            'warga' => User::whereHas('role', fn($q) => $q->where('nama_role', 'warga'))->count(),
-            'petugas' => User::whereHas('role', fn($q) => $q->where('nama_role', 'petugas'))->count(),
-            'admin' => User::whereHas('role', fn($q) => $q->where('nama_role', 'admin'))->count(),
+            'total'   => User::count(),
+            'warga'   => User::whereHas('role', fn ($q) => $q->where('nama_role', 'warga'))->count(),
+            'petugas' => User::whereHas('role', fn ($q) => $q->where('nama_role', 'petugas'))->count(),
+            'admin'   => User::whereHas('role', fn ($q) => $q->where('nama_role', 'admin'))->count(),
         ];
 
-        return view('admin.users.index', compact('users', 'roles', 'stats'));
+        return view('admin.users.index', compact('users', 'roles', 'stats', 'sort', 'dir'));
     }
 
     /**

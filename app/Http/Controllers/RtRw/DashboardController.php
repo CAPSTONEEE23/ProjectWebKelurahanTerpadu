@@ -177,16 +177,17 @@ class DashboardController extends Controller implements HasMiddleware
             ->get();
 
         // Pengaduan warga di wilayah RT/RW ini
-        $pengaduanWilayah = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut'])
-            // Cakupan ditentukan dari wilayah warga pelapor (bukan menebak dari teks lokasi yang diketik bebas).
+        $pengaduanScopeQuery = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut'])
             ->whereHas('pelapor', function ($sub) use ($wilayahRw) {
                 $this->applyWargaScope($sub, $wilayahRw);
-            })
+            });
+
+        $stats['total_pengaduan'] = (clone $pengaduanScopeQuery)->count();
+
+        $pengaduanWilayah = (clone $pengaduanScopeQuery)
             ->latest()
             ->take(4)
             ->get();
-
-        $stats['total_pengaduan'] = $pengaduanWilayah->count();
 
         $agendaKegiatan = KegiatanMasyarakat::where('is_publikasi', true)
             ->latest('tanggal_kegiatan')
@@ -215,7 +216,11 @@ class DashboardController extends Controller implements HasMiddleware
         $wilayahRw = WilayahRw::where('nomor_rw', $nomorRw)->first();
 
         $filter = $request->query('filter', 'semua');
-        $search = trim($request->query('q', ''));
+        $search = trim((string) $request->query('q', ''));
+
+        $allowedSorts = ['nomor_tiket', 'created_at', 'rekomendasi_rt_rw', 'status'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'created_at';
+        $dir          = strtolower((string) $request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
         $baseQuery = PermohonanLayanan::with(['pemohon', 'jenisLayanan', 'verifikatorRtRw'])
             ->whereHas('pemohon', function ($q) use ($wilayahRw) {
@@ -245,11 +250,12 @@ class DashboardController extends Controller implements HasMiddleware
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('nomor_tiket', 'like', "%{$search}%")
-                  ->orWhereHas('pemohon', fn($sub) => $sub->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%"));
+                  ->orWhereHas('pemohon', fn($sub) => $sub->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%"))
+                  ->orWhereHas('jenisLayanan', fn($sub) => $sub->where('nama_layanan', 'like', "%{$search}%"));
             });
         }
 
-        $permohonanList = $query->latest()->paginate(10)->withQueryString();
+        $permohonanList = $query->orderBy($sort, $dir)->paginate(10)->withQueryString();
 
         return view('rtrw.permohonan.index', compact(
             'permohonanList',
@@ -257,7 +263,9 @@ class DashboardController extends Controller implements HasMiddleware
             'filter',
             'search',
             'nomorRw',
-            'nomorRt'
+            'nomorRt',
+            'sort',
+            'dir'
         ));
     }
 
@@ -280,7 +288,16 @@ class DashboardController extends Controller implements HasMiddleware
 
         $this->pastikanDalamCakupan($permohonan);
 
-        return view('rtrw.permohonan.show', compact('permohonan', 'nomorRw', 'nomorRt'));
+        $alasanTerkunci = $this->alasanTidakBolehMemutuskan($permohonan, Auth::user());
+        $bolehMemutuskan = $alasanTerkunci === null;
+
+        return view('rtrw.permohonan.show', compact(
+            'permohonan',
+            'nomorRw',
+            'nomorRt',
+            'bolehMemutuskan',
+            'alasanTerkunci'
+        ));
     }
 
     /**
@@ -314,19 +331,16 @@ class DashboardController extends Controller implements HasMiddleware
 
         if ($validated['keputusan'] === 'setuju') {
             if ($isRt) {
-                // Ketua RT menyetujui -> naik ke antrean Ketua RW
                 $statusPengantarBaru = 'Menunggu Verifikasi RW';
                 $labelTahap = "Diverifikasi oleh {$jabatan} (Diteruskan ke Ketua RW)";
                 $pesanFlash = "Pengantar tingkat RT berhasil disetujui dan otomatis diteruskan ke antrean Ketua RW " . $this->getNomorRw() . ".";
             } else {
-                // Ketua RW mengesahkan -> siap diproses Petugas Kelurahan
                 $statusPengantarBaru = 'Disetujui RT & RW';
                 $labelTahap = "Disahkan oleh {$jabatan} (Diteruskan ke Loket Kelurahan)";
                 $pesanFlash = "Pengantar tingkat RW berhasil disahkan dan diteruskan ke Loket Petugas Kelurahan.";
             }
             $statusLoketBaru = $permohonan->status;
         } else {
-            // Ditolak / dikembalikan ke warga untuk perbaikan
             $statusPengantarBaru = 'Ditolak RT/RW';
             $statusLoketBaru = 'Perlu Perbaikan';
             $labelTahap = "Dikembalikan oleh {$jabatan} (Perlu Perbaikan)";
@@ -334,7 +348,6 @@ class DashboardController extends Controller implements HasMiddleware
         }
 
         $gagal = DB::transaction(function () use ($permohonan, $user, $jabatan, $validated, $statusLoketBaru, $statusPengantarBaru, $labelTahap, $statusLama) {
-            // Cek ulang dengan kunci baris agar dua keputusan bersamaan tidak saling menimpa.
             $terkini = PermohonanLayanan::with('jenisLayanan')->lockForUpdate()->find($permohonan->id);
             if (!$terkini || ($pesan = $this->alasanTidakBolehMemutuskan($terkini, $user))) {
                 return $pesan ?? 'Permohonan tidak ditemukan.';
@@ -390,6 +403,11 @@ class DashboardController extends Controller implements HasMiddleware
         $nomorRt = $this->getNomorRt();
         $wilayahRw = WilayahRw::where('nomor_rw', $nomorRw)->first();
         $statusFilter = $request->query('status', 'semua');
+        $search = trim((string) $request->query('q', ''));
+
+        $allowedSorts = ['nomor_pengaduan', 'judul_pengaduan', 'created_at', 'status'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'created_at';
+        $dir          = strtolower((string) $request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
 
         $query = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut.petugas', 'dokumenLampiran'])
             ->whereHas('pelapor', function ($sub) use ($wilayahRw) {
@@ -400,9 +418,19 @@ class DashboardController extends Controller implements HasMiddleware
             $query->where('status', $statusFilter);
         }
 
-        $pengaduanList = $query->latest()->paginate(10)->withQueryString();
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nomor_pengaduan', 'like', "%{$search}%")
+                  ->orWhere('judul_pengaduan', 'like', "%{$search}%")
+                  ->orWhere('lokasi_kejadian', 'like', "%{$search}%");
+            });
+        }
 
-        return view('rtrw.pengaduan.index', compact('pengaduanList', 'nomorRw', 'nomorRt', 'statusFilter'));
+        $pengaduanList = $query->orderBy($sort, $dir)->paginate(10)->withQueryString();
+
+        return view('rtrw.pengaduan.index', compact(
+            'pengaduanList', 'nomorRw', 'nomorRt', 'statusFilter', 'search', 'sort', 'dir'
+        ));
     }
 
     /**
@@ -415,7 +443,11 @@ class DashboardController extends Controller implements HasMiddleware
         $wilayahRw = WilayahRw::with('rtList')->where('nomor_rw', $nomorRw)->first();
 
         $rtFilter = $nomorRt ?: $request->query('rt');
-        $search = trim($request->query('q', ''));
+        $search = trim((string) $request->query('q', ''));
+
+        $allowedSorts = ['name', 'rt', 'nik'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'name';
+        $dir          = strtolower((string) $request->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
 
         $query = User::whereHas('role', fn($q) => $q->where('nama_role', 'warga'))
             ->withCount(['permohonanLayanan', 'pengaduanMasyarakat']);
@@ -437,8 +469,10 @@ class DashboardController extends Controller implements HasMiddleware
             });
         }
 
-        $wargaList = $query->orderBy('rt')->orderBy('name')->paginate(12)->withQueryString();
+        $wargaList = $query->orderBy($sort, $dir)->paginate(12)->withQueryString();
 
-        return view('rtrw.warga.index', compact('wargaList', 'wilayahRw', 'nomorRw', 'nomorRt', 'rtFilter', 'search'));
+        return view('rtrw.warga.index', compact(
+            'wargaList', 'wilayahRw', 'nomorRw', 'nomorRt', 'rtFilter', 'search', 'sort', 'dir'
+        ));
     }
 }

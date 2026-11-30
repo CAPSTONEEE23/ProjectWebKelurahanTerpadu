@@ -16,10 +16,25 @@ class WilayahController extends Controller
     public function index(Request $request)
     {
         $selectedRwId = $request->query('rw_id');
+        $search       = trim((string) $request->query('q', ''));
+        $tab          = $request->query('tab', !empty($selectedRwId) ? 'rt' : 'rw');
+        if (!in_array($tab, ['rw', 'rt'], true)) {
+            $tab = 'rw';
+        }
 
-        $rwList = WilayahRw::withCount(['rtList', 'warga'])
+        $rwAll = WilayahRw::withCount(['rtList', 'warga'])
             ->orderBy('nomor_rw')
             ->get();
+
+        $rwList = $rwAll;
+        if ($tab === 'rw' && $search !== '') {
+            $needle = mb_strtolower($search);
+            $rwList = $rwAll->filter(function ($rw) use ($needle) {
+                return str_contains(mb_strtolower((string) $rw->nomor_rw), $needle)
+                    || str_contains(mb_strtolower((string) $rw->nama_ketua_rw), $needle)
+                    || str_contains(mb_strtolower((string) $rw->alamat_sekretariat), $needle);
+            })->values();
+        }
 
         $rtQuery = WilayahRt::with('rw')
             ->withCount('warga')
@@ -30,16 +45,27 @@ class WilayahController extends Controller
             $rtQuery->where('wilayah_rw_id', $selectedRwId);
         }
 
-        $rtList = $rtQuery->get();
+        if ($tab === 'rt' && $search !== '') {
+            $rtQuery->where(function ($q) use ($search) {
+                $q->where('nomor_rt', 'like', "%{$search}%")
+                  ->orWhere('nama_ketua_rt', 'like', "%{$search}%")
+                  ->orWhere('no_hp_ketua_rt', 'like', "%{$search}%");
+            });
+        }
 
-        $totalRw = $rwList->count();
+        $rtList = $rtQuery->paginate(12)->withQueryString();
+
+        $totalRw = $rwAll->count();
         $totalRt = WilayahRt::count();
-        $totalWargaTerdata = $rwList->sum('warga_count');
+        $totalWargaTerdata = $rwAll->sum('warga_count');
 
         return view('admin.wilayah.index', compact(
+            'rwAll',
             'rwList',
             'rtList',
             'selectedRwId',
+            'tab',
+            'search',
             'totalRw',
             'totalRt',
             'totalWargaTerdata'
@@ -51,6 +77,11 @@ class WilayahController extends Controller
      */
     public function storeRw(Request $request)
     {
+        $digits = preg_replace('/[^0-9]/', '', (string) $request->input('nomor_rw', ''));
+        if ($digits !== '') {
+            $request->merge(['nomor_rw' => str_pad($digits, 3, '0', STR_PAD_LEFT)]);
+        }
+
         $validated = $request->validate([
             'nomor_rw'           => ['required', 'string', 'max:5', 'unique:m_wilayah_rw,nomor_rw'],
             'nama_ketua_rw'      => ['nullable', 'string', 'max:150'],
@@ -58,9 +89,10 @@ class WilayahController extends Controller
             'alamat_sekretariat' => ['nullable', 'string', 'max:255'],
             'latitude'           => ['nullable', 'numeric', 'between:-90,90'],
             'longitude'          => ['nullable', 'numeric', 'between:-180,180'],
+        ], [
+            'nomor_rw.unique' => 'Nomor RW tersebut sudah terdaftar.',
         ]);
 
-        $validated['nomor_rw'] = str_pad(preg_replace('/[^0-9]/', '', $validated['nomor_rw']), 3, '0', STR_PAD_LEFT);
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $rw = WilayahRw::create($validated);
@@ -79,6 +111,11 @@ class WilayahController extends Controller
      */
     public function updateRw(Request $request, WilayahRw $rw)
     {
+        $digits = preg_replace('/[^0-9]/', '', (string) $request->input('nomor_rw', ''));
+        if ($digits !== '') {
+            $request->merge(['nomor_rw' => str_pad($digits, 3, '0', STR_PAD_LEFT)]);
+        }
+
         $validated = $request->validate([
             'nomor_rw'           => ['required', 'string', 'max:5', 'unique:m_wilayah_rw,nomor_rw,' . $rw->id],
             'nama_ketua_rw'      => ['nullable', 'string', 'max:150'],
@@ -86,9 +123,10 @@ class WilayahController extends Controller
             'alamat_sekretariat' => ['nullable', 'string', 'max:255'],
             'latitude'           => ['nullable', 'numeric', 'between:-90,90'],
             'longitude'          => ['nullable', 'numeric', 'between:-180,180'],
+        ], [
+            'nomor_rw.unique' => 'Nomor RW tersebut sudah digunakan wilayah lain.',
         ]);
 
-        $validated['nomor_rw'] = str_pad(preg_replace('/[^0-9]/', '', $validated['nomor_rw']), 3, '0', STR_PAD_LEFT);
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $rw->update($validated);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Warga;
 
 use App\Http\Controllers\Controller;
+use App\Models\KegiatanMasyarakat;
 use App\Models\Notifikasi;
 use App\Models\PeminjamanInventaris;
 use App\Models\PengaduanMasyarakat;
@@ -59,6 +60,12 @@ class DashboardController extends Controller
             ->where('is_dibaca', false)
             ->count();
 
+        $kegiatanTerbaru = KegiatanMasyarakat::where('is_publikasi', true)
+            ->orderByRaw('CASE WHEN tanggal_kegiatan >= ? THEN 0 ELSE 1 END', [now()->toDateString()])
+            ->orderBy('tanggal_kegiatan', 'desc')
+            ->take(4)
+            ->get();
+
         return view('warga.dashboard', compact(
             'totalPermohonan',
             'permohonanAktif',
@@ -72,7 +79,8 @@ class DashboardController extends Controller
             'pengaduanTerbaru',
             'peminjamanTerbaru',
             'notifikasiTerbaru',
-            'unreadNotifikasiCount'
+            'unreadNotifikasiCount',
+            'kegiatanTerbaru'
         ));
     }
 }

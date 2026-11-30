@@ -14,7 +14,7 @@
         </nav>
         <div class="mb-2">
             <span class="px-2.5 py-0.5 rounded bg-white/15 text-slate-200 font-mono text-xs font-semibold">
-                {{ $layanan->kode_layanan }}
+                {{ str_replace('_', ' ', $layanan->kode_layanan) }}
             </span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">{{ $layanan->nama_layanan }}</h1>
@@ -113,7 +113,7 @@
                 <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500">Kode Layanan</span>
-                        <span class="font-mono font-semibold text-slate-800">{{ $layanan->kode_layanan }}</span>
+                        <span class="font-mono font-semibold text-slate-800">{{ str_replace('_', ' ', $layanan->kode_layanan) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-slate-500">Estimasi Penyelesaian</span>

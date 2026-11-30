@@ -58,11 +58,9 @@
     </article>
     @endforelse
 
-    @if($pengumumanList->hasPages())
     <div class="pt-6">
-        {{ $pengumumanList->links() }}
+        <x-pagination :paginator="$pengumumanList" label="pengumuman" />
     </div>
-    @endif
 
 </section>
 @endsection

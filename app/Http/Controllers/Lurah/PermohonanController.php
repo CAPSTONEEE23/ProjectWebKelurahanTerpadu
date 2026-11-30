@@ -16,39 +16,57 @@ use Illuminate\Support\Facades\DB;
 class PermohonanController extends Controller
 {
     /**
-     * Daftar permohonan surat sesuai kewenangan Lurah.
+     * Daftar permohonan surat sesuai kewenangan Lurah dengan filter, pencarian, dan pengurutan aman.
      */
     public function index(Request $request)
     {
-        $status    = $request->query('status', 'menunggu'); // 'menunggu', 'semua', 'Disetujui', 'Selesai', 'Ditolak'
+        $status    = $request->query('status', 'menunggu');
         $layananId = $request->query('layanan');
-        $search    = trim($request->query('q', ''));
+        $search    = trim((string) $request->query('q', ''));
 
-        $query = PermohonanLayanan::with(['pemohon', 'jenisLayanan', 'petugas']);
+        $allowedSorts = ['nomor_tiket', 'pemohon', 'jenis_layanan', 'created_at', 'status'];
+        $sortParam    = $request->query('sort');
+        $sort         = in_array($sortParam, $allowedSorts, true) ? $sortParam : 'created_at';
+        $defaultDir   = ($status === 'menunggu' && empty($sortParam)) ? 'asc' : 'desc';
+        $dir          = strtolower((string) $request->query('dir', $defaultDir)) === 'asc' ? 'asc' : 'desc';
+
+        $query = PermohonanLayanan::with(['pemohon', 'jenisLayanan', 'petugas'])
+            ->select('t_permohonan_layanan.*');
 
         if ($status === 'menunggu') {
-            $query->where('status', 'Menunggu Persetujuan Lurah');
+            $query->where('t_permohonan_layanan.status', 'Menunggu Persetujuan Lurah');
         } elseif ($status === 'kewenangan_lurah') {
             $query->whereHas('jenisLayanan', fn ($q) => $q->where('perlu_persetujuan_lurah', true));
         } elseif ($status !== 'semua') {
-            $query->where('status', $status);
+            $query->where('t_permohonan_layanan.status', $status);
         }
 
         if (!empty($layananId)) {
-            $query->where('jenis_layanan_id', $layananId);
+            $query->where('t_permohonan_layanan.jenis_layanan_id', $layananId);
         }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('nomor_tiket', 'like', "%{$search}%")
+                $q->where('t_permohonan_layanan.nomor_tiket', 'like', "%{$search}%")
                   ->orWhereHas('pemohon', function ($sub) use ($search) {
                       $sub->where('name', 'like', "%{$search}%")
                           ->orWhere('nik', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('jenisLayanan', function ($sub) use ($search) {
+                      $sub->where('nama_layanan', 'like', "%{$search}%");
                   });
             });
         }
 
-        $status === 'menunggu' ? $query->oldest() : $query->latest();
+        if ($sort === 'pemohon') {
+            $query->leftJoin('users', 't_permohonan_layanan.user_id', '=', 'users.id')
+                ->orderBy('users.name', $dir);
+        } elseif ($sort === 'jenis_layanan') {
+            $query->leftJoin('m_jenis_layanan', 't_permohonan_layanan.jenis_layanan_id', '=', 'm_jenis_layanan.id')
+                ->orderBy('m_jenis_layanan.nama_layanan', $dir);
+        } else {
+            $query->orderBy("t_permohonan_layanan.{$sort}", $dir);
+        }
 
         $permohonanList = $query->paginate(10)->withQueryString();
 
@@ -60,7 +78,7 @@ class PermohonanController extends Controller
         $layananList = JenisLayanan::orderBy('nama_layanan')->get(['id', 'nama_layanan', 'perlu_persetujuan_lurah']);
 
         return view('lurah.permohonan.index', compact(
-            'permohonanList', 'status', 'layananId', 'search', 'countMenunggu', 'countDisetujui', 'layananList'
+            'permohonanList', 'status', 'layananId', 'search', 'countMenunggu', 'countDisetujui', 'layananList', 'sort', 'dir'
         ));
     }
 

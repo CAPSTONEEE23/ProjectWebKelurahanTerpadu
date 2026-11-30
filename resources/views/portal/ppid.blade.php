@@ -67,8 +67,9 @@
 
             <div class="pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-2">
                 <p class="font-bold text-slate-900">Jadwal Meja Layanan Informasi:</p>
-                <p>Senin – Jumat (08.00 – 15.30 WIB)</p>
-                <p class="text-slate-500">kelurahan.porisjaya@tangerangkota.go.id</p>
+                <p>{{ $pengaturan->jam_pelayanan ?? 'Senin – Jumat (08.00 – 15.30 WIB)' }}</p>
+                @php $emailPpid = $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id'; @endphp
+                <a href="mailto:{{ $emailPpid }}" class="block text-[#0a2647] hover:underline break-all">{{ $emailPpid }}</a>
             </div>
         </div>
 

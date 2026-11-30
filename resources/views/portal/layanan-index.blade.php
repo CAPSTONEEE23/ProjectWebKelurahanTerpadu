@@ -29,20 +29,21 @@
             </svg>
         </div>
         <div class="text-xs text-slate-500 self-end sm:self-center">
-            Menampilkan <strong class="text-slate-800">{{ $layananList->count() }}</strong> jenis layanan administrasi
+            Menampilkan <strong id="services-count" class="text-slate-800">{{ $layananList->count() }}</strong> jenis layanan administrasi
         </div>
     </div>
 
     {{-- Daftar Kartu Layanan --}}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="services-container">
         @forelse($layananList as $layanan)
+            @php $kodeTampil = str_replace('_', ' ', $layanan->kode_layanan); @endphp
             <div class="service-card bg-white rounded-xl border border-slate-200 p-6 hover:border-slate-300 hover:shadow-sm transition-all flex flex-col justify-between"
-                data-name="{{ strtolower($layanan->nama_layanan) }}" data-code="{{ strtolower($layanan->kode_layanan) }}">
+                data-name="{{ strtolower($layanan->nama_layanan) }}" data-code="{{ strtolower($kodeTampil . ' ' . $layanan->kode_layanan) }}">
                 
                 <div class="space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <span class="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-                            {{ $layanan->kode_layanan }}
+                            {{ $kodeTampil }}
                         </span>
                         <span class="text-xs text-slate-500">
                             {{ $layanan->syarat->count() }} Persyaratan
@@ -95,21 +96,31 @@
         @endforelse
     </div>
 
+    <div id="services-empty" class="hidden text-center py-14 bg-white rounded-xl border border-slate-200 space-y-1.5">
+        <p class="text-sm font-bold text-[#0a2647]">Layanan tidak ditemukan</p>
+        <p class="text-xs text-slate-500">Coba gunakan kata kunci lain seperti Domisili, Usaha, SKTM, atau SKCK.</p>
+    </div>
+
 </section>
 
 <script>
     document.getElementById('service-search')?.addEventListener('input', function(e) {
         const query = e.target.value.toLowerCase().trim();
         const cards = document.querySelectorAll('.service-card');
+        const countEl = document.getElementById('services-count');
+        const emptyEl = document.getElementById('services-empty');
+        let visible = 0;
+
         cards.forEach(card => {
             const name = card.getAttribute('data-name') || '';
             const code = card.getAttribute('data-code') || '';
-            if (name.includes(query) || code.includes(query)) {
-                card.style.display = 'flex';
-            } else {
-                card.style.display = 'none';
-            }
+            const match = name.includes(query) || code.includes(query);
+            card.style.display = match ? 'flex' : 'none';
+            if (match) visible++;
         });
+
+        if (countEl) countEl.textContent = String(visible);
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0 || cards.length === 0);
     });
 </script>
 @endsection

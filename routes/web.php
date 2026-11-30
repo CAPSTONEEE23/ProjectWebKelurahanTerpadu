@@ -64,20 +64,25 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [Auth\LoginController::class, 'logout'])->name('logout');
     Route::get('/profile', [Auth\ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [Auth\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/foto', [Auth\ProfileController::class, 'updatePhoto'])->name('profile.foto.update');
+    Route::delete('/profile/foto', [Auth\ProfileController::class, 'destroyPhoto'])->name('profile.foto.destroy');
     Route::put('/profile/password', [Auth\ProfileController::class, 'updatePassword'])->name('profile.password');
 
     // Notifikasi In-App
     Route::get('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
     Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::delete('/notifikasi/bersihkan-dibaca', [NotifikasiController::class, 'bersihkanDibaca'])->name('notifikasi.bersihkan-dibaca');
+    Route::delete('/notifikasi/{id}', [NotifikasiController::class, 'hapus'])->name('notifikasi.hapus');
 
     // Cetak Dokumen Surat Resmi Ber-QR Code & Tanda Terima Lintas Peran
     Route::get('/surat-resmi/{nomor_tiket}/cetak', [SuratResmiController::class, 'cetakSuratResmi'])->name('surat.cetak-resmi');
     Route::get('/surat-resmi/{nomor_tiket}/tanda-terima', [SuratResmiController::class, 'tandaTerima'])->name('surat.tanda-terima');
 
-    // Berkas pribadi (KTP/KK, foto pengaduan): privat, diunduh lewat rute terotorisasi
+    // Berkas pribadi (KTP/KK, foto pengaduan, surat peminjaman): privat, diunduh lewat rute terotorisasi
     Route::get('/berkas/permohonan/{dokumen}', [BerkasController::class, 'permohonan'])->name('berkas.permohonan');
     Route::get('/berkas/pengaduan/{nomor_pengaduan}', [BerkasController::class, 'fotoPengaduan'])->name('berkas.pengaduan');
     Route::get('/berkas/tindak-lanjut/{tindakLanjut}', [BerkasController::class, 'buktiTindakLanjut'])->name('berkas.tindak-lanjut');
+    Route::get('/berkas/peminjaman/{nomor_peminjaman}', [BerkasController::class, 'suratPeminjaman'])->name('berkas.peminjaman');
 });
 
 /*
@@ -89,10 +94,13 @@ Route::middleware(['auth', 'role:admin,lurah,petugas'])->prefix('admin')->name('
     Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/permohonan', [Admin\LaporanController::class, 'permohonan'])->name('laporan.permohonan');
     Route::get('/laporan/permohonan/cetak', [Admin\LaporanController::class, 'cetakPermohonan'])->name('laporan.permohonan.cetak');
+    Route::get('/laporan/permohonan/ekspor', [Admin\LaporanController::class, 'eksporPermohonan'])->name('laporan.permohonan.ekspor');
     Route::get('/laporan/pengaduan', [Admin\LaporanController::class, 'pengaduan'])->name('laporan.pengaduan');
     Route::get('/laporan/pengaduan/cetak', [Admin\LaporanController::class, 'cetakPengaduan'])->name('laporan.pengaduan.cetak');
+    Route::get('/laporan/pengaduan/ekspor', [Admin\LaporanController::class, 'eksporPengaduan'])->name('laporan.pengaduan.ekspor');
     Route::get('/laporan/peminjaman', [Admin\LaporanController::class, 'peminjaman'])->name('laporan.peminjaman');
     Route::get('/laporan/peminjaman/cetak', [Admin\LaporanController::class, 'cetakPeminjaman'])->name('laporan.peminjaman.cetak');
+    Route::get('/laporan/peminjaman/ekspor', [Admin\LaporanController::class, 'eksporPeminjaman'])->name('laporan.peminjaman.ekspor');
 });
 
 /*
@@ -114,9 +122,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Master Jenis Layanan & Syarat
     Route::get('/layanan', [Admin\LayananController::class, 'index'])->name('layanan.index');
+    Route::post('/layanan', [Admin\LayananController::class, 'store'])->name('layanan.store');
     Route::patch('/layanan/{layanan}/toggle', [Admin\LayananController::class, 'toggle'])->name('layanan.toggle');
     Route::get('/layanan/{layanan}/edit', [Admin\LayananController::class, 'edit'])->name('layanan.edit');
     Route::put('/layanan/{layanan}', [Admin\LayananController::class, 'update'])->name('layanan.update');
+    Route::delete('/layanan/{layanan}', [Admin\LayananController::class, 'destroy'])->name('layanan.destroy');
     Route::post('/layanan/{layanan}/syarat', [Admin\LayananController::class, 'storeSyarat'])->name('layanan.syarat.store');
     Route::delete('/syarat/{syarat}', [Admin\LayananController::class, 'destroySyarat'])->name('layanan.syarat.destroy');
 
@@ -217,6 +227,7 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     // Peminjaman Fasilitas & Inventaris
     Route::get('/peminjaman', [Petugas\PeminjamanController::class, 'index'])->name('peminjaman.index');
     Route::get('/peminjaman/{nomor_peminjaman}', [Petugas\PeminjamanController::class, 'show'])->name('peminjaman.show');
+    Route::get('/peminjaman/{nomor_peminjaman}/tanda-terima', [Petugas\PeminjamanController::class, 'tandaTerima'])->name('peminjaman.tanda-terima');
     Route::put('/peminjaman/{nomor_peminjaman}/status', [Petugas\PeminjamanController::class, 'updateStatus'])->name('peminjaman.status.update');
     Route::get('/inventaris', [Petugas\PeminjamanController::class, 'inventarisIndex'])->name('peminjaman.inventaris');
     Route::post('/inventaris', [Petugas\PeminjamanController::class, 'inventarisStore'])->name('peminjaman.inventaris.store');

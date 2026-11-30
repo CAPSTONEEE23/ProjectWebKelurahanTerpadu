@@ -1,349 +1,444 @@
-@extends('layouts.petugas', ['title' => 'Penanganan Peminjaman: ' . $peminjaman->nomor_peminjaman])
+@extends('layouts.petugas', ['title' => 'Detail Peminjaman'])
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6">
+@php
+    $badgeStatusSolid = function (string $st): string {
+        return match ($st) {
+            'Diajukan' => 'bg-amber-500 text-white',
+            'Disetujui' => 'bg-emerald-600 text-white',
+            'Sedang Dipinjam' => 'bg-blue-600 text-white',
+            'Dikembalikan' => 'bg-emerald-700 text-white',
+            'Ditolak', 'Dibatalkan' => 'bg-rose-600 text-white',
+            default => 'bg-slate-600 text-white',
+        };
+    };
 
-    {{-- Breadcrumb & Header --}}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <nav class="flex items-center gap-2 text-xs text-slate-400 mb-1">
-                <a href="{{ route('petugas.dashboard') }}" class="hover:text-teal-700 transition">Dashboard</a>
-                <span>/</span>
-                <a href="{{ route('petugas.peminjaman.index') }}" class="hover:text-teal-700 transition">Peminjaman Inventaris</a>
-                <span>/</span>
-                <span class="text-slate-700 font-semibold">{{ $peminjaman->nomor_peminjaman }}</span>
-            </nav>
-            <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] tracking-tight">
-                    {{ $peminjaman->barang->nama_barang ?? 'Fasilitas Kelurahan' }}
-                </h1>
-                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border {{ $peminjaman->status_badge }}">
-                    {{ $peminjaman->status }}
-                </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1 font-mono">
-                Nomor Tiket: <strong class="text-[#0a2647]">{{ $peminjaman->nomor_peminjaman }}</strong> &bull; Diajukan pada {{ $peminjaman->created_at->isoFormat('dddd, D MMMM Y [pukul] HH:mm') }} WIB
-            </p>
-        </div>
+    $cleanHp = !empty($peminjaman->peminjam->no_hp)
+        ? preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $peminjaman->peminjam->no_hp))
+        : null;
 
-        <div class="flex items-center gap-2.5">
-            <a href="{{ route('petugas.peminjaman.index') }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                <span>Kembali ke Antrean</span>
-            </a>
+    $extSurat = $peminjaman->surat_permohonan
+        ? strtoupper(pathinfo((string) ($peminjaman->nama_surat_asli ?: $peminjaman->surat_permohonan), PATHINFO_EXTENSION) ?: 'PDF')
+        : null;
+@endphp
 
-            <a href="{{ route('warga.peminjaman.tanda-terima', $peminjaman->nomor_peminjaman) }}" target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-2xs transition"
-               title="Cetak Berita Acara Peminjaman">
-                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                <span>Cetak Tanda Terima</span>
-            </a>
-        </div>
-    </div>
+<div class="max-w-5xl mx-auto space-y-5">
 
     @include('components.alert')
 
-    {{-- Main Content Grid --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        {{-- LEFT COLUMN: Data Pemohon & Rincian Barang (8 Cols) --}}
-        <div class="lg:col-span-8 space-y-6">
-
-            {{-- 1. Data Pemohon --}}
-            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                        <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Identitas Pemohon</h2>
-                    </div>
-                    <span class="text-[11px] font-mono text-slate-400">Tiket #{{ $peminjaman->nomor_peminjaman }}</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Nama Lengkap</span>
-                        <p class="font-bold text-slate-900 text-sm mt-0.5">{{ $peminjaman->peminjam->name ?? '-' }}</p>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">NIK Kependudukan</span>
-                        <p class="font-mono font-bold text-[#0a2647] text-sm mt-0.5">{{ $peminjaman->peminjam->nik ?? '-' }}</p>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Nomor Telepon / WhatsApp</span>
-                        <div class="flex items-center justify-between mt-0.5">
-                            <p class="font-bold text-slate-800">{{ $peminjaman->peminjam->no_hp ?? '-' }}</p>
-                            @if(!empty($peminjaman->peminjam->no_hp))
-                                @php
-                                    $cleanHp = preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $peminjaman->peminjam->no_hp));
-                                @endphp
-                                <a href="https://wa.me/{{ $cleanHp }}?text=Halo%20Bpk/Ibu%20{{ urlencode($peminjaman->peminjam->name ?? 'Warga') }},%20kami%20dari%20Kelurahan%20Poris%20Jaya%20mengenai%20permohonan%20peminjaman%20{{ urlencode($peminjaman->barang->nama_barang ?? 'aset') }}%20dengan%20nomor%20tiket%20{{ $peminjaman->nomor_peminjaman }}."
-                                   target="_blank"
-                                   class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2 py-0.5 rounded-md transition">
-                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-                                    Hubungi WA
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Wilayah Domisili</span>
-                        <p class="font-bold text-slate-800 mt-0.5">
-                            RT {{ $peminjaman->peminjam->rt ?? '001' }} / RW {{ $peminjaman->peminjam->rw ?? '001' }}, Kel. Poris Jaya
-                        </p>
-                    </div>
-                </div>
+    {{-- Header Halaman Ringkas --}}
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div class="min-w-0">
+            <nav class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
+                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <span>/</span>
+                <a href="{{ route('petugas.peminjaman.index') }}" class="hover:text-[#0a2647] transition-colors">Peminjaman Fasilitas</a>
+                <span>/</span>
+                <span class="text-slate-700 font-semibold font-mono">{{ $peminjaman->nomor_peminjaman }}</span>
+            </nav>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">
+                    {{ $peminjaman->barang->nama_barang ?? 'Fasilitas Kelurahan' }}
+                </h1>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold leading-none shadow-2xs {{ $badgeStatusSolid($peminjaman->status) }}">
+                    {{ $peminjaman->status }}
+                </span>
             </div>
-
-            {{-- 2. Rincian Barang & Ketersediaan Stok --}}
-            <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Rincian Sarana & Jadwal</h2>
-                    </div>
-                    <span class="font-mono text-xs text-slate-400">{{ $peminjaman->barang->kode_barang ?? '-' }}</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Nama Barang</span>
-                        <p class="font-bold text-slate-900 text-sm mt-0.5">{{ $peminjaman->barang->nama_barang ?? '-' }}</p>
-                        <span class="text-[11px] text-slate-500">{{ $peminjaman->barang->kategori ?? 'Umum' }}</span>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Jumlah Permohonan</span>
-                        <p class="font-extrabold text-amber-800 text-base mt-0.5">{{ $peminjaman->jumlah_pinjam }} Unit</p>
-                        <span class="text-[11px] text-slate-500">Sisa Stok Gudang: <strong>{{ $peminjaman->barang->jumlah_tersedia }}</strong> Unit</span>
-                    </div>
-
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Kondisi & Lokasi</span>
-                        <div class="mt-0.5">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold border {{ $peminjaman->barang->kondisi_badge }}">
-                                {{ $peminjaman->barang->kondisi }}
-                            </span>
-                        </div>
-                        <span class="text-[11px] text-slate-500 block mt-1 truncate">{{ $peminjaman->barang->lokasi_penyimpanan ?? 'Kantor Kelurahan' }}</span>
-                    </div>
-                </div>
-
-                {{-- Jadwal Peminjaman --}}
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div>
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Tanggal Mulai Pinjam</span>
-                        <p class="font-bold text-slate-900 mt-0.5">{{ $peminjaman->tanggal_mulai->isoFormat('dddd, D MMMM Y') }}</p>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Rencana Kembali</span>
-                        <p class="font-bold text-slate-900 mt-0.5">{{ $peminjaman->tanggal_selesai_rencana->isoFormat('dddd, D MMMM Y') }}</p>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Durasi Peminjaman</span>
-                        <p class="font-extrabold text-teal-800 mt-0.5">{{ $peminjaman->durasi_hari }} Hari</p>
-                        @if($peminjaman->tanggal_kembali_aktual)
-                            <span class="text-[10px] text-emerald-700 block font-semibold">
-                                Kembali aktual: {{ $peminjaman->tanggal_kembali_aktual->isoFormat('D MMM Y') }}
-                            </span>
-                        @endif
-                    </div>
-                </div>
-
-                {{-- Tujuan Kegiatan --}}
-                <div class="bg-amber-50/40 p-4 rounded-2xl border border-amber-200/60 space-y-1.5">
-                    <span class="text-amber-800 text-[10px] font-extrabold uppercase tracking-wider block flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Keperluan & Rangkaian Kegiatan Acara:
-                    </span>
-                    <p class="text-slate-800 text-xs sm:text-sm leading-relaxed bg-white/90 p-3.5 rounded-xl border border-amber-200/50 whitespace-pre-line">
-                        {{ $peminjaman->tujuan_peminjaman }}
-                    </p>
-                </div>
-
-                {{-- Status Kondisi Barang --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
-                        <span class="text-slate-400 text-[10px] block font-bold uppercase tracking-wider">Kondisi Saat Penyerahan</span>
-                        <span class="font-bold text-slate-900">{{ $peminjaman->kondisi_sebelum ?? 'Baik & Lengkap' }}</span>
-                    </div>
-
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
-                        <span class="text-slate-400 text-[10px] block font-bold uppercase tracking-wider">Kondisi Saat Pengembalian</span>
-                        <span class="font-bold text-slate-900">{{ $peminjaman->kondisi_sesudah ?? 'Menunggu Pengembalian' }}</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- 3. Log Catatan Verifikator --}}
-            @if($peminjaman->catatan_petugas)
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-3">
-                    <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
-                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                        <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Catatan Petugas Kelurahan</h2>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-teal-50/50 border border-teal-200/70 text-xs text-slate-800 leading-relaxed">
-                        {{ $peminjaman->catatan_petugas }}
-                    </div>
-                    @if($peminjaman->petugas)
-                        <div class="text-[11px] text-slate-400">
-                            Petugas verifikator: <strong class="text-slate-600">{{ $peminjaman->petugas->name }}</strong>
-                        </div>
-                    @endif
-                </div>
-            @endif
-
+            <p class="text-xs text-slate-500 mt-1">
+                Nomor Peminjaman <strong class="font-mono text-slate-700">{{ $peminjaman->nomor_peminjaman }}</strong> &middot;
+                Diajukan {{ $peminjaman->created_at->translatedFormat('d F Y, H:i') }} WIB
+            </p>
         </div>
 
-        {{-- RIGHT COLUMN: Form Aksi Petugas (4 Cols) --}}
-        <div class="lg:col-span-4 space-y-6">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button"
+                    id="btn-open-riwayat"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors cursor-pointer"
+                    title="Lihat log riwayat status peminjaman">
+                <svg class="w-4 h-4 text-[#0a2647] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Riwayat Aktivitas</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold leading-none">{{ $peminjaman->riwayatStatus->count() }}</span>
+            </button>
 
-            {{-- Formulir Pembaruan Status --}}
-            @if(empty($statusTujuan))
-                {{-- Status Final (Dikembalikan atau Ditolak) --}}
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                        <span class="w-2.5 h-2.5 rounded-full {{ $peminjaman->status === 'Dikembalikan' ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                        <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Status Peminjaman</h2>
+            @if(in_array($peminjaman->status, ['Disetujui', 'Sedang Dipinjam', 'Dikembalikan'], true))
+                <a href="{{ route('petugas.peminjaman.tanda-terima', $peminjaman->nomor_peminjaman) }}" target="_blank"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#b58942] hover:bg-[#9e7636] text-white font-bold text-xs shadow-2xs transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Tanda Terima</span>
+                </a>
+            @endif
+
+            <a href="{{ route('petugas.peminjaman.index') }}"
+               class="inline-flex items-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
+                Kembali
+            </a>
+        </div>
+    </div>
+
+    {{-- ========== 1. DATA PEMINJAM & RINCIAN FASILITAS ========== --}}
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-6">
+        <div class="pb-3.5 border-b border-slate-200/80">
+            <h2 class="text-sm sm:text-base font-extrabold text-[#0a2647]">Informasi Peminjaman</h2>
+        </div>
+
+        {{-- Sub-bagian 1: Data Peminjam --}}
+        <div class="space-y-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Data Peminjam</p>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 text-xs">
+                <div>
+                    <dt class="text-[11px] text-slate-500">Nama Lengkap</dt>
+                    <dd class="font-semibold text-slate-900 mt-0.5">{{ $peminjaman->peminjam->name ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">NIK Peminjam</dt>
+                    <dd class="font-mono font-semibold text-[#0a2647] mt-0.5">{{ $peminjaman->peminjam->nik ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Nomor HP / WhatsApp</dt>
+                    <dd class="flex flex-wrap items-center gap-2 text-slate-800 font-medium mt-0.5">
+                        <span>{{ $peminjaman->peminjam->no_hp ?? '-' }}</span>
+                        @if($cleanHp)
+                            <a href="https://wa.me/{{ $cleanHp }}?text={{ urlencode('Halo Bpk/Ibu ' . ($peminjaman->peminjam->name ?? 'Warga') . ', kami dari Kelurahan Poris Jaya mengenai peminjaman ' . ($peminjaman->barang->nama_barang ?? 'fasilitas') . ' nomor ' . $peminjaman->nomor_peminjaman . '.') }}"
+                               target="_blank" rel="noopener"
+                               class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors shrink-0">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                </svg>
+                                <span>WhatsApp</span>
+                            </a>
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Wilayah Domisili</dt>
+                    <dd class="text-slate-700 mt-0.5">RT {{ $peminjaman->peminjam->rt ?? '-' }} / RW {{ $peminjaman->peminjam->rw ?? '-' }}, Kel. Poris Jaya</dd>
+                </div>
+                <div class="sm:col-span-2">
+                    <dt class="text-[11px] text-slate-500">Alamat Domisili</dt>
+                    <dd class="text-slate-700 mt-0.5 leading-relaxed">{{ $peminjaman->peminjam->alamat ?? '-' }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        {{-- Sub-bagian 2: Rincian Fasilitas & Jadwal --}}
+        <div class="pt-5 border-t border-slate-200/80 space-y-4">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Rincian Fasilitas &amp; Jadwal</p>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 text-xs">
+                <div>
+                    <dt class="text-[11px] text-slate-500">Fasilitas / Barang</dt>
+                    <dd class="font-semibold text-slate-900 mt-0.5">
+                        {{ $peminjaman->barang->nama_barang ?? '-' }}
+                        @if($peminjaman->barang?->kode_barang)
+                            <span class="font-mono text-[11px] text-slate-500 font-normal">({{ $peminjaman->barang->kode_barang }})</span>
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Jumlah Pinjam</dt>
+                    <dd class="font-bold text-[#0a2647] mt-0.5">
+                        {{ $peminjaman->jumlah_pinjam }} Unit
+                        <span class="font-normal text-slate-500">&middot; Tersedia {{ $peminjaman->barang->jumlah_tersedia ?? 0 }} Unit</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Lokasi Fasilitas</dt>
+                    <dd class="text-slate-700 mt-0.5">{{ $peminjaman->barang->lokasi_penyimpanan ?? 'Kantor Kelurahan Poris Jaya' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Tanggal Mulai</dt>
+                    <dd class="font-semibold text-slate-800 mt-0.5">{{ $peminjaman->tanggal_mulai->translatedFormat('l, d F Y') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Rencana Kembali</dt>
+                    <dd class="font-semibold text-slate-800 mt-0.5">
+                        {{ $peminjaman->tanggal_selesai_rencana->translatedFormat('l, d F Y') }}
+                        <span class="font-normal text-slate-500">({{ $peminjaman->durasi_hari }} Hari)</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Tanggal Kembali Aktual</dt>
+                    <dd class="font-semibold text-slate-800 mt-0.5">
+                        {{ $peminjaman->tanggal_kembali_aktual ? $peminjaman->tanggal_kembali_aktual->translatedFormat('d F Y') : 'Belum dikembalikan' }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Kondisi Awal</dt>
+                    <dd class="text-slate-800 mt-0.5">{{ $peminjaman->kondisi_sebelum ?? 'Baik & Lengkap' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] text-slate-500">Kondisi Akhir</dt>
+                    <dd class="text-slate-800 mt-0.5">{{ $peminjaman->kondisi_sesudah ?? 'Menunggu Pengembalian' }}</dd>
+                </div>
+                @if($peminjaman->petugas)
+                    <div>
+                        <dt class="text-[11px] text-slate-500">Petugas Penanggung Jawab</dt>
+                        <dd class="font-semibold text-slate-800 mt-0.5">{{ $peminjaman->petugas->name }}</dd>
                     </div>
+                @endif
+                <div class="sm:col-span-2 lg:col-span-3 pt-1">
+                    <dt class="text-[11px] text-slate-500">Keperluan &amp; Kegiatan Peminjaman</dt>
+                    <dd class="text-slate-800 mt-1 leading-relaxed p-3 rounded-lg bg-white border border-slate-300 whitespace-pre-line">{{ $peminjaman->tujuan_peminjaman }}</dd>
+                </div>
+            </dl>
+        </div>
 
-                    @if($peminjaman->status === 'Dikembalikan')
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-900 space-y-2">
-                            <div class="flex items-center gap-2 text-sm font-extrabold text-emerald-800">
-                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                <span>Peminjaman Telah Selesai</span>
-                            </div>
-                            <p class="text-xs text-emerald-800 leading-relaxed">
-                                Seluruh barang inventaris telah dikembalikan ke kelurahan. Stok inventaris telah otomatis dipulihkan ke gudang.
+        {{-- Lampiran Surat Permohonan / Pengantar --}}
+        <div class="pt-5 border-t border-slate-200/80 space-y-2.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Lampiran Dokumen</p>
+            <div class="p-4 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    @if($peminjaman->surat_permohonan)
+                        <div class="w-9 h-11 shrink-0 text-[#0a2647]">
+                            <svg class="w-full h-full" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12 2H40C43.3137 2 46 4.68629 46 8V48C46 51.3137 43.3137 54 40 54H8C4.68629 54 2 51.3137 2 48V14L12 2Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/>
+                                <path d="M2 14L12 2H40C43.3137 2 46 4.68629 46 8V19H2V14Z" fill="currentColor"/>
+                                <path d="M12 2V11C12 12.6569 10.6569 14 9 14H2L12 2Z" fill="#CBD5E1"/>
+                                <path d="M13 30H35M13 38H35M13 45H25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900">Surat Permohonan / Pengantar RT/RW</p>
+                            <p class="text-[11px] text-slate-500 font-mono truncate mt-0.5">
+                                {{ $peminjaman->nama_surat_asli ?? 'Surat Permohonan Peminjaman' }} &middot; {{ $extSurat }}
                             </p>
                         </div>
                     @else
-                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-rose-900 space-y-2">
-                            <div class="flex items-center gap-2 text-sm font-extrabold text-rose-800">
-                                <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                <span>Permohonan Ditolak / Dibatalkan</span>
-                            </div>
-                            <p class="text-xs text-rose-800 leading-relaxed">
-                                Permohonan peminjaman ini telah ditolak atau dibatalkan. Tidak ada alokasi aset yang terikat.
-                            </p>
+                        <div>
+                            <p class="font-bold text-slate-800">Surat Permohonan / Pengantar RT/RW</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Tidak ada lampiran surat permohonan pada pengajuan ini.</p>
                         </div>
                     @endif
                 </div>
-            @else
-                {{-- Form Aksi Berjenjang Aktif --}}
-                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
-                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-                        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                        <h2 class="text-sm font-extrabold text-[#0a2647] uppercase tracking-wider">Aksi Verifikasi Petugas</h2>
-                    </div>
 
-                    <form action="{{ route('petugas.peminjaman.status.update', $peminjaman->nomor_peminjaman) }}"
-                          method="POST"
-                          class="space-y-4">
-                        @csrf
-                        @method('PUT')
-
-                        {{-- Pilihan Status Tujuan --}}
-                        <div class="space-y-2">
-                            <label class="block text-xs font-bold text-slate-700">
-                                Pilih Tindakan / Status Baru <span class="text-rose-500">*</span>
-                            </label>
-                            
-                            @foreach($statusTujuan as $st)
-                                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 cursor-pointer transition has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/50">
-                                    <input type="radio" name="status" value="{{ $st }}"
-                                           class="mt-0.5 text-teal-600 focus:ring-teal-500"
-                                           {{ old('status') === $st || (count($statusTujuan) === 1 && $loop->first) ? 'checked' : '' }} required>
-                                    <div class="text-xs">
-                                        <span class="font-extrabold text-slate-900 block">{{ $st }}</span>
-                                        <span class="text-[11px] text-slate-500 block mt-0.5">
-                                            @if($st === 'Disetujui')
-                                                Setujui permohonan. Stok barang otomatis dialokasikan (berkurang {{ $peminjaman->jumlah_pinjam }} unit).
-                                            @elseif($st === 'Sedang Dipinjam')
-                                                Serahkan barang kepada warga. Barang mulai berada di bawah tanggung jawab pemohon.
-                                            @elseif($st === 'Dikembalikan')
-                                                Konfirmasi penerimaan barang kembali. Stok otomatis bertambah kembali (pulih {{ $peminjaman->jumlah_pinjam }} unit).
-                                            @elseif($st === 'Ditolak')
-                                                Tolak permohonan (jadwal bentrok, stok tidak mencukupi, dsb).
-                                            @endif
-                                        </span>
-                                    </div>
-                                </label>
-                            @endforeach
-                            @error('status')
-                                <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        {{-- Kondisi Sebelum (Jika menuju 'Sedang Dipinjam') --}}
-                        @if(in_array('Sedang Dipinjam', $statusTujuan))
-                            <div class="space-y-1">
-                                <label for="kondisi_sebelum" class="block text-xs font-bold text-slate-700">
-                                    Kondisi Fisik Saat Penyerahan
-                                </label>
-                                <input type="text" id="kondisi_sebelum" name="kondisi_sebelum"
-                                       value="{{ old('kondisi_sebelum', $peminjaman->kondisi_sebelum ?? 'Baik & Lengkap') }}"
-                                       placeholder="Contoh: Baik & Lengkap, Baut lengkap"
-                                       class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
-                            </div>
-                        @endif
-
-                        {{-- Kondisi Sesudah (Jika menuju 'Dikembalikan') --}}
-                        @if(in_array('Dikembalikan', $statusTujuan))
-                            <div class="space-y-1">
-                                <label for="kondisi_sesudah" class="block text-xs font-bold text-slate-700">
-                                    Kondisi Fisik Saat Pengembalian <span class="text-rose-500">*</span>
-                                </label>
-                                <input type="text" id="kondisi_sesudah" name="kondisi_sesudah"
-                                       value="{{ old('kondisi_sesudah', 'Kembali dalam kondisi baik dan lengkap') }}" required
-                                       placeholder="Contoh: Lengkap, bersih, tidak ada cacat"
-                                       class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
-                            </div>
-                        @endif
-
-                        {{-- Catatan Petugas --}}
-                        <div class="space-y-1">
-                            <label for="catatan_petugas" class="block text-xs font-bold text-slate-700">
-                                Catatan / Pesan Petugas untuk Warga
-                            </label>
-                            <textarea id="catatan_petugas" name="catatan_petugas" rows="3"
-                                      placeholder="Tuliskan catatan verifikasi, jam pengambilan yang disepakati, atau alasan penolakan jika ditolak..."
-                                      class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 leading-relaxed">{{ old('catatan_petugas', $peminjaman->catatan_petugas) }}</textarea>
-                            @error('catatan_petugas')
-                                <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        {{-- Submit Button --}}
-                        <button type="submit"
-                                class="w-full py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-md shadow-teal-700/20 transition flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Simpan Perubahan Status</span>
-                        </button>
-                    </form>
-                </div>
-            @endif
-
-            {{-- SOP Pelayanan Inventaris --}}
-            <div class="bg-slate-50 rounded-3xl border border-slate-200/80 p-5 space-y-3">
-                <div class="flex items-center gap-2 text-xs font-extrabold text-[#0a2647] uppercase tracking-wider">
-                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>SOP Penanganan Peminjaman</span>
-                </div>
-                <ul class="text-[11px] text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
-                    <li>Periksa jadwal acara dan ketersediaan stok agar tidak terjadi bentrok antar RW.</li>
-                    <li>Sistem secara otomatis mengunci kuota stok ketika status diubah menjadi <strong>Disetujui</strong>.</li>
-                    <li>Saat penyerahan barang, pastikan pemohon menandatangani lembar serah terima.</li>
-                    <li>Saat pengembalian, periksa kelengkapan fisik sebelum mengubah status menjadi <strong>Dikembalikan</strong>.</li>
-                </ul>
+                @if($peminjaman->surat_permohonan)
+                    <a href="{{ route('berkas.peminjaman', $peminjaman->nomor_peminjaman) }}" target="_blank"
+                       class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors shrink-0">
+                        Lihat
+                    </a>
+                @endif
             </div>
+        </div>
+    </section>
 
+    {{-- ========== 2. TINDAK LANJUT & KEPUTUSAN VERIFIKATOR ========== --}}
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+        <div class="pb-3.5 border-b border-slate-200/80">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Keputusan Verifikator</p>
+            <h2 class="text-sm sm:text-base font-extrabold text-[#0a2647] mt-0.5">Tindak Lanjut Peminjaman</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Perbarui status persetujuan, serah terima, atau pengembalian fasilitas kelurahan.</p>
         </div>
 
-    </div>
+        @if(empty($statusTujuan))
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <h3 class="text-xs font-extrabold text-slate-900">Peminjaman Berstatus {{ $peminjaman->status }}</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    @if($peminjaman->status === 'Dikembalikan')
+                        Fasilitas telah dikembalikan dan stok inventaris sudah otomatis dipulihkan.
+                    @else
+                        Permohonan peminjaman telah ditutup dan tidak mengikat jadwal maupun stok inventaris.
+                    @endif
+                </p>
+            </div>
+        @else
+            <form action="{{ route('petugas.peminjaman.status.update', $peminjaman->nomor_peminjaman) }}"
+                  method="POST"
+                  data-confirm-title="Konfirmasi Perubahan Status"
+                  data-confirm-message="Apakah Anda yakin ingin memperbarui status peminjaman {{ $peminjaman->nomor_peminjaman }}?"
+                  class="space-y-5">
+                @csrf
+                @method('PUT')
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-800">
+                        Pilih Status Tujuan <span class="text-rose-600">*</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @foreach($statusTujuan as $st)
+                            @php
+                                $descStatus = match($st) {
+                                    'Disetujui' => 'Setujui permohonan dan kunci jadwal peminjaman pada tanggal terpilih.',
+                                    'Sedang Dipinjam' => 'Konfirmasi penyerahan fasilitas kepada peminjam (stok tersedia berkurang ' . $peminjaman->jumlah_pinjam . ' unit).',
+                                    'Dikembalikan' => 'Konfirmasi penerimaan fasilitas kembali (stok tersedia pulih ' . $peminjaman->jumlah_pinjam . ' unit).',
+                                    'Ditolak' => 'Tolak permohonan apabila jadwal bentrok atau syarat belum terpenuhi.',
+                                    default => '',
+                                };
+                            @endphp
+                            <label class="flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-300 bg-white hover:border-[#0a2647] cursor-pointer transition-colors has-[:checked]:border-[#0a2647] has-[:checked]:bg-slate-50">
+                                <input type="radio"
+                                       name="status"
+                                       value="{{ $st }}"
+                                       class="mt-0.5 accent-[#0a2647] w-4 h-4 shrink-0"
+                                       @checked(old('status') === $st || (count($statusTujuan) === 1 && $loop->first))
+                                       required>
+                                <div class="text-xs">
+                                    <span class="font-bold text-slate-900 block">{{ $st }}</span>
+                                    @if($descStatus)
+                                        <span class="text-[11px] text-slate-500 block mt-0.5 leading-snug">{{ $descStatus }}</span>
+                                    @endif
+                                </div>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('status')
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                @if(in_array('Sedang Dipinjam', $statusTujuan, true))
+                    <div class="space-y-1.5">
+                        <label for="kondisi_sebelum" class="block text-xs font-bold text-slate-800">
+                            Kondisi Awal Saat Penyerahan
+                        </label>
+                        <input type="text"
+                               id="kondisi_sebelum"
+                               name="kondisi_sebelum"
+                               value="{{ old('kondisi_sebelum', $peminjaman->kondisi_sebelum ?? 'Baik & Lengkap') }}"
+                               placeholder="Contoh: Baik dan lengkap, perlengkapan utuh"
+                               class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                    </div>
+                @endif
+
+                @if(in_array('Dikembalikan', $statusTujuan, true))
+                    <div class="space-y-1.5">
+                        <label for="kondisi_sesudah" class="block text-xs font-bold text-slate-800">
+                            Kondisi Akhir Saat Pengembalian <span class="text-rose-600">*</span>
+                        </label>
+                        <input type="text"
+                               id="kondisi_sesudah"
+                               name="kondisi_sesudah"
+                               value="{{ old('kondisi_sesudah', 'Kembali dalam kondisi baik dan lengkap') }}"
+                               required
+                               placeholder="Contoh: Lengkap, bersih, tidak ada kerusakan"
+                               class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                    </div>
+                @endif
+
+                <div class="space-y-1.5">
+                    <label for="catatan_petugas" class="block text-xs font-bold text-slate-800">
+                        Catatan Petugas
+                    </label>
+                    <textarea id="catatan_petugas"
+                              name="catatan_petugas"
+                              rows="3"
+                              placeholder="Tuliskan catatan verifikasi, jadwal pengambilan, atau alasan penolakan..."
+                              class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] leading-relaxed">{{ old('catatan_petugas', $peminjaman->catatan_petugas) }}</textarea>
+                    @error('catatan_petugas')
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        @endif
+    </section>
 
 </div>
+
+{{-- ========== MODAL POP-UP RIWAYAT AKTIVITAS PEMINJAMAN ========== --}}
+<div id="modal-riwayat-peminjaman"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-riwayat-title"
+     class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[82vh] flex flex-col overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Jejak Aktivitas</p>
+                <h3 id="modal-riwayat-title" class="text-sm sm:text-base font-extrabold text-[#0a2647] mt-0.5">
+                    Riwayat Status Peminjaman
+                </h3>
+            </div>
+            <button type="button"
+                    id="btn-close-riwayat"
+                    aria-label="Tutup riwayat aktivitas"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1">
+            @if($peminjaman->riwayatStatus->isNotEmpty())
+                <div class="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                    @foreach($peminjaman->riwayatStatus as $log)
+                        <div class="relative space-y-1.5">
+                            <span class="absolute -left-[22px] top-1.5 w-3 h-3 rounded-full bg-[#0a2647] ring-4 ring-white"></span>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                                <span class="font-bold text-[#0a2647]">{{ $log->status_baru }}</span>
+                                @if($log->status_sebelumnya)
+                                    <span class="text-slate-400 text-[11px]">dari {{ $log->status_sebelumnya }}</span>
+                                @endif
+                            </div>
+                            <p class="text-[11px] text-slate-500">
+                                {{ $log->created_at->translatedFormat('d M Y, H:i') }} WIB
+                                @if($log->user)
+                                    &middot; <strong class="text-slate-700">{{ $log->user->name }}</strong>
+                                @endif
+                                @if($log->kondisi_barang)
+                                    &middot; Kondisi: {{ $log->kondisi_barang }}
+                                @endif
+                            </p>
+                            <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                                {{ $log->keterangan }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-xs text-slate-500 text-center py-8">Belum ada catatan riwayat status peminjaman.</p>
+            @endif
+        </div>
+
+        <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex justify-end shrink-0">
+            <button type="button"
+                    id="btn-tutup-riwayat"
+                    class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs transition-colors cursor-pointer">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('modal-riwayat-peminjaman');
+        const openBtn = document.getElementById('btn-open-riwayat');
+        const closeBtn = document.getElementById('btn-close-riwayat');
+        const tutupBtn = document.getElementById('btn-tutup-riwayat');
+
+        function openModal() {
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        openBtn?.addEventListener('click', openModal);
+        closeBtn?.addEventListener('click', closeModal);
+        tutupBtn?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal();
+        });
+    });
+</script>
 @endsection

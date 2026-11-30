@@ -8,6 +8,7 @@ use App\Models\DokumenPengaduan;
 use App\Models\KategoriPengaduan;
 use App\Models\Notifikasi;
 use App\Models\PengaduanMasyarakat;
+use App\Support\WilayahPorisJaya;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,13 @@ class PengaduanController extends Controller
         $userId = Auth::id();
         $statusFilter = $request->query('status', 'semua');
         $search = trim($request->query('q', ''));
+        $sort = $request->query('sort', 'created_at');
+        $dir = strtolower((string) $request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $allowedSorts = ['nomor_pengaduan', 'judul_pengaduan', 'created_at', 'status'];
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'created_at';
+        }
 
         $statusDiproses = [
             'Diverifikasi',
@@ -58,7 +66,7 @@ class PengaduanController extends Controller
             });
         }
 
-        $pengaduanList = $query->latest()->paginate(10)->withQueryString();
+        $pengaduanList = $query->orderBy($sort, $dir)->paginate(10)->withQueryString();
 
         $counts = [
             'semua'    => PengaduanMasyarakat::where('user_id', $userId)->count(),
@@ -69,7 +77,7 @@ class PengaduanController extends Controller
             'Ditolak'  => PengaduanMasyarakat::where('user_id', $userId)->where('status', 'Ditolak')->count(),
         ];
 
-        return view('warga.pengaduan.index', compact('pengaduanList', 'statusFilter', 'search', 'counts'));
+        return view('warga.pengaduan.index', compact('pengaduanList', 'statusFilter', 'search', 'counts', 'sort', 'dir'));
     }
 
     /**
@@ -79,8 +87,9 @@ class PengaduanController extends Controller
     {
         $kategoriList = KategoriPengaduan::daftarNama();
         $user = Auth::user();
+        $gisConfig = WilayahPorisJaya::leafletConfig();
 
-        return view('warga.pengaduan.create', compact('kategoriList', 'user'));
+        return view('warga.pengaduan.create', compact('kategoriList', 'user', 'gisConfig'));
     }
 
     /**
@@ -95,8 +104,8 @@ class PengaduanController extends Controller
             'kategori'        => 'required|in:' . implode(',', $allowedKategori),
             'isi_laporan'     => 'required|string|min:20|max:3000',
             'lokasi_kejadian' => 'required|string|min:5|max:500',
-            'latitude'        => 'nullable|numeric|between:-90,90',
-            'longitude'       => 'nullable|numeric|between:-180,180',
+            'latitude'        => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude'       => 'nullable|required_with:latitude|numeric|between:-180,180',
             'foto_lampiran'   => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
             'is_anonim'       => 'nullable|boolean',
         ], [
@@ -108,9 +117,22 @@ class PengaduanController extends Controller
             'isi_laporan.min'          => 'Uraian permasalahan minimal 20 karakter.',
             'lokasi_kejadian.required' => 'Lokasi kejadian wajib diisi (sebutkan RT/RW, nama jalan, atau patokan).',
             'lokasi_kejadian.min'      => 'Lokasi kejadian minimal 5 karakter.',
+            'latitude.required_with'   => 'Koordinat lintang dan bujur harus diisi bersamaan.',
+            'longitude.required_with'  => 'Koordinat lintang dan bujur harus diisi bersamaan.',
             'foto_lampiran.image'      => 'Bukti foto harus berupa gambar (JPG, JPEG, PNG).',
             'foto_lampiran.max'        => 'Ukuran bukti foto maksimal 3 MB.',
         ]);
+
+        // Validasi Geofencing (Opsi A): jika koordinat diisi, wajib berada di dalam batas wilayah Kelurahan Poris Jaya
+        if (isset($validated['latitude'], $validated['longitude']) && $validated['latitude'] !== '' && $validated['longitude'] !== '') {
+            if (!WilayahPorisJaya::isInside((float) $validated['latitude'], (float) $validated['longitude'])) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'latitude' => 'Titik koordinat peta berada di luar wilayah administratif Kelurahan Poris Jaya. Silakan pilih titik di dalam area batas wilayah atau hapus titik koordinat.',
+                    ]);
+            }
+        }
 
         DB::beginTransaction();
         try {
@@ -186,6 +208,15 @@ class PengaduanController extends Controller
                 'info'
             );
 
+            // Notifikasi untuk Petugas Kelurahan agar segera meninjau aduan masuk
+            Notifikasi::kirimKePeran(
+                'petugas',
+                "Pengaduan Baru #{$nomorPengaduan}",
+                "Laporan '{$validated['judul_pengaduan']}' ({$validated['kategori']}) masuk dan menunggu verifikasi petugas.",
+                route('petugas.pengaduan.show', $nomorPengaduan),
+                'pengaduan'
+            );
+
             DB::commit();
 
             return redirect()->route('warga.pengaduan.show', $pengaduan->nomor_pengaduan)
@@ -207,6 +238,8 @@ class PengaduanController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        return view('warga.pengaduan.show', compact('pengaduan'));
+        $gisConfig = WilayahPorisJaya::leafletConfig();
+
+        return view('warga.pengaduan.show', compact('pengaduan', 'gisConfig'));
     }
 }

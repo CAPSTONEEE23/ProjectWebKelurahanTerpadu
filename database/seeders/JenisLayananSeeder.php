@@ -2,15 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Models\DokumenPermohonan;
 use App\Models\JenisLayanan;
 use App\Models\SyaratLayanan;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class JenisLayananSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Mengacu pada pola pelayanan terpadu Pemkot Tangerang (Tangerang LIVE – PANGKAS – PATEN):
+     * layanan yang membutuhkan pengantar kewilayahan (SKU, SKTM, Kematian) diverifikasi
+     * secara digital berjenjang Ketua RT -> Ketua RW di dalam sistem, sehingga warga tidak
+     * perlu mengunggah surat pengantar fisik terpisah.
      */
     public function run(): void
     {
@@ -73,7 +78,7 @@ class JenisLayananSeeder extends Seeder
                 'syarat' => [
                     ['nama_syarat' => 'KTP Pemohon / Kepala Keluarga', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
                     ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
-                    ['nama_syarat' => 'Surat Pernyataan Tidak Mampu / Pengantar Lingkungan', 'keterangan' => 'Surat pernyataan ekonomi keluarga atau pengantar RT/RW bagi non-DTKS', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
+                    ['nama_syarat' => 'Surat Pernyataan Tidak Mampu Bermaterai', 'keterangan' => 'Surat pernyataan kondisi ekonomi keluarga bermaterai Rp 10.000', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
                     ['nama_syarat' => 'Foto Rumah Tampak Depan', 'keterangan' => 'Foto rumah tempat tinggal pemohon', 'is_wajib' => true, 'tipe_file' => 'jpg,jpeg,png', 'urutan' => 4],
                 ],
             ],
@@ -87,10 +92,10 @@ class JenisLayananSeeder extends Seeder
                 'perlu_persetujuan_lurah' => true,
                 'icon' => 'user-minus',
                 'syarat' => [
-                    ['nama_syarat' => 'KTP Almarhum / Almarhumah', 'keterangan' => 'Format JPG/PNG/PDF', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
-                    ['nama_syarat' => 'KTP Pelapor (Ahli Waris/Keluarga)', 'keterangan' => 'Format JPG/PNG/PDF', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
-                    ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
-                    ['nama_syarat' => 'Surat Keterangan Kematian RS / Puskesmas / Pengantar RT (Jika Meninggal di Rumah)', 'keterangan' => 'Sesuai ketentuan Dukcapil: lampirkan pengantar RT/RW khusus bila meninggal di rumah tanpa rekam medis RS', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 4],
+                    ['nama_syarat' => 'KTP Almarhum / Almarhumah', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
+                    ['nama_syarat' => 'KTP Pelapor (Ahli Waris/Keluarga)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
+                    ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
+                    ['nama_syarat' => 'Surat Keterangan Kematian RS / Puskesmas atau Surat Pernyataan Keluarga', 'keterangan' => 'Dari RS/Puskesmas jika meninggal di fasilitas kesehatan, atau surat pernyataan keluarga jika meninggal di rumah', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 4],
                 ],
             ],
             [
@@ -103,18 +108,33 @@ class JenisLayananSeeder extends Seeder
                 'perlu_persetujuan_lurah' => true,
                 'icon' => 'user',
                 'syarat' => [
-                    ['nama_syarat' => 'KTP Pemohon', 'keterangan' => 'Format JPG/PNG/PDF', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
-                    ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
+                    ['nama_syarat' => 'KTP Pemohon', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
+                    ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
                     ['nama_syarat' => 'Surat Pernyataan Belum Menikah Bermaterai', 'keterangan' => 'Surat pernyataan bermaterai Rp 10.000 diketahui saksi keluarga', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
                 ],
             ],
         ];
 
+        // Hapus syarat 'Surat Pengantar RT/RW' dan syarat duplikat lama yang belum dipakai dokumen warga
+        // agar warga tidak diminta mengunggah pengantar kertas ganda saat verifikasi RT/RW berjalan di sistem.
+        $terpakaiIds = DokumenPermohonan::distinct()->pluck('syarat_layanan_id');
+        SyaratLayanan::whereIn('nama_syarat', [
+                'Surat Pengantar RT/RW',
+                'Bukti Domisili / PBB / Perjanjian Sewa',
+                'Surat Pernyataan Tidak Mampu / Pengantar Lingkungan',
+                'Surat Kematian dari RS / Puskesmas / RT',
+                'Surat Keterangan Kematian RS / Puskesmas / Pengantar RT (Jika Meninggal di Rumah)',
+            ])
+            ->whereNotIn('id', $terpakaiIds)
+            ->delete();
+
         foreach ($layananList as $item) {
             $syaratList = $item['syarat'];
             unset($item['syarat']);
 
-            $item['perlu_pengantar_rt_rw'] = in_array($item['kode_layanan'], ['SKU', 'SKTM', 'KEMATIAN'], true);
+            // Sesuai ketentuan umum pelayanan kelurahan di Kota Tangerang (pola PANGKAS -> PATEN),
+            // seluruh 6 layanan surat keterangan kelurahan melewati verifikasi pengantar digital RT -> RW.
+            $item['perlu_pengantar_rt_rw'] = true;
 
             $layanan = JenisLayanan::updateOrCreate(
                 ['kode_layanan' => $item['kode_layanan']],

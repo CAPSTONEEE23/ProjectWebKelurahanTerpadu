@@ -1,264 +1,283 @@
-@extends('layouts.petugas', ['title' => 'Verifikasi Permohonan Surat'])
+@extends('layouts.petugas', ['title' => 'Verifikasi Permohonan'])
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-6">
+@php
+    $currentSort = $sort ?? 'created_at';
+    $currentDir = $dir ?? 'asc';
 
-    {{-- Breadcrumb & Title Header --}}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <nav class="flex items-center gap-2 text-xs text-slate-400 mb-1">
-                <a href="{{ route('petugas.dashboard') }}" class="hover:text-teal-700 transition">Dashboard</a>
-                <span>/</span>
-                <span class="text-slate-700 font-semibold">Verifikasi Permohonan</span>
-            </nav>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] tracking-tight">
-                Meja Verifikasi Berkas Pelayanan Surat
-            </h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Pemeriksaan kelengkapan dokumen persyaratan dan pembaharuan status pengajuan surat warga Poris Jaya.
-            </p>
-        </div>
+    $sortUrl = function (string $col) use ($currentSort, $currentDir, $status, $layananId, $search): string {
+        $nextDir = ($currentSort === $col && $currentDir === 'asc') ? 'desc' : 'asc';
+        return route('petugas.permohonan.index', array_filter([
+            'status'  => $status,
+            'layanan' => $layananId,
+            'q'       => $search,
+            'sort'    => $col,
+            'dir'     => $nextDir,
+        ], fn ($v) => $v !== null && $v !== ''));
+    };
 
-        <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200 shadow-2xs">
-                <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
-                Total {{ $permohonanList->total() }} Permohonan Ditemukan
-            </span>
-        </div>
-    </div>
+    $badgeStatusSolid = function (string $st): string {
+        return match ($st) {
+            'Diajukan' => 'bg-amber-500 text-white',
+            'Perlu Perbaikan' => 'bg-orange-600 text-white',
+            'Diverifikasi', 'Diproses' => 'bg-blue-600 text-white',
+            'Menunggu Persetujuan Lurah' => 'bg-indigo-600 text-white',
+            'Disetujui', 'Selesai' => 'bg-emerald-600 text-white',
+            'Ditolak' => 'bg-rose-600 text-white',
+            default => 'bg-slate-600 text-white',
+        };
+    };
+
+    $hasActiveFilter = $status !== 'aktif' || !empty($layananId) || !empty($search);
+@endphp
+
+<div class="max-w-7xl mx-auto space-y-5">
 
     @include('components.alert')
 
-    {{-- Tab Status Antrean --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs overflow-x-auto scrollbar-none">
-        <div class="flex items-center gap-1 min-w-max">
-            @php
-                $tabs = [
-                    'aktif' => ['label' => 'Antrean Aktif', 'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-                    'Diajukan' => ['label' => 'Menunggu Periksa', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-                    'Perlu Perbaikan' => ['label' => 'Perlu Revisi', 'icon' => 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'],
-                    'Diverifikasi' => ['label' => 'Lolos Berkas', 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-                    'Diproses' => ['label' => 'Sedang Diproses', 'icon' => 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'],
-                    'Selesai' => ['label' => 'Selesai Terbit', 'icon' => 'M5 13l4 4L19 7'],
-                    'Ditolak' => ['label' => 'Ditolak', 'icon' => 'M6 18L18 6M6 6l12 12'],
-                    'semua' => ['label' => 'Semua Arsip', 'icon' => 'M4 6h16M4 10h16M4 14h16M4 18h16'],
-                ];
-            @endphp
-
-            @foreach ($tabs as $key => $tab)
-                @php
-                    $isActive = $status === $key;
-                    $countVal = match($key) {
-                        'aktif' => ($counts['Diajukan'] ?? 0) + ($counts['Perlu Perbaikan'] ?? 0) + ($counts['Diverifikasi'] ?? 0) + ($counts['Diproses'] ?? 0),
-                        'semua' => array_sum($counts->toArray()),
-                        default => $counts[$key] ?? 0,
-                    };
-                @endphp
-                <a href="{{ route('petugas.permohonan.index', array_merge(request()->query(), ['status' => $key, 'page' => 1])) }}"
-                   class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all {{ $isActive ? 'bg-[#0a2647] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
-                    <svg class="w-3.5 h-3.5 {{ $isActive ? 'text-teal-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $tab['icon'] }}"/>
-                    </svg>
-                    <span>{{ $tab['label'] }}</span>
-                    @if($countVal > 0)
-                        <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold {{ $isActive ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' : 'bg-slate-200 text-slate-700' }}">
-                            {{ $countVal }}
-                        </span>
-                    @endif
-                </a>
-            @endforeach
+    {{-- Header Halaman Ringkas (Tanpa Kotak Banner) --}}
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+            <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
+                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <span>/</span>
+                <span class="text-slate-700 font-semibold">Verifikasi Permohonan</span>
+            </nav>
+            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Verifikasi Permohonan Surat</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Periksa kelengkapan berkas persyaratan, validasi dokumen, dan perbarui tahapan pengajuan surat warga.
+            </p>
         </div>
+
+        <p class="text-xs font-medium text-slate-500 shrink-0">
+            Menampilkan <strong class="text-[#0a2647]">{{ $permohonanList->total() }}</strong> permohonan
+        </p>
     </div>
 
-    {{-- Filter Bar & Search --}}
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
-        <form method="GET" action="{{ route('petugas.permohonan.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <input type="hidden" name="status" value="{{ $status }}">
+    {{-- Wadah Kartu Putih Ber-Padding dengan Tabel Terbingkai --}}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
 
-            {{-- Input Pencarian --}}
-            <div class="md:col-span-6 relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        {{-- Toolbar Filter & Pencarian --}}
+        <form method="GET" action="{{ route('petugas.permohonan.index') }}"
+              class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <input type="hidden" name="sort" value="{{ $currentSort }}">
+            <input type="hidden" name="dir" value="{{ $currentDir }}">
+
+            {{-- Kiri: Dropdown Filter Status & Jenis Surat --}}
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="relative">
+                    <select id="filter-status" name="status" onchange="this.form.submit()" aria-label="Filter status permohonan"
+                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                        <option value="aktif" @selected($status === 'aktif')>Antrean Aktif</option>
+                        <option value="Diajukan" @selected($status === 'Diajukan')>Menunggu Verifikasi</option>
+                        <option value="Perlu Perbaikan" @selected($status === 'Perlu Perbaikan')>Perlu Perbaikan</option>
+                        <option value="Diverifikasi" @selected($status === 'Diverifikasi')>Diverifikasi</option>
+                        <option value="Menunggu Persetujuan Lurah" @selected($status === 'Menunggu Persetujuan Lurah')>Menunggu Persetujuan Lurah</option>
+                        <option value="Disetujui" @selected($status === 'Disetujui')>Disetujui</option>
+                        <option value="Diproses" @selected($status === 'Diproses')>Diproses</option>
+                        <option value="Selesai" @selected($status === 'Selesai')>Selesai</option>
+                        <option value="Ditolak" @selected($status === 'Ditolak')>Ditolak</option>
+                        <option value="semua" @selected($status === 'semua')>Semua Status</option>
+                    </select>
+                    <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
                 </div>
-                <input type="text"
-                       name="q"
-                       value="{{ $search }}"
-                       placeholder="Cari nomor tiket (contoh: PJ-SRV-...), nama pemohon, atau NIK..."
-                       class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700">
-            </div>
 
-            {{-- Filter Jenis Layanan --}}
-            <div class="md:col-span-4">
-                <select name="layanan"
-                        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700">
-                    <option value="">-- Semua Jenis Surat Layanan --</option>
-                    @foreach($layananList as $lay)
-                        <option value="{{ $lay->id }}" {{ (string)$layananId === (string)$lay->id ? 'selected' : '' }}>
-                            {{ $lay->nama_layanan }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
+                <div class="relative">
+                    <select id="filter-layanan" name="layanan" onchange="this.form.submit()" aria-label="Filter jenis surat"
+                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer max-w-[230px]">
+                        <option value="">Semua Jenis Surat</option>
+                        @foreach($layananList as $lay)
+                            <option value="{{ $lay->id }}" @selected((string) $layananId === (string) $lay->id)>
+                                {{ $lay->nama_layanan }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
 
-            {{-- Tombol Aksi --}}
-            <div class="md:col-span-2 flex items-center gap-2">
-                <button type="submit"
-                        class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs shadow-xs transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                    <span>Filter</span>
-                </button>
-
-                @if(!empty($search) || !empty($layananId))
-                    <a href="{{ route('petugas.permohonan.index', ['status' => $status]) }}"
-                       class="p-2.5 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-slate-50 transition"
-                       title="Reset Filter">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                @if($hasActiveFilter)
+                    <a href="{{ route('petugas.permohonan.index') }}"
+                       class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
+                        Reset
                     </a>
                 @endif
             </div>
-        </form>
-    </div>
 
-    {{-- Tabel Antrean Permohonan Masuk --}}
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                <h3 class="text-sm font-extrabold text-[#0a2647]">Daftar Berkas Permohonan Masuk</h3>
+            {{-- Kanan: Pencarian --}}
+            <div class="flex items-center gap-2 w-full xl:w-auto">
+                <div class="relative flex-1 xl:w-72">
+                    <input type="text" id="search-permohonan" name="q" value="{{ $search }}"
+                           placeholder="Cari nomor tiket, nama pemohon, NIK..."
+                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <button type="submit"
+                        class="px-4 py-2 bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
+                    Cari
+                </button>
             </div>
-            <span class="text-xs text-slate-400">
-                Menampilkan {{ $permohonanList->firstItem() ?? 0 }} - {{ $permohonanList->lastItem() ?? 0 }} dari {{ $permohonanList->total() }} berkas
-            </span>
-        </div>
+        </form>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-                <thead>
-                    <tr class="bg-slate-50/80 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-200/80">
-                        <th class="py-3.5 px-4 font-bold">Tiket & Tanggal</th>
-                        <th class="py-3.5 px-4 font-bold">Pemohon</th>
-                        <th class="py-3.5 px-4 font-bold">Jenis Surat</th>
-                        <th class="py-3.5 px-4 font-bold">Status Dokumen</th>
-                        <th class="py-3.5 px-4 font-bold">Status Permohonan</th>
-                        <th class="py-3.5 px-4 font-bold text-center">Aksi Verifikasi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($permohonanList as $item)
-                        @php
-                            $dokumenTotal = $item->dokumen->count();
-                            $dokumenValid = $item->dokumen->where('status_validasi', 'Valid')->count();
-                            $dokumenInvalid = $item->dokumen->where('status_validasi', 'Tidak Valid')->count();
-                            $dokumenPending = $item->dokumen->whereNotIn('status_validasi', ['Valid', 'Tidak Valid'])->count();
-                        @endphp
-                        <tr class="hover:bg-teal-50/20 transition-colors">
-                            {{-- Tiket & Tanggal --}}
-                            <td class="py-4 px-4 align-top">
-                                <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}" class="font-mono font-extrabold text-[#0a2647] hover:text-teal-700 transition block">
-                                    {{ $item->nomor_tiket }}
+        {{-- Tabel Terbingkai --}}
+        @if($permohonanList->count() > 0)
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-[#f3f5f8] text-slate-700 border-b border-slate-200">
+                            <th class="py-3.5 px-4 font-bold text-center w-12">#</th>
+
+                            <th class="py-3.5 px-4 font-bold whitespace-nowrap">
+                                <a href="{{ $sortUrl('nomor_tiket') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                    <span>Nomor Tiket</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path class="{{ $currentSort === 'nomor_tiket' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'nomor_tiket' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                    </svg>
                                 </a>
-                                <span class="text-[11px] text-slate-400 block mt-0.5">
-                                    {{ $item->created_at->isoFormat('D MMM Y, HH:mm') }} WIB
-                                </span>
-                                @if($item->created_at->diffInDays(now()) >= 2 && in_array($item->status, ['Diajukan', 'Perlu Perbaikan']))
-                                    <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                        Perlu Atensi ({{ $item->created_at->diffForHumans() }})
-                                    </span>
-                                @endif
-                            </td>
+                            </th>
 
-                            {{-- Pemohon --}}
-                            <td class="py-4 px-4 align-top">
-                                <div class="font-bold text-slate-800">{{ $item->pemohon->name ?? '-' }}</div>
-                                <div class="text-[11px] text-slate-500 font-mono">NIK: {{ $item->pemohon->nik ?? '-' }}</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">
-                                    RT {{ $item->pemohon->rt ?? '001' }}/RW {{ $item->pemohon->rw ?? '001' }} &bull; {{ $item->pemohon->no_hp ?? '-' }}
-                                </div>
-                            </td>
-
-                            {{-- Jenis Surat --}}
-                            <td class="py-4 px-4 align-top">
-                                <span class="font-semibold text-slate-800 block">
-                                    {{ $item->jenisLayanan->nama_layanan ?? '-' }}
-                                </span>
-                                <span class="text-[11px] text-slate-400 line-clamp-1 mt-0.5" title="{{ $item->catatan_pemohon }}">
-                                    Keperluan: {{ $item->catatan_pemohon ?: 'Tidak dicantumkan' }}
-                                </span>
-                            </td>
-
-                            {{-- Status Dokumen --}}
-                            <td class="py-4 px-4 align-top">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
-                                        {{ $dokumenTotal }} Berkas
-                                    </span>
-                                    @if($dokumenValid > 0)
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800" title="{{ $dokumenValid }} berkas valid">
-                                            ✓ {{ $dokumenValid }} Valid
-                                        </span>
-                                    @endif
-                                    @if($dokumenInvalid > 0)
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-800" title="{{ $dokumenInvalid }} berkas tidak valid">
-                                            ✕ {{ $dokumenInvalid }} Revisi
-                                        </span>
-                                    @endif
-                                    @if($dokumenPending > 0)
-                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800" title="{{ $dokumenPending }} belum diverifikasi">
-                                            ⏳ {{ $dokumenPending }} Antre
-                                        </span>
-                                    @endif
-                                </div>
-                            </td>
-
-                            {{-- Status Permohonan --}}
-                            <td class="py-4 px-4 align-top">
-                                <span class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-extrabold border {{ $item->status_badge }}">
-                                    {{ $item->status }}
-                                </span>
-                                @if($item->petugas)
-                                    <span class="block text-[10px] text-slate-400 mt-1">
-                                        Petugas: {{ Str::words($item->petugas->name, 2, '') }}
-                                    </span>
-                                @endif
-                            </td>
-
-                            {{-- Aksi --}}
-                            <td class="py-4 px-4 align-middle text-center">
-                                <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}"
-                                   class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-xs transition">
-                                    <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    <span>Periksa</span>
+                            <th class="py-3.5 px-4 font-bold">
+                                <a href="{{ $sortUrl('pemohon') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                    <span>Pemohon</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path class="{{ $currentSort === 'pemohon' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'pemohon' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                    </svg>
                                 </a>
-                            </td>
+                            </th>
+
+                            <th class="py-3.5 px-4 font-bold">
+                                <a href="{{ $sortUrl('jenis_layanan') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                    <span>Jenis Surat</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path class="{{ $currentSort === 'jenis_layanan' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'jenis_layanan' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                    </svg>
+                                </a>
+                            </th>
+
+                            <th class="py-3.5 px-4 font-bold whitespace-nowrap">
+                                <a href="{{ $sortUrl('created_at') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                    <span>Tanggal Masuk</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path class="{{ $currentSort === 'created_at' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'created_at' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                    </svg>
+                                </a>
+                            </th>
+
+                            <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">Berkas</th>
+
+                            <th class="py-3.5 px-4 font-bold text-center w-[150px]">
+                                <a href="{{ $sortUrl('status') }}" class="inline-flex items-center justify-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                    <span>Status</span>
+                                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path class="{{ $currentSort === 'status' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'status' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                    </svg>
+                                </a>
+                            </th>
+
+                            <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap w-[100px]">Aksi</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-12 text-center">
-                                <div class="max-w-sm mx-auto space-y-3">
-                                    <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    </div>
-                                    <h4 class="text-sm font-bold text-slate-700">Tidak Ada Permohonan Ditemukan</h4>
-                                    <p class="text-xs text-slate-400">
-                                        Tidak ada berkas permohonan yang sesuai dengan filter atau kata kunci pencarian yang dipilih.
+                    </thead>
+                    <tbody class="divide-y divide-slate-200/70">
+                        @foreach($permohonanList as $item)
+                            @php
+                                $dokumenTotal = $item->dokumen->count();
+                                $dokumenValid = $item->dokumen->where('status_validasi', 'Valid')->count();
+                                $dokumenInvalid = $item->dokumen->where('status_validasi', 'Tidak Valid')->count();
+                            @endphp
+                            <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
+                                <td class="py-3.5 px-4 text-center font-semibold text-slate-400 whitespace-nowrap">
+                                    {{ $permohonanList->firstItem() + $loop->index }}
+                                </td>
+
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}"
+                                       class="font-mono font-bold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                                        {{ $item->nomor_tiket }}
+                                    </a>
+                                    @if($item->created_at->diffInDays(now()) >= 2 && in_array($item->status, ['Diajukan', 'Perlu Perbaikan']))
+                                        <span class="block text-[10px] font-bold text-amber-700 mt-0.5">
+                                            Menunggu {{ $item->created_at->diffForHumans(null, true) }}
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="py-3.5 px-4 min-w-[170px]">
+                                    <p class="font-semibold text-slate-800">{{ $item->pemohon->name ?? '-' }}</p>
+                                    <p class="text-[11px] text-slate-500 font-mono mt-0.5">
+                                        RT {{ $item->pemohon->rt ?? '-' }}/RW {{ $item->pemohon->rw ?? '-' }} &middot; {{ $item->pemohon->masked_nik ?? ($item->pemohon->nik ?? '-') }}
                                     </p>
-                                    @if($status !== 'aktif' || !empty($search) || !empty($layananId))
-                                        <a href="{{ route('petugas.permohonan.index') }}" class="inline-block text-xs font-bold text-teal-700 hover:underline">
-                                            Kembali ke Antrean Aktif
-                                        </a>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                                </td>
 
-        {{-- Pagination --}}
-        @if($permohonanList->hasPages())
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-                {{ $permohonanList->links() }}
+                                <td class="py-3.5 px-4 min-w-[190px]">
+                                    <p class="font-semibold text-slate-800">{{ $item->jenisLayanan->nama_layanan ?? '-' }}</p>
+                                    @if($item->catatan_pemohon)
+                                        <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5" title="{{ $item->catatan_pemohon }}">
+                                            {{ $item->catatan_pemohon }}
+                                        </p>
+                                    @endif
+                                </td>
+
+                                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                                    <p class="font-medium text-slate-700">{{ $item->created_at->translatedFormat('d M Y') }}</p>
+                                    <p class="text-[11px] text-slate-400">{{ $item->created_at->format('H:i') }} WIB</p>
+                                </td>
+
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                    <div class="inline-flex flex-col items-center gap-1">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ ($dokumenTotal > 0 && $dokumenValid === $dokumenTotal) ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700' }}">
+                                            {{ $dokumenValid }}/{{ $dokumenTotal }} Valid
+                                        </span>
+                                        @if($dokumenInvalid > 0)
+                                            <span class="text-[10px] font-bold text-rose-600">
+                                                {{ $dokumenInvalid }} Perlu Revisi
+                                            </span>
+                                        @endif
+                                    </div>
+                                </td>
+
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                    <span class="inline-flex items-center justify-center min-w-[92px] px-2.5 py-1 rounded-md text-[10px] font-bold leading-none shadow-2xs {{ $badgeStatusSolid($item->status) }}">
+                                        {{ $item->status }}
+                                    </span>
+                                </td>
+
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                    <a href="{{ route('petugas.permohonan.show', $item->nomor_tiket) }}"
+                                       class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-xs transition-colors">
+                                        Periksa
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <x-pagination :paginator="$permohonanList" label="permohonan" />
+        @else
+            <div class="py-12 px-5 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 space-y-2.5">
+                <p class="text-sm font-bold text-slate-700">Tidak ada permohonan ditemukan</p>
+                <p class="text-xs text-slate-500 max-w-sm mx-auto">
+                    Belum ada berkas permohonan yang sesuai dengan filter status, jenis surat, atau kata kunci pencarian.
+                </p>
+                @if($hasActiveFilter)
+                    <div class="pt-1">
+                        <a href="{{ route('petugas.permohonan.index') }}"
+                           class="inline-flex items-center px-3.5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors">
+                            Kembali ke Antrean Aktif
+                        </a>
+                    </div>
+                @endif
             </div>
         @endif
     </div>

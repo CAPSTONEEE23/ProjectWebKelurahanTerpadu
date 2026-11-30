@@ -74,36 +74,40 @@
 
         {{-- Identitas Administratif --}}
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+            <div class="px-4 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
                 <h3 class="text-sm font-bold text-slate-900">Identitas Administrasi Pemerintahan</h3>
             </div>
-            <table class="w-full text-xs sm:text-[13px]">
-                <tbody class="divide-y divide-slate-100">
-                    <tr><td class="px-6 py-3.5 text-slate-500 w-2/5">Nama Instansi</td><td class="px-6 py-3.5 font-semibold text-slate-900">Kelurahan Poris Jaya</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Kecamatan</td><td class="px-6 py-3.5 text-slate-800">Batuceper</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Kota / Kabupaten</td><td class="px-6 py-3.5 text-slate-800">Kota Tangerang</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Provinsi</td><td class="px-6 py-3.5 text-slate-800">Banten</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Kode Pos</td><td class="px-6 py-3.5 font-mono text-slate-800">15122</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Lurah Menjabat</td><td class="px-6 py-3.5 font-semibold text-slate-900">{{ $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si' }}</td></tr>
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-[13px]">
+                    <tbody class="divide-y divide-slate-100">
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500 w-2/5">Nama Instansi</td><td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">Kelurahan Poris Jaya</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Kecamatan</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Batuceper</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Kota / Kabupaten</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Kota Tangerang</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Provinsi</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Banten</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Kode Pos</td><td class="px-4 sm:px-6 py-3.5 font-mono text-slate-800">15122</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Lurah Menjabat</td><td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">{{ $pengaturan->nama_lurah ?? 'H. Saiful Anwar, S.Sos, M.Si' }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         {{-- Batas Geografis Wilayah --}}
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200">
+            <div class="px-4 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
                 <h3 class="text-sm font-bold text-slate-900">Batas Geografis Wilayah</h3>
             </div>
-            <table class="w-full text-xs sm:text-[13px]">
-                <tbody class="divide-y divide-slate-100">
-                    <tr><td class="px-6 py-3.5 text-slate-500 w-2/5">Sebelah Utara</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Batuceper &amp; Kelurahan Kebon Besar</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Sebelah Selatan</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Poris Plawad Indah (Kec. Cipondoh)</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Sebelah Timur</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Poris Gaga &amp; Poris Gaga Baru</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Sebelah Barat</td><td class="px-6 py-3.5 text-slate-800">Kelurahan Tanah Tinggi (Kec. Tangerang)</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Cakupan Lingkungan</td><td class="px-6 py-3.5 font-semibold text-slate-900">{{ $totalRw ?? 8 }} Rukun Warga (RW) &amp; {{ $totalRt ?? 42 }} Rukun Tetangga (RT)</td></tr>
-                    <tr><td class="px-6 py-3.5 text-slate-500">Jam Operasional</td><td class="px-6 py-3.5 text-slate-800">{{ $pengaturan->jam_pelayanan ?? 'Senin – Jumat, 08.00 – 15.30 WIB' }}</td></tr>
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-[13px]">
+                    <tbody class="divide-y divide-slate-100">
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500 w-2/5">Sebelah Utara</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Kelurahan Batuceper &amp; Kelurahan Kebon Besar</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Sebelah Selatan</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Kelurahan Poris Plawad Indah (Kec. Cipondoh)</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Sebelah Timur</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Kelurahan Poris Gaga &amp; Poris Gaga Baru</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Sebelah Barat</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">Kelurahan Tanah Tinggi (Kec. Tangerang)</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Cakupan Lingkungan</td><td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">{{ $totalRw ?? 8 }} Rukun Warga (RW) &amp; {{ $totalRt ?? 42 }} Rukun Tetangga (RT)</td></tr>
+                        <tr><td class="px-4 sm:px-6 py-3.5 text-slate-500">Jam Operasional</td><td class="px-4 sm:px-6 py-3.5 text-slate-800">{{ $pengaturan->jam_pelayanan ?? 'Senin – Jumat, 08.00 – 15.30 WIB' }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
     </div>

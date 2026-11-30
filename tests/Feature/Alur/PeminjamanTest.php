@@ -7,6 +7,8 @@ use App\Models\BarangInventaris;
 use App\Models\PeminjamanInventaris;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Concerns\MenyiapkanDataKelurahan;
 use Tests\TestCase;
@@ -41,11 +43,14 @@ class PeminjamanTest extends TestCase
 
     private function ajukan(User $warga, BarangInventaris $b, int $jumlah, int $mulaiHari, int $selesaiHari)
     {
+        Storage::fake('local');
+
         return $this->actingAs($warga)->post(route('warga.peminjaman.store'), [
             'barang_inventaris_id' => $b->id, 'jumlah_pinjam' => $jumlah,
             'tanggal_mulai' => now()->addDays($mulaiHari)->toDateString(),
             'tanggal_selesai_rencana' => now()->addDays($selesaiHari)->toDateString(),
             'tujuan_peminjaman' => 'Kerja bakti dan rapat warga RT 004.',
+            'surat_permohonan' => UploadedFile::fake()->create('surat_pengantar_rt.pdf', 120, 'application/pdf'),
         ]);
     }
 

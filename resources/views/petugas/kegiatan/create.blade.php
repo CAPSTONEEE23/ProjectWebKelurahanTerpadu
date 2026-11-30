@@ -1,154 +1,201 @@
-@extends('layouts.petugas', ['title' => 'Tambah Kegiatan Masyarakat'])
+@extends('layouts.petugas', ['title' => 'Tambah Kegiatan'])
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
-
-    {{-- Breadcrumb & Title --}}
-    <div>
-        <nav class="flex items-center gap-2 text-xs text-slate-400 mb-1">
-            <a href="{{ route('petugas.dashboard') }}" class="hover:text-teal-700 transition">Dashboard</a>
-            <span>/</span>
-            <a href="{{ route('petugas.kegiatan.index') }}" class="hover:text-teal-700 transition">Kegiatan Masyarakat</a>
-            <span>/</span>
-            <span class="text-slate-700 font-semibold">Tambah Agenda Baru</span>
-        </nav>
-        <h1 class="text-xl sm:text-2xl font-extrabold text-[#0a2647] tracking-tight">
-            Tambah Agenda Kegiatan Masyarakat
-        </h1>
-        <p class="text-xs text-slate-500 mt-0.5">Lengkapi formulir untuk mempublikasikan agenda kemasyarakatan di wilayah Poris Jaya.</p>
-    </div>
+<div class="max-w-4xl mx-auto space-y-5">
 
     @include('components.alert')
 
-    <form action="{{ route('petugas.kegiatan.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+    {{-- Header Halaman Ringkas --}}
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+            <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
+                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <span>/</span>
+                <a href="{{ route('petugas.kegiatan.index') }}" class="hover:text-[#0a2647] transition-colors">Kegiatan Masyarakat</a>
+                <span>/</span>
+                <span class="text-slate-700 font-semibold">Tambah Agenda</span>
+            </nav>
+            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Tambah Agenda Kegiatan Masyarakat</h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Lengkapi informasi jadwal, lokasi, dan rincian kegiatan warga Kelurahan Poris Jaya.
+            </p>
+        </div>
+
+        <a href="{{ route('petugas.kegiatan.index') }}"
+           class="inline-flex items-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors shrink-0 self-start sm:self-auto">
+            Kembali
+        </a>
+    </div>
+
+    {{-- Formulir 1-Lembar Putih Solid --}}
+    <form action="{{ route('petugas.kegiatan.store') }}"
+          method="POST"
+          enctype="multipart/form-data"
+          class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-8 space-y-6 text-xs">
         @csrf
 
-        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5 text-xs">
+        {{-- Bagian 1: Informasi Utama --}}
+        <section class="space-y-4">
+            <div class="pb-3 border-b border-slate-100">
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Informasi Agenda</p>
+                <h2 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Rincian &amp; Jadwal Kegiatan</h2>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="sm:col-span-2">
-                    <label for="nama_kegiatan" class="block font-bold text-slate-700 mb-1.5">
-                        Nama Agenda Kegiatan <span class="text-rose-500">*</span>
+                <div class="sm:col-span-2 space-y-1.5">
+                    <label for="nama_kegiatan" class="block font-bold text-slate-800">
+                        Nama Agenda Kegiatan <span class="text-rose-600">*</span>
                     </label>
                     <input type="text" id="nama_kegiatan" name="nama_kegiatan" value="{{ old('nama_kegiatan') }}" required
-                           placeholder="Contoh: Kerja Bakti Massal Kebersihan Lingkungan RW 03"
-                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           placeholder="Contoh: Kerja Bakti Kebersihan Lingkungan RW 003"
+                           class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
                     @error('nama_kegiatan')
-                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                     @enderror
                 </div>
-                <div>
-                    <label for="kategori_kegiatan_id" class="block font-bold text-slate-700 mb-1.5">
-                        Kategori Kegiatan
-                    </label>
+
+                <div class="space-y-1.5">
+                    <label for="kategori_kegiatan_id" class="block font-bold text-slate-800">Kategori Kegiatan</label>
                     <select id="kategori_kegiatan_id" name="kategori_kegiatan_id"
-                            class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                            class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
                         @foreach($kategoriList ?? [] as $kat)
-                            <option value="{{ $kat->id }}" {{ old('kategori_kegiatan_id') == $kat->id ? 'selected' : '' }}>
-                                {{ $kat->nama_kategori }}
-                            </option>
+                            <option value="{{ $kat->id }}" @selected(old('kategori_kegiatan_id') == $kat->id)>{{ $kat->nama_kategori }}</option>
                         @endforeach
                     </select>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <label for="tanggal_kegiatan" class="block font-bold text-slate-700 mb-1.5">
-                        Tanggal Pelaksanaan <span class="text-rose-500">*</span>
+                <div class="space-y-1.5">
+                    <label for="tanggal_kegiatan" class="block font-bold text-slate-800">
+                        Tanggal Pelaksanaan <span class="text-rose-600">*</span>
                     </label>
                     <input type="date" id="tanggal_kegiatan" name="tanggal_kegiatan" value="{{ old('tanggal_kegiatan', date('Y-m-d')) }}" required
-                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
                     @error('tanggal_kegiatan')
-                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div>
-                    <label for="waktu_mulai" class="block font-bold text-slate-700 mb-1.5">
-                        Waktu Mulai <span class="text-slate-400 font-normal">(Opsional)</span>
+                <div class="space-y-1.5">
+                    <label for="waktu_mulai" class="block font-bold text-slate-800">
+                        Waktu Mulai <span class="font-normal text-slate-500">(Opsional)</span>
                     </label>
                     <input type="time" id="waktu_mulai" name="waktu_mulai" value="{{ old('waktu_mulai', '08:00') }}"
-                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                    @error('waktu_mulai')
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div>
-                    <label for="waktu_selesai" class="block font-bold text-slate-700 mb-1.5">
-                        Waktu Selesai <span class="text-slate-400 font-normal">(Opsional)</span>
+                <div class="space-y-1.5">
+                    <label for="waktu_selesai" class="block font-bold text-slate-800">
+                        Waktu Selesai <span class="font-normal text-slate-500">(Opsional)</span>
                     </label>
                     <input type="time" id="waktu_selesai" name="waktu_selesai" value="{{ old('waktu_selesai', '12:00') }}"
-                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                    @error('waktu_selesai')
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="lokasi" class="block font-bold text-slate-700 mb-1.5">
-                        Lokasi Pelaksanaan <span class="text-rose-500">*</span>
+                <div class="space-y-1.5">
+                    <label for="lokasi" class="block font-bold text-slate-800">
+                        Lokasi Pelaksanaan <span class="text-rose-600">*</span>
                     </label>
                     <input type="text" id="lokasi" name="lokasi" value="{{ old('lokasi') }}" required
-                           placeholder="Contoh: Balai Warga RW 03 Poris Jaya"
-                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           placeholder="Contoh: Balai Warga RW 003 Poris Jaya"
+                           class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
                     @error('lokasi')
-                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div>
-                    <label for="penyelenggara" class="block font-bold text-slate-700 mb-1.5">
-                        Penyelenggara / Penanggung Jawab <span class="text-rose-500">*</span>
+                <div class="space-y-1.5">
+                    <label for="penyelenggara" class="block font-bold text-slate-800">
+                        Penyelenggara <span class="text-rose-600">*</span>
                     </label>
                     <input type="text" id="penyelenggara" name="penyelenggara" value="{{ old('penyelenggara', 'Kelurahan Poris Jaya') }}" required
-                           class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600">
+                           class="w-full px-3.5 py-2.5 bg-white rounded-xl border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
                     @error('penyelenggara')
-                        <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                        <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div>
-                <label for="deskripsi" class="block font-bold text-slate-700 mb-1.5">
-                    Deskripsi & Informasi Rinci Kegiatan <span class="text-rose-500">*</span>
+            <div class="space-y-1.5">
+                <label for="deskripsi" class="block font-bold text-slate-800">
+                    Deskripsi &amp; Informasi Kegiatan <span class="text-rose-600">*</span>
                 </label>
                 <textarea id="deskripsi" name="deskripsi" rows="5" required
-                          placeholder="Jelaskan detail agenda, susunan acara, pakaian/keperluan yang perlu dibawa warga, serta narahubung panitia..."
-                          class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 leading-relaxed">{{ old('deskripsi') }}</textarea>
+                          placeholder="Jelaskan detail kegiatan, sasaran peserta, perlengkapan yang perlu dibawa warga, serta narahubung..."
+                          class="w-full p-3 bg-white rounded-xl border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] leading-relaxed">{{ old('deskripsi') }}</textarea>
                 @error('deskripsi')
-                    <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                    <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                 @enderror
             </div>
+        </section>
 
-            <div>
-                <label for="foto_kegiatan" class="block font-bold text-slate-700 mb-1.5">
-                    Poster / Foto Banner Kegiatan <span class="text-slate-400 font-normal">(Opsional)</span>
+        {{-- Bagian 2: Poster & Publikasi --}}
+        <section class="pt-5 border-t border-slate-200 space-y-4">
+            <div class="space-y-1.5">
+                <label for="foto_kegiatan" class="block font-bold text-slate-800">
+                    Poster / Foto Kegiatan <span class="font-normal text-slate-500">(Opsional, JPG/PNG maks. 3 MB)</span>
                 </label>
-                <input type="file" id="foto_kegiatan" name="foto_kegiatan" accept="image/jpeg,image/png,image/jpg"
-                       class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
-                <span class="text-[10px] text-slate-400 mt-1 block">Format: JPG, JPEG, PNG. Maksimal 3 MB.</span>
+                <label class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-white border border-slate-300 hover:border-[#0a2647]/60 transition-colors cursor-pointer">
+                    <span class="px-3 py-1 rounded-md bg-slate-200 hover:bg-[#0a2647] hover:text-white text-slate-800 text-xs font-semibold transition-colors shrink-0">
+                        Pilih Foto
+                    </span>
+                    <span id="label-foto-kegiatan" class="text-xs text-slate-500 truncate">Belum ada berkas dipilih</span>
+                    <input type="file" id="foto_kegiatan" name="foto_kegiatan" accept="image/jpeg,image/png,image/jpg" class="hidden">
+                </label>
                 @error('foto_kegiatan')
-                    <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p>
+                    <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="pt-2">
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" name="is_publikasi" value="1" {{ old('is_publikasi', true) ? 'checked' : '' }}
-                           class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300">
+            <div class="space-y-1">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" name="is_publikasi" value="1" @checked(old('is_publikasi', true))
+                           class="w-4 h-4 rounded accent-[#0a2647]">
                     <span class="font-bold text-slate-800">Publikasikan langsung ke portal warga</span>
                 </label>
-                <p class="text-[10px] text-slate-400 ml-6">Jika tidak dicentang, agenda hanya akan tersimpan sebagai draft di meja petugas.</p>
+                <p class="text-[11px] text-slate-500 pl-6">Jika tidak dicentang, agenda tersimpan sebagai draft dan belum tampil di halaman warga.</p>
             </div>
-        </div>
+        </section>
 
-        <div class="flex items-center gap-3">
-            <button type="submit"
-                    class="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs shadow-sm transition">
-                Simpan & Publikasikan Kegiatan
-            </button>
-            <a href="{{ route('petugas.kegiatan.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+        {{-- Tombol Aksi --}}
+        <div class="pt-5 border-t border-slate-200 flex items-center justify-between gap-3">
+            <a href="{{ route('petugas.kegiatan.index') }}"
+               class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors">
                 Batal
             </a>
+            <button type="submit"
+                    class="px-5 py-2.5 rounded-xl bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
+                Simpan
+            </button>
         </div>
     </form>
 
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const input = document.getElementById('foto_kegiatan');
+        const label = document.getElementById('label-foto-kegiatan');
+        input?.addEventListener('change', function () {
+            if (this.files && this.files.length > 0) {
+                label.textContent = this.files[0].name;
+                label.classList.remove('text-slate-500');
+                label.classList.add('text-slate-800', 'font-semibold');
+            } else {
+                label.textContent = 'Belum ada berkas dipilih';
+                label.classList.add('text-slate-500');
+                label.classList.remove('text-slate-800', 'font-semibold');
+            }
+        });
+    });
+</script>
 @endsection

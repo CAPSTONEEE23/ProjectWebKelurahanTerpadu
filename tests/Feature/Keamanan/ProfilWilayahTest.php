@@ -27,7 +27,14 @@ class ProfilWilayahTest extends TestCase
 
     private function dataProfil(\App\Models\User $user, array $tambahan = []): array
     {
-        return array_merge(['name' => $user->name, 'email' => $user->email], $tambahan);
+        return array_merge([
+            'name' => $user->name,
+            'email' => $user->email,
+            'no_hp' => $user->no_hp ?: '081234567890',
+            'alamat' => $user->alamat ?: 'Jl. Poris Indah No. 12',
+            'rt' => $user->rt ?: '004',
+            'rw' => $user->rw ?: '005',
+        ], $tambahan);
     }
 
     public function test_pengurus_rt_tidak_bisa_mengubah_rt_rw_miliknya_sendiri(): void

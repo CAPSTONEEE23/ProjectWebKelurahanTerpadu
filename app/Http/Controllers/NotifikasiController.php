@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notifikasi;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NotifikasiController extends Controller
@@ -35,6 +34,29 @@ class NotifikasiController extends Controller
             ->where('is_dibaca', false)
             ->update(['is_dibaca' => true]);
 
-        return back()->with('success', 'Seluruh notifikasi ditandai telah dibaca.');
+        return back();
+    }
+
+    /**
+     * Hapus satu notifikasi milik pengguna yang sedang login.
+     */
+    public function hapus($id)
+    {
+        $notif = Notifikasi::where('user_id', Auth::id())->findOrFail($id);
+        $notif->delete();
+
+        return back();
+    }
+
+    /**
+     * Hapus seluruh notifikasi yang sudah dibaca milik pengguna yang sedang login.
+     */
+    public function bersihkanDibaca()
+    {
+        Notifikasi::where('user_id', Auth::id())
+            ->where('is_dibaca', true)
+            ->delete();
+
+        return back();
     }
 }

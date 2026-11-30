@@ -7,6 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -227,6 +228,25 @@ class User extends Authenticatable
         }
 
         return substr($nik, 0, 4) . str_repeat('*', $len - 8) . substr($nik, -4);
+    }
+
+    /**
+     * URL foto profil jika pengguna sudah mengunggah dan berkasnya tersedia di disk publik.
+     */
+    public function getFotoProfilUrlAttribute(): ?string
+    {
+        static $existsCache = [];
+
+        $path = trim((string) ($this->foto_profil ?? ''));
+        if ($path === '') {
+            return null;
+        }
+
+        if (!array_key_exists($path, $existsCache)) {
+            $existsCache[$path] = Storage::disk('public')->exists($path);
+        }
+
+        return $existsCache[$path] ? asset('storage/' . ltrim($path, '/')) : null;
     }
 
     /**

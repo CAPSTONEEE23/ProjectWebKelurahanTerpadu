@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class PeminjamanController extends Controller
@@ -24,6 +25,13 @@ class PeminjamanController extends Controller
         $userId = Auth::id();
         $status = $request->query('status', 'semua');
         $search = trim($request->query('q', ''));
+        $sort = $request->query('sort', 'created_at');
+        $dir = strtolower((string) $request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $allowedSorts = ['nomor_peminjaman', 'barang', 'tanggal_mulai', 'created_at', 'status'];
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'created_at';
+        }
 
         $query = PeminjamanInventaris::with(['barang', 'petugas'])
             ->where('user_id', $userId);
@@ -45,7 +53,18 @@ class PeminjamanController extends Controller
             });
         }
 
-        $peminjamanList = $query->latest()->paginate(10)->withQueryString();
+        if ($sort === 'barang') {
+            $query->orderBy(
+                BarangInventaris::select('nama_barang')
+                    ->whereColumn('m_barang_inventaris.id', 't_peminjaman_inventaris.barang_inventaris_id')
+                    ->limit(1),
+                $dir
+            );
+        } else {
+            $query->orderBy($sort, $dir);
+        }
+
+        $peminjamanList = $query->paginate(10)->withQueryString();
 
         $perStatus = PeminjamanInventaris::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
         $counts = [
@@ -58,7 +77,7 @@ class PeminjamanController extends Controller
             'Ditolak'         => (int) ($perStatus['Ditolak'] ?? 0),
         ];
 
-        return view('warga.peminjaman.index', compact('peminjamanList', 'status', 'search', 'counts'));
+        return view('warga.peminjaman.index', compact('peminjamanList', 'status', 'search', 'counts', 'sort', 'dir'));
     }
 
     /**
@@ -198,6 +217,7 @@ class PeminjamanController extends Controller
             'tanggal_mulai'          => 'required|date|after_or_equal:today',
             'tanggal_selesai_rencana'=> 'required|date|after_or_equal:tanggal_mulai',
             'tujuan_peminjaman'      => 'required|string|min:10|max:1000',
+            'surat_permohonan'       => 'required|file|mimes:pdf,jpg,jpeg,png|max:3072',
         ], [
             'barang_inventaris_id.required'   => 'Silakan pilih fasilitas atau inventaris yang ingin dipinjam.',
             'jumlah_pinjam.required'          => 'Jumlah barang yang dipinjam wajib diisi.',
@@ -208,14 +228,18 @@ class PeminjamanController extends Controller
             'tanggal_selesai_rencana.after_or_equal' => 'Tanggal pengembalian harus sama atau setelah tanggal mulai.',
             'tujuan_peminjaman.required'      => 'Tujuan / keperluan peminjaman wajib diisi.',
             'tujuan_peminjaman.min'           => 'Tujuan peminjaman minimal 10 karakter.',
+            'surat_permohonan.required'       => 'Surat permohonan peminjaman / pengantar RT/RW wajib diunggah.',
+            'surat_permohonan.mimes'          => 'Surat permohonan harus berupa file PDF, JPG, JPEG, atau PNG.',
+            'surat_permohonan.max'            => 'Ukuran file surat permohonan maksimal 3 MB.',
         ]);
 
         $mulai = Carbon::parse($validated['tanggal_mulai'])->toDateString();
         $selesai = Carbon::parse($validated['tanggal_selesai_rencana'])->toDateString();
+        $uploadedFile = $request->file('surat_permohonan');
 
         // Cek jadwal dan simpan dalam satu transaksi yang mengunci baris barang,
         // agar dua pengajuan bersamaan tidak sama-sama lolos dan melebihi jumlah unit.
-        $hasil = DB::transaction(function () use ($validated, $mulai, $selesai) {
+        $hasil = DB::transaction(function () use ($validated, $mulai, $selesai, $uploadedFile) {
             $barang = BarangInventaris::whereKey($validated['barang_inventaris_id'])->lockForUpdate()->firstOrFail();
 
             if (!$barang->dapat_dipinjam) {
@@ -243,12 +267,22 @@ class PeminjamanController extends Controller
             $nextNumber = $lastPeminjaman ? ((int) substr($lastPeminjaman->nomor_peminjaman, -4)) + 1 : 1;
             $nomorPeminjaman = $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
+            $suratPath = null;
+            $namaSuratAsli = null;
+            if ($uploadedFile) {
+                $namaSuratAsli = $uploadedFile->getClientOriginalName();
+                $storedName = 'surat_' . Str::slug(pathinfo($namaSuratAsli, PATHINFO_FILENAME)) . '_' . time() . '.' . ($uploadedFile->guessExtension() ?: 'pdf');
+                $suratPath = $uploadedFile->storeAs("peminjaman/{$nomorPeminjaman}", $storedName, 'local');
+            }
+
             $created = PeminjamanInventaris::create([
                 'nomor_peminjaman'        => $nomorPeminjaman,
                 'user_id'                 => Auth::id(),
                 'barang_inventaris_id'    => $barang->id,
                 'jumlah_pinjam'           => $validated['jumlah_pinjam'],
                 'tujuan_peminjaman'       => $validated['tujuan_peminjaman'],
+                'surat_permohonan'        => $suratPath,
+                'nama_surat_asli'         => $namaSuratAsli,
                 'tanggal_mulai'           => $mulai,
                 'tanggal_selesai_rencana' => $selesai,
                 'status'                  => 'Diajukan',

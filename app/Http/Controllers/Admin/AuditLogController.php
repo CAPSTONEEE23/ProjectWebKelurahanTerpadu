@@ -14,9 +14,13 @@ class AuditLogController extends Controller
     public function index(Request $request)
     {
         $modul  = $request->query('modul');
-        $search = trim($request->query('q', ''));
+        $search = trim((string) $request->query('q', ''));
 
-        $query = AuditLog::with('user.role')->latest();
+        $allowedSorts = ['created_at', 'modul', 'aktivitas'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'created_at';
+        $dir          = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+
+        $query = AuditLog::with('user.role');
 
         if (!empty($modul)) {
             $query->where('modul', $modul);
@@ -34,10 +38,12 @@ class AuditLogController extends Controller
             });
         }
 
+        $query->orderBy($sort, $dir);
+
         $logs = $query->paginate(20)->withQueryString();
 
-        $modulList = AuditLog::select('modul')->distinct()->pluck('modul');
+        $modulList = AuditLog::select('modul')->whereNotNull('modul')->distinct()->orderBy('modul')->pluck('modul');
 
-        return view('admin.audit-log.index', compact('logs', 'modulList', 'modul', 'search'));
+        return view('admin.audit-log.index', compact('logs', 'modulList', 'modul', 'search', 'sort', 'dir'));
     }
 }

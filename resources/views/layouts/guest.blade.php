@@ -175,7 +175,8 @@
                 <div class="hidden lg:flex items-center">
                     @auth
                         @php
-                            $roleName = auth()->user()->role->nama_role ?? 'warga';
+                            $authUser = auth()->user();
+                            $roleName = $authUser->role->nama_role ?? 'warga';
                             $dashboardUrl = match($roleName) {
                                 'admin' => route('admin.dashboard'),
                                 'petugas' => route('petugas.dashboard'),
@@ -184,20 +185,67 @@
                                 default => route('warga.dashboard'),
                             };
                         @endphp
-                        <div class="flex items-center gap-2">
-                            <a href="{{ $dashboardUrl }}" class="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-[#0a2647] hover:bg-[#144272] rounded-xl transition shadow-xs">
-                                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <div class="flex items-center gap-2.5">
+                            <a href="{{ $dashboardUrl }}"
+                               class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-[#0a2647] bg-white hover:bg-slate-50 border border-slate-300 hover:border-[#0a2647]/60 rounded-lg transition-colors shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-[#b58942] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                </svg>
                                 <span>Dashboard</span>
                             </a>
-                            <form method="POST" action="{{ route('logout') }}" class="inline">
-                                @csrf
-                                <button type="submit" title="Keluar Akun" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+
+                            {{-- Avatar Profil Bulat Dropdown --}}
+                            <div class="relative" id="guest-profile-wrapper">
+                                <button id="guest-profile-btn"
+                                        type="button"
+                                        aria-haspopup="true"
+                                        aria-expanded="false"
+                                        class="group inline-flex items-center gap-1.5 p-0.5 pr-1.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none">
+                                    <x-user-avatar :user="$authUser" size="w-9 h-9" ring="ring-2 ring-slate-200 group-hover:ring-[#b58942]/60 transition-all" />
+                                    <svg id="guest-profile-chevron" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0a2647] transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
                                 </button>
-                            </form>
+
+                                <div id="guest-profile-menu"
+                                     class="hidden absolute right-0 mt-2.5 w-60 bg-white rounded-2xl border border-slate-200/90 shadow-xl py-1.5 z-50">
+                                    <div class="px-4 py-3 border-b border-slate-100">
+                                        <p class="text-xs font-extrabold text-[#0a2647] truncate">{{ $authUser->name }}</p>
+                                        <p class="text-[11px] text-slate-500 truncate mt-0.5">{{ $authUser->email }}</p>
+                                    </div>
+                                    <div class="py-1.5 px-1.5 space-y-0.5">
+                                        <a href="{{ $dashboardUrl }}"
+                                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0a2647] transition-colors">
+                                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                            </svg>
+                                            <span>Kembali ke Dashboard</span>
+                                        </a>
+                                        <a href="{{ route('profile') }}"
+                                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0a2647] transition-colors">
+                                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
+                                            <span>Profil Saya</span>
+                                        </a>
+                                    </div>
+                                    <div class="border-t border-slate-100 pt-1.5 px-1.5">
+                                        <form method="POST" action="{{ route('logout') }}">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                                </svg>
+                                                <span>Keluar</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="nav-btn-action inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl transition cursor-pointer">
+                        <a href="{{ route('login') }}" class="nav-btn-action inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-lg transition cursor-pointer">
                             <span>Masuk</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
                         </a>
@@ -254,14 +302,17 @@
                             default => route('warga.dashboard'),
                         };
                     @endphp
-                    <a href="{{ $dashboardUrl }}" class="w-full text-center px-4 py-2.5 font-bold rounded-xl bg-[#0a2647] text-white text-xs flex items-center justify-center gap-1.5 shadow-xs">
-                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        <span>Ke Dashboard ({{ ucfirst($roleName) }})</span>
+                    <a href="{{ $dashboardUrl }}" class="w-full text-center px-4 py-2.5 font-bold rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0a2647] text-xs flex items-center justify-center gap-2 shadow-2xs transition-colors">
+                        <svg class="w-3.5 h-3.5 text-[#b58942]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{{ route('profile') }}" class="w-full text-center px-4 py-2 font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs transition-colors">
+                        Profil Saya
                     </a>
                     <form method="POST" action="{{ route('logout') }}" class="w-full">
                         @csrf
-                        <button type="submit" class="w-full text-center px-4 py-2 font-medium rounded-xl text-rose-600 hover:bg-rose-50 text-xs">
-                            Keluar Akun
+                        <button type="submit" class="w-full text-center px-4 py-2 font-semibold rounded-lg text-rose-600 hover:bg-rose-50 text-xs transition-colors cursor-pointer">
+                            Keluar
                         </button>
                     </form>
                 @else
@@ -311,6 +362,17 @@
                 </div>
 
                 {{-- 2. Hubungi Kami --}}
+                @php
+                    $telpRaw = $pengaturan->no_telepon ?? '(021) 5579-2810';
+                    $telpHref = preg_replace('/[^0-9+]/', '', $telpRaw);
+                    $waRaw = $pengaturan->no_whatsapp ?? '0812-9876-5432';
+                    $waDigits = preg_replace('/\D/', '', $waRaw);
+                    if (str_starts_with($waDigits, '0')) {
+                        $waDigits = '62' . substr($waDigits, 1);
+                    }
+                    $emailResmi = $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id';
+                    $jamPelayanan = $pengaturan->jam_pelayanan ?? 'Senin–Jumat, 08.00–15.00 WIB';
+                @endphp
                 <div class="lg:col-span-3">
                     <h4 class="text-xs font-bold text-white tracking-wider uppercase mb-4 pb-2 border-b border-white/10">
                         Kontak Resmi
@@ -318,15 +380,19 @@
                     <ul class="space-y-2.5 text-xs text-slate-300">
                         <li class="flex items-start gap-2.5">
                             <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                            <span>{{ $pengaturan->no_telepon ?? '(021) 5579-2810' }}</span>
+                            <a href="tel:{{ $telpHref }}" class="hover:text-white transition">{{ $telpRaw }}</a>
                         </li>
                         <li class="flex items-start gap-2.5">
                             <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-                            <span>WhatsApp: {{ $pengaturan->no_whatsapp ?? '0812-9876-5432' }}</span>
+                            <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener" class="hover:text-white transition">WhatsApp: {{ $waRaw }}</a>
                         </li>
                         <li class="flex items-start gap-2.5">
                             <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            <span class="break-all">{{ $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id' }}</span>
+                            <a href="mailto:{{ $emailResmi }}" class="break-all hover:text-white transition">{{ $emailResmi }}</a>
+                        </li>
+                        <li class="flex items-start gap-2.5 pt-1 border-t border-white/10">
+                            <svg class="w-4 h-4 text-[#e2b86b] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="text-slate-200">{{ $jamPelayanan }}</span>
                         </li>
                     </ul>
                 </div>
@@ -391,10 +457,40 @@
     </footer>
 
     <script>
-        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
-            const menu = document.getElementById('mobile-menu');
-            menu?.classList.toggle('hidden');
-        });
+        (function() {
+            document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+                document.getElementById('mobile-menu')?.classList.toggle('hidden');
+            });
+
+            const wrapper = document.getElementById('guest-profile-wrapper');
+            const btn = document.getElementById('guest-profile-btn');
+            const menu = document.getElementById('guest-profile-menu');
+            const chevron = document.getElementById('guest-profile-chevron');
+
+            function closeMenu() {
+                if (!menu) return;
+                menu.classList.add('hidden');
+                btn?.setAttribute('aria-expanded', 'false');
+                chevron?.classList.remove('rotate-180');
+            }
+
+            btn?.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!menu) return;
+                const willOpen = menu.classList.contains('hidden');
+                menu.classList.toggle('hidden', !willOpen);
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                chevron?.classList.toggle('rotate-180', willOpen);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (wrapper && !wrapper.contains(e.target)) closeMenu();
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeMenu();
+            });
+        })();
     </script>
     @include('components.confirm-modal')
     @stack('scripts')

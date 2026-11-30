@@ -21,8 +21,8 @@ class PengaduanDanAdminTest extends TestCase
             'kategori'        => 'Kebersihan & Lingkungan',
             'isi_laporan'     => 'Sampah sudah menumpuk lebih dari seminggu dan mulai berbau.',
             'lokasi_kejadian' => 'Ujung Gang Melati RT 004 RW 005',
-            'latitude'        => '-6.1612',
-            'longitude'       => '106.6307',
+            'latitude'        => '-6.175330',
+            'longitude'       => '106.675441',
         ], $ubah));
     }
 
@@ -83,6 +83,7 @@ class PengaduanDanAdminTest extends TestCase
 
         $this->kirimPengaduan($warga, ['judul_pengaduan' => 'Singkat'])->assertSessionHasErrors('judul_pengaduan');
         $this->kirimPengaduan($warga, ['latitude' => '999'])->assertSessionHasErrors('latitude');
+        $this->kirimPengaduan($warga, ['latitude' => '-6.1612', 'longitude' => '106.6307'])->assertSessionHasErrors('latitude');
         $this->assertSame(0, PengaduanMasyarakat::count());
     }
 
@@ -111,6 +112,7 @@ class PengaduanDanAdminTest extends TestCase
         $this->actingAs($admin)->patch(route('admin.layanan.toggle', $layanan->id))->assertSessionHasNoErrors();
         $this->assertFalse($layanan->fresh()->is_aktif);
 
+        $this->flushSession();
         $this->actingAs($this->buatWarga())->withoutVite()->get(route('warga.permohonan.create'))->assertDontSee($layanan->nama_layanan);
     }
 

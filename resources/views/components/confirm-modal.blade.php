@@ -1,40 +1,34 @@
-{{-- Simple & Clean Confirmation Modal (SweetAlert Style) --}}
+{{-- Global Confirmation Modal (Bersih & Tanpa Ikon pada Tombol) --}}
 <div id="global-confirm-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="global-confirm-title">
     {{-- Backdrop --}}
-    <div id="global-confirm-backdrop" class="fixed inset-0 bg-slate-900/45 transition-opacity"></div>
+    <div id="global-confirm-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] transition-opacity"></div>
 
     {{-- Modal Box --}}
-    <div class="relative bg-white rounded-xl max-w-md w-full px-6 py-8 shadow-xl z-10 text-center space-y-4">
-        {{-- Circle Question / Warning Icon --}}
-        <div id="global-confirm-icon-wrap" class="w-20 h-20 rounded-full border-4 border-[#87adbd] text-[#87adbd] flex items-center justify-center mx-auto select-none">
-            <span id="global-confirm-icon-symbol" class="text-5xl font-normal leading-none">?</span>
+    <div class="relative bg-white rounded-2xl border border-slate-200 max-w-md w-full px-6 py-7 shadow-2xl z-10 text-center space-y-4">
+        {{-- Circle Question / Warning Indicator --}}
+        <div id="global-confirm-icon-wrap" class="w-16 h-16 rounded-full border-[3px] border-[#87adbd] text-[#87adbd] flex items-center justify-center mx-auto select-none">
+            <span id="global-confirm-icon-symbol" class="text-4xl font-semibold leading-none">?</span>
         </div>
 
         {{-- Title --}}
-        <h3 id="global-confirm-title" class="text-2xl font-bold text-slate-600 pt-1">
+        <h3 id="global-confirm-title" class="text-lg sm:text-xl font-extrabold text-[#0a2647] tracking-tight">
             Konfirmasi
         </h3>
 
-        {{-- Simple Question Text --}}
-        <p id="global-confirm-message" class="text-sm sm:text-base text-slate-500 leading-relaxed px-2">
+        {{-- Message --}}
+        <p id="global-confirm-message" class="text-xs sm:text-sm text-slate-600 leading-relaxed px-2">
             Apakah Anda yakin ingin menyimpan data ini?
         </p>
 
-        {{-- Centered Buttons --}}
-        <div class="pt-3 flex items-center justify-center gap-3">
+        {{-- Clean Text-Only Buttons (Tanpa Ikon) --}}
+        <div class="pt-3 flex items-center justify-center gap-2.5">
             <button type="button" id="global-confirm-cancel"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-500 hover:bg-slate-600 text-white font-semibold text-sm transition cursor-pointer">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                </svg>
-                <span>Batal</span>
+                    class="min-w-[104px] px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors cursor-pointer">
+                Batal
             </button>
 
             <button type="button" id="global-confirm-ok"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#144272] hover:bg-[#0a2647] text-white font-semibold text-sm transition cursor-pointer">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
-                </svg>
+                    class="min-w-[104px] px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
                 <span id="global-confirm-ok-text">Ya</span>
             </button>
         </div>
@@ -70,6 +64,16 @@
     });
 
     function resolveConfirmationConfig(form, submitter) {
+        // Prioritaskan konfigurasi eksplisit dari atribut data-confirm-* pada form
+        if (form.dataset.confirmMessage) {
+            return {
+                title: form.dataset.confirmTitle || 'Konfirmasi',
+                message: form.dataset.confirmMessage,
+                btnText: form.dataset.confirmBtn || 'Ya',
+                type: form.dataset.confirmType || 'primary',
+            };
+        }
+
         const action = (form.getAttribute('action') || '').toLowerCase();
         const methodInput = form.querySelector('input[name="_method"]');
         const httpMethod = (methodInput ? methodInput.value : form.getAttribute('method') || 'GET').toUpperCase();
@@ -143,8 +147,8 @@
         }
 
         // 4. Petugas - Validasi Dokumen
-        if (action.includes('/petugas/permohonan/dokumen/')) {
-            if (validasiVal === 'Perlu Perbaikan') {
+        if (action.includes('/petugas/permohonan/dokumen/') || action.includes('/petugas/dokumen/')) {
+            if (validasiVal === 'Perlu Perbaikan' || validasiVal === 'Tidak Valid') {
                 return {
                     message: 'Apakah Anda yakin ingin meminta perbaikan untuk berkas ini?',
                     type: 'warning'
@@ -172,6 +176,13 @@
         }
 
         // 6. Warga
+        if (action.includes('/warga/permohonan') && action.includes('/perbaikan')) {
+            return {
+                message: 'Apakah Anda yakin ingin mengirim perbaikan berkas ini?',
+                type: 'primary'
+            };
+        }
+
         if (action.includes('/warga/permohonan')) {
             return {
                 message: 'Apakah Anda yakin ingin mengirim permohonan surat ini?',
@@ -215,6 +226,19 @@
             };
         }
 
+        if (action.includes('/profile/foto')) {
+            if (httpMethod === 'DELETE') {
+                return {
+                    message: 'Apakah Anda yakin ingin menghapus foto profil ini?',
+                    type: 'danger'
+                };
+            }
+            return {
+                message: 'Apakah Anda yakin ingin menyimpan foto profil baru ini?',
+                type: 'primary'
+            };
+        }
+
         if (action.includes('/profile/password') || action.includes('/profil/password')) {
             return {
                 message: 'Apakah Anda yakin ingin mengubah kata sandi akun Anda?',
@@ -251,7 +275,6 @@
             };
         }
 
-        // Default simple message
         return {
             message: 'Apakah Anda yakin ingin menyimpan data ini?',
             type: 'primary'
@@ -261,16 +284,16 @@
     function applyTheme(type) {
         if (type === 'danger') {
             iconSymbol.textContent = '!';
-            iconWrap.className = 'w-20 h-20 rounded-full border-4 border-rose-300 text-rose-500 flex items-center justify-center mx-auto select-none';
-            okBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition cursor-pointer';
+            iconWrap.className = 'w-16 h-16 rounded-full border-[3px] border-rose-300 text-rose-600 flex items-center justify-center mx-auto select-none';
+            okBtn.className = 'min-w-[104px] px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer';
         } else if (type === 'warning') {
             iconSymbol.textContent = '?';
-            iconWrap.className = 'w-20 h-20 rounded-full border-4 border-amber-300 text-amber-500 flex items-center justify-center mx-auto select-none';
-            okBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition cursor-pointer';
+            iconWrap.className = 'w-16 h-16 rounded-full border-[3px] border-amber-300 text-amber-600 flex items-center justify-center mx-auto select-none';
+            okBtn.className = 'min-w-[104px] px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer';
         } else {
             iconSymbol.textContent = '?';
-            iconWrap.className = 'w-20 h-20 rounded-full border-4 border-[#87adbd] text-[#87adbd] flex items-center justify-center mx-auto select-none';
-            okBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#144272] hover:bg-[#0a2647] text-white font-semibold text-sm transition cursor-pointer';
+            iconWrap.className = 'w-16 h-16 rounded-full border-[3px] border-[#87adbd] text-[#87adbd] flex items-center justify-center mx-auto select-none';
+            okBtn.className = 'min-w-[104px] px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer';
         }
     }
 
@@ -278,10 +301,11 @@
         pendingForm = form;
         pendingSubmitter = submitter;
 
-        titleEl.textContent = 'Konfirmasi';
+        titleEl.textContent = config.title || 'Konfirmasi';
         msgEl.textContent = config.message;
-        okText.textContent = 'Ya';
+        okText.textContent = config.btnText || 'Ya';
         okBtn.disabled = false;
+        cancelBtn.disabled = false;
 
         applyTheme(config.type);
 
@@ -312,7 +336,7 @@
         const submitterToUse = pendingSubmitter;
 
         okBtn.disabled = true;
-        okText.textContent = 'Memproses...';
+        cancelBtn.disabled = true;
         formToSubmit.dataset.confirmed = 'true';
 
         if (submitterToUse && submitterToUse.name) {

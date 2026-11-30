@@ -86,11 +86,9 @@
 
     </div>
 
-    @if($beritaList->hasPages())
     <div class="mt-10">
-        {{ $beritaList->links() }}
+        <x-pagination :paginator="$beritaList" label="berita" />
     </div>
-    @endif
 </section>
 
 @endsection

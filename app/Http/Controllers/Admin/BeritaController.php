@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BeritaKelurahan;
+use App\Models\KategoriBerita;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -15,29 +16,40 @@ class BeritaController extends Controller
      */
     public function index(Request $request)
     {
-        $query = BeritaKelurahan::with('penulis')->latest();
+        $allowedSorts = ['judul', 'kategori', 'published_at', 'is_publikasi', 'dilihat', 'created_at'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'created_at';
+        $dir          = $request->query('dir') === 'asc' ? 'asc' : 'desc';
+
+        $query = BeritaKelurahan::with('penulis');
 
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->kategori);
         }
 
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim((string) $request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
                   ->orWhere('konten', 'like', "%{$search}%");
             });
         }
 
+        $query->orderBy($sort, $dir);
+
         $beritaList = $query->paginate(10)->withQueryString();
 
+        $kategoriList = KategoriBerita::orderBy('nama_kategori')->pluck('nama_kategori');
+        if ($kategoriList->isEmpty()) {
+            $kategoriList = BeritaKelurahan::select('kategori')->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
+        }
+
         $stats = [
-            'total' => BeritaKelurahan::count(),
+            'total'     => BeritaKelurahan::count(),
             'publikasi' => BeritaKelurahan::where('is_publikasi', true)->count(),
-            'draf' => BeritaKelurahan::where('is_publikasi', false)->count(),
+            'draf'      => BeritaKelurahan::where('is_publikasi', false)->count(),
         ];
 
-        return view('admin.berita.index', compact('beritaList', 'stats'));
+        return view('admin.berita.index', compact('beritaList', 'kategoriList', 'stats', 'sort', 'dir'));
     }
 
     /**

@@ -16,9 +16,9 @@
                         <p class="text-[#e2b86b] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
                             Pemerintah Kota Tangerang &middot; Kecamatan Batuceper
                         </p>
-                        <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white leading-tight max-w-2xl tracking-tight">
+                        <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white leading-tight max-w-2xl tracking-tight">
                             Selamat Datang di Portal Resmi Kelurahan Poris Jaya
-                        </h2>
+                        </h1>
                         <p class="text-white/90 text-sm sm:text-base mt-3 max-w-xl leading-relaxed font-normal">
                             Pusat informasi pemerintahan, pelayanan administrasi kependudukan, serta publikasi kegiatan kemasyarakatan di lingkungan Kelurahan Poris Jaya.
                         </p>
@@ -230,159 +230,187 @@
 
             {{-- 1. Surat Keterangan Domisili --}}
             <a href="{{ isset($layananBySlug['surat-keterangan-domisili-warga']) ? route('layanan.show', 'surat-keterangan-domisili-warga') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-sky-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="10" y="8" width="22" height="32" rx="2" fill="#3B82F6"/>
-                        <rect x="18" y="14" width="20" height="26" rx="2" fill="#93C5FD"/>
-                        <rect x="22" y="19" width="12" height="3" rx="1" fill="#1D4ED8"/>
-                        <rect x="22" y="25" width="12" height="3" rx="1" fill="#1D4ED8"/>
-                        <rect x="22" y="31" width="8" height="3" rx="1" fill="#1D4ED8"/>
-                        <circle cx="15" cy="15" r="3" fill="#FBBF24"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <rect x="10" y="10" width="34" height="44" rx="4" fill="#DBEAFE"/>
+                        <path d="M10 14C10 11.7909 11.7909 10 14 10H40C42.2091 10 44 11.7909 44 14V20H10V14Z" fill="#2563EB"/>
+                        <rect x="16" y="26" width="20" height="3.5" rx="1.75" fill="#60A5FA"/>
+                        <rect x="16" y="33" width="16" height="3.5" rx="1.75" fill="#60A5FA"/>
+                        <rect x="16" y="40" width="12" height="3.5" rx="1.75" fill="#93C5FD"/>
+                        <path d="M45 24C38.9249 24 34 28.9249 34 35C34 43.25 45 55 45 55C45 55 56 43.25 56 35C56 28.9249 51.0751 24 45 24Z" fill="#EF4444"/>
+                        <path d="M45 24C51.0751 24 56 28.9249 56 35C56 43.25 45 55 45 55V24Z" fill="#DC2626"/>
+                        <circle cx="45" cy="35" r="4.5" fill="#FEF2F2"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Domisili
                 </span>
             </a>
 
             {{-- 2. Surat Keterangan Usaha (SKU) --}}
             <a href="{{ isset($layananBySlug['surat-keterangan-usaha']) ? route('layanan.show', 'surat-keterangan-usaha') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-amber-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <path d="M8 20L12 10H36L40 20H8Z" fill="#F59E0B"/>
-                        <rect x="11" y="20" width="26" height="19" rx="2" fill="#FDE68A"/>
-                        <rect x="19" y="26" width="10" height="13" fill="#2563EB"/>
-                        <path d="M8 20C8 22.2 9.8 24 12 24C14.2 24 16 22.2 16 20H8Z" fill="#D97706"/>
-                        <path d="M20 20C20 22.2 21.8 24 24 24C26.2 24 28 22.2 28 20H20Z" fill="#D97706"/>
-                        <path d="M32 20C32 22.2 33.8 24 36 24C38.2 24 40 22.2 40 20H32Z" fill="#D97706"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <rect x="12" y="25" width="40" height="29" rx="3" fill="#FEF3C7"/>
+                        <rect x="12" y="25" width="40" height="5" fill="#FDE68A"/>
+                        <path d="M8 24L13 11H51L56 24H8Z" fill="#F59E0B"/>
+                        <path d="M8 24C8 27.3137 10.6863 30 14 30C17.3137 30 20 27.3137 20 24H8Z" fill="#DC2626"/>
+                        <path d="M20 24C20 27.3137 22.6863 30 26 30C29.3137 30 32 27.3137 32 24H20Z" fill="#F59E0B"/>
+                        <path d="M32 24C32 27.3137 34.6863 30 38 30C41.3137 30 44 27.3137 44 24H32Z" fill="#DC2626"/>
+                        <path d="M44 24C44 27.3137 46.6863 30 50 30C53.3137 30 56 27.3137 56 24H44Z" fill="#F59E0B"/>
+                        <rect x="24" y="36" width="16" height="18" rx="2" fill="#1E3A8A"/>
+                        <circle cx="36" cy="45" r="1.8" fill="#FBBF24"/>
+                        <rect x="8" y="52" width="48" height="4" rx="2" fill="#D97706"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Usaha (SKU)
                 </span>
             </a>
 
             {{-- 3. Surat Keterangan Tidak Mampu --}}
             <a href="{{ isset($layananBySlug['surat-keterangan-tidak-mampu']) ? route('layanan.show', 'surat-keterangan-tidak-mampu') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-emerald-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <circle cx="24" cy="15" r="6" fill="#10B981"/>
-                        <path d="M13 34C13 28.5 17.9 24 24 24C30.1 24 35 28.5 35 34V37H13V34Z" fill="#34D399"/>
-                        <path d="M24 22L27 25L24 28L21 25L24 22Z" fill="#FBBF24"/>
-                        <circle cx="13" cy="19" r="4" fill="#059669"/>
-                        <circle cx="35" cy="19" r="4" fill="#059669"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <circle cx="17" cy="24" r="6" fill="#059669"/>
+                        <path d="M7 46C7 40.4772 11.4772 36 17 36C22.5228 36 27 40.4772 27 46V49H7V46Z" fill="#10B981"/>
+                        <circle cx="47" cy="24" r="6" fill="#059669"/>
+                        <path d="M37 46C37 40.4772 41.4772 36 47 36C52.5228 36 57 40.4772 57 46V49H37V46Z" fill="#10B981"/>
+                        <circle cx="32" cy="19" r="8" fill="#FBBF24"/>
+                        <path d="M18 51C18 43.268 24.268 37 32 37C39.732 37 46 43.268 46 51V54H18V51Z" fill="#047857"/>
+                        <path d="M32 37C39.732 37 46 43.268 46 51V54H32V37Z" fill="#065F46"/>
+                        <path d="M32 41L35.5 44.5L32 48L28.5 44.5L32 41Z" fill="#FDE047"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Tidak Mampu
                 </span>
             </a>
 
             {{-- 4. Surat Pengantar SKCK --}}
             <a href="{{ isset($layananBySlug['surat-pengantar-skck']) ? route('layanan.show', 'surat-pengantar-skck') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-indigo-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <path d="M24 8L37 13V23C37 31.5 31.4 38.8 24 41C16.6 38.8 11 31.5 11 23V13L24 8Z" fill="#4F46E5"/>
-                        <path d="M24 12L33 15.5V23C33 29.2 29.1 34.6 24 36.5V12Z" fill="#818CF8"/>
-                        <path d="M19 24L22.5 27.5L29.5 20.5" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M32 7L52 14.5V29.5C52 42.5 43.4 53.5 32 57C20.6 53.5 12 42.5 12 29.5V14.5L32 7Z" fill="#1E3A8A"/>
+                        <path d="M32 7L52 14.5V29.5C52 42.5 43.4 53.5 32 57V7Z" fill="#3B82F6"/>
+                        <path d="M32 13L46 18.2V29.5C46 39.2 39.8 47.4 32 50.4C24.2 47.4 18 39.2 18 29.5V18.2L32 13Z" fill="#1D4ED8"/>
+                        <circle cx="32" cy="31" r="10.5" fill="#F59E0B"/>
+                        <path d="M27.2 31.2L30.5 34.5L37.2 27.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Surat Pengantar SKCK
                 </span>
             </a>
 
             {{-- 5. Surat Keterangan Belum Menikah --}}
             <a href="{{ isset($layananBySlug['surat-keterangan-belum-menikah']) ? route('layanan.show', 'surat-keterangan-belum-menikah') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-rose-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="11" y="9" width="26" height="30" rx="3" fill="#F43F5E"/>
-                        <rect x="15" y="13" width="18" height="22" rx="1.5" fill="#FFE4E6"/>
-                        <circle cx="24" cy="21" r="4" fill="#FB7185"/>
-                        <path d="M18 31C18 28.2 20.7 26 24 26C27.3 26 30 28.2 30 31H18Z" fill="#E11D48"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <rect x="11" y="10" width="42" height="44" rx="5" fill="#F43F5E"/>
+                        <rect x="16" y="15" width="32" height="34" rx="3" fill="#FFF1F2"/>
+                        <circle cx="32" cy="26" r="5.5" fill="#FB7185"/>
+                        <path d="M22.5 40.5C22.5 36.3579 26.7533 33 32 33C37.2467 33 41.5 36.3579 41.5 40.5V43H22.5V40.5Z" fill="#E11D48"/>
+                        <circle cx="48" cy="48" r="9" fill="#F59E0B"/>
+                        <path d="M48 43.2L49.5 46.2L52.8 46.7L50.4 49L51 52.3L48 50.7L45 52.3L45.6 49L43.2 46.7L46.5 46.2L48 43.2Z" fill="#FFFFFF"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Belum Menikah
                 </span>
             </a>
 
             {{-- 6. Surat Keterangan Kematian --}}
             <a href="{{ isset($layananBySlug['surat-keterangan-kematian']) ? route('layanan.show', 'surat-keterangan-kematian') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-teal-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="12" y="8" width="24" height="32" rx="3" fill="#0D9488"/>
-                        <rect x="16" y="14" width="16" height="3" rx="1" fill="#99F6E4"/>
-                        <rect x="16" y="20" width="16" height="3" rx="1" fill="#99F6E4"/>
-                        <rect x="16" y="26" width="10" height="3" rx="1" fill="#99F6E4"/>
-                        <circle cx="31" cy="32" r="5" fill="#FBBF24"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M13 10C13 7.79086 14.7909 6 17 6H39L51 18V54C51 56.2091 49.2091 58 47 58H17C14.7909 58 13 56.2091 13 54V10Z" fill="#334155"/>
+                        <path d="M39 6L51 18H42C40.3431 18 39 16.6569 39 15V6Z" fill="#64748B"/>
+                        <rect x="20" y="23" width="24" height="3.5" rx="1.75" fill="#CBD5E1"/>
+                        <rect x="20" y="30" width="20" height="3.5" rx="1.75" fill="#94A3B8"/>
+                        <rect x="20" y="37" width="14" height="3.5" rx="1.75" fill="#94A3B8"/>
+                        <path d="M38 47L35 58L41 55L47 58L44 47H38Z" fill="#B58942"/>
+                        <circle cx="41" cy="44" r="7.5" fill="#E2B86B"/>
+                        <circle cx="41" cy="44" r="4" fill="#0A2647"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Kematian
                 </span>
             </a>
 
             {{-- 7. Lacak Status Permohonan --}}
             <a href="{{ route('tracking') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-blue-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="10" y="10" width="22" height="28" rx="2" fill="#93C5FD"/>
-                        <circle cx="27" cy="26" r="8" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2"/>
-                        <path d="M33 32L38 37" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
-                        <rect x="14" y="15" width="10" height="2.5" rx="1" fill="#1E40AF"/>
-                        <rect x="14" y="20" width="7" height="2.5" rx="1" fill="#1E40AF"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <rect x="10" y="9" width="32" height="42" rx="4" fill="#E0F2FE"/>
+                        <rect x="10" y="9" width="32" height="9" rx="3" fill="#0284C7"/>
+                        <rect x="16" y="24" width="16" height="3.5" rx="1.75" fill="#38BDF8"/>
+                        <rect x="16" y="31" width="12" height="3.5" rx="1.75" fill="#7DD3FC"/>
+                        <rect x="16" y="38" width="10" height="3.5" rx="1.75" fill="#7DD3FC"/>
+                        <path d="M44.5 44.5L54.5 54.5" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="37" cy="37" r="11.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="3"/>
+                        <path d="M33 37L35.8 39.8L41.5 34.2" stroke="#FDE047" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Lacak Status Permohonan
                 </span>
             </a>
 
             {{-- 8. Verifikasi Dokumen Surat --}}
             <a href="{{ route('verifikasi.surat') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-lime-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <rect x="11" y="9" width="22" height="29" rx="2" fill="#65A30D"/>
-                        <rect x="15" y="14" width="14" height="2.5" rx="1" fill="#ECFCCB"/>
-                        <rect x="15" y="19" width="14" height="2.5" rx="1" fill="#ECFCCB"/>
-                        <circle cx="32" cy="31" r="8" fill="#F59E0B"/>
-                        <path d="M28.5 31L31 33.5L35.5 29" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M23 41L17 58L25 54L30 58L32 45L23 41Z" fill="#EF4444"/>
+                        <path d="M41 41L47 58L39 54L34 58L32 45L41 41Z" fill="#DC2626"/>
+                        <path d="M32 7L37.4 10.5L43.8 10.2L46.7 15.9L52.4 18.8L52.1 25.2L55.6 30.6L52.1 36L52.4 42.4L46.7 45.3L43.8 51L37.4 50.7L32 54.2L26.6 50.7L20.2 51L17.3 45.3L11.6 42.4L11.9 36L8.4 30.6L11.9 25.2L11.6 18.8L17.3 15.9L20.2 10.2L26.6 10.5L32 7Z" fill="#F59E0B"/>
+                        <circle cx="32" cy="30.6" r="15.5" fill="#FBBF24"/>
+                        <path d="M25.5 30.8L30 35.3L39 26.3" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Verifikasi Dokumen Surat
                 </span>
             </a>
 
             {{-- 9. Layanan Pengaduan Warga --}}
             <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.pengaduan.create') : route('login') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-red-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <path d="M14 21L32 13V33L14 25V21Z" fill="#EF4444"/>
-                        <rect x="10" y="20" width="5" height="7" rx="1.5" fill="#1E3A8A"/>
-                        <path d="M14 27L17 35H13L11 27H14Z" fill="#F59E0B"/>
-                        <path d="M35 18C36.8 19.8 36.8 26.2 35 28" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M18 36L23 52H15.5L11.5 36H18Z" fill="#F59E0B"/>
+                        <path d="M18 24L45 12V44L18 33V24Z" fill="#EF4444"/>
+                        <path d="M18 28.5L45 28.5V44L18 33V28.5Z" fill="#DC2626"/>
+                        <rect x="9" y="23" width="10" height="12" rx="3" fill="#0A2647"/>
+                        <rect x="44" y="10" width="4.5" height="36" rx="2.25" fill="#FBBF24"/>
+                        <path d="M53 20C56.2 23.2 56.2 32.8 53 36" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M57.5 16C62 21 62 35 57.5 40" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Layanan Pengaduan Warga
                 </span>
             </a>
 
             {{-- 10. Peminjaman Sarana & Fasilitas --}}
             <a href="{{ auth()->check() && auth()->user()->isWarga() ? route('warga.peminjaman.katalog') : route('login') }}" class="group flex flex-col items-center text-center">
-                <div class="w-20 h-20 rounded-full bg-orange-100 group-hover:scale-105 transition-transform duration-200 flex items-center justify-center">
-                    <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
-                        <path d="M24 9L38 16H10L24 9Z" fill="#EA580C"/>
-                        <rect x="13" y="18" width="4" height="14" fill="#FB923C"/>
-                        <rect x="22" y="18" width="4" height="14" fill="#FB923C"/>
-                        <rect x="31" y="18" width="4" height="14" fill="#FB923C"/>
-                        <rect x="10" y="33" width="28" height="4" rx="1" fill="#9A3412"/>
-                        <circle cx="24" cy="13" r="1.5" fill="#FDE68A"/>
+                <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
+                    <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M32 8L55 21H9L32 8Z" fill="#EA580C"/>
+                        <path d="M32 8L55 21H32V8Z" fill="#C2410C"/>
+                        <rect x="11" y="21" width="42" height="4" rx="1" fill="#F59E0B"/>
+                        <rect x="15" y="25" width="7" height="23" fill="#FED7AA"/>
+                        <rect x="28.5" y="25" width="7" height="23" fill="#FED7AA"/>
+                        <rect x="42" y="25" width="7" height="23" fill="#FED7AA"/>
+                        <rect x="15" y="25" width="7" height="4" fill="#FB923C"/>
+                        <rect x="28.5" y="25" width="7" height="4" fill="#FB923C"/>
+                        <rect x="42" y="25" width="7" height="4" fill="#FB923C"/>
+                        <rect x="9" y="48" width="46" height="4.5" rx="1.5" fill="#1E3A8A"/>
+                        <rect x="6" y="52.5" width="52" height="4.5" rx="2" fill="#0A2647"/>
+                        <circle cx="32" cy="15.5" r="2.5" fill="#FEF08A"/>
                     </svg>
                 </div>
-                <span class="mt-3.5 text-[13.5px] font-normal text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[150px]">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
                     Peminjaman Sarana &amp; Fasilitas
                 </span>
             </a>
@@ -438,22 +466,20 @@
                                 ? (str_starts_with($b->gambar, 'galeri/') ? asset('images/' . $b->gambar) : asset('storage/' . $b->gambar))
                                 : asset('images/galeri/pelayanan.jpg');
                         @endphp
-                        <a href="{{ route('berita.detail', $b->slug) }}" class="min-w-[290px] sm:min-w-[340px] max-w-[340px] rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex flex-col bg-[#144272] text-white group shrink-0">
+                        <a href="{{ route('berita.detail', $b->slug) }}" class="min-w-[260px] sm:min-w-[330px] max-w-[330px] rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex flex-col bg-[#144272] text-white group shrink-0">
                             <div class="h-52 bg-slate-200 overflow-hidden relative">
                                 <img src="{{ $imgSrc }}" alt="{{ $b->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             </div>
                             <div class="p-5 flex-1 flex flex-col justify-between space-y-5 bg-[#144272]">
-                                <h3 class="text-sm sm:text-[15px] font-semibold text-white leading-snug line-clamp-3 group-hover:text-[#e2b86b] transition-colors">
+                                <h3 class="text-sm sm:text-[15px] font-semibold text-white leading-snug line-clamp-3">
                                     {{ $b->judul }}
                                 </h3>
-                                <div class="pt-2 flex items-center justify-between text-[11px] text-slate-200 font-normal">
-                                    <span>{{ $b->published_at ? $b->published_at->translatedFormat('l') : 'Poris Jaya' }}</span>
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-[#e2b86b]"></span>
-                                        {{ $b->published_at ? $b->published_at->translatedFormat('d F Y') : '-' }}
+                                <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3 text-[11px] text-slate-200 font-normal">
+                                    <span class="inline-flex items-center gap-1.5 shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#e2b86b]"></span>
+                                        {{ $b->published_at ? $b->published_at->translatedFormat('d M Y') : '-' }}
                                     </span>
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-[#e2b86b]"></span>
+                                    <span class="px-2 py-0.5 rounded bg-white/10 text-[#e2b86b] font-semibold truncate max-w-[150px]" title="{{ $b->kategori }}">
                                         {{ $b->kategori }}
                                     </span>
                                 </div>

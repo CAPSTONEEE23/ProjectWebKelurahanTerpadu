@@ -17,15 +17,24 @@ class KegiatanController extends Controller
      */
     public function index(Request $request)
     {
-        $status = $request->query('status', 'semua');
-        $search = trim($request->query('q', ''));
+        $status   = $request->query('status', 'semua');
+        $kategori = $request->query('kategori');
+        $search   = trim((string) $request->query('q', ''));
 
-        $query = KegiatanMasyarakat::with('penulis')->latest('tanggal_kegiatan');
+        $allowedSorts = ['nama_kegiatan', 'tanggal_kegiatan', 'lokasi', 'is_publikasi'];
+        $sort         = in_array($request->query('sort'), $allowedSorts, true) ? $request->query('sort') : 'tanggal_kegiatan';
+        $dir          = strtolower((string) $request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $query = KegiatanMasyarakat::with('penulis');
 
         if ($status === 'publikasi') {
             $query->where('is_publikasi', true);
         } elseif ($status === 'draft') {
             $query->where('is_publikasi', false);
+        }
+
+        if (!empty($kategori)) {
+            $query->where('kategori', $kategori);
         }
 
         if (!empty($search)) {
@@ -36,13 +45,17 @@ class KegiatanController extends Controller
             });
         }
 
-        $kegiatanList = $query->paginate(10)->withQueryString();
+        $kegiatanList = $query->orderBy($sort, $dir)->paginate(10)->withQueryString();
 
         $countPublikasi = KegiatanMasyarakat::where('is_publikasi', true)->count();
         $countDraft     = KegiatanMasyarakat::where('is_publikasi', false)->count();
 
+        $masterKat = \App\Models\KategoriKegiatan::where('is_aktif', true)->orderBy('nama_kategori')->pluck('nama_kategori');
+        $existingKat = KegiatanMasyarakat::whereNotNull('kategori')->distinct()->pluck('kategori');
+        $kategoriList = $masterKat->merge($existingKat)->unique()->values();
+
         return view('petugas.kegiatan.index', compact(
-            'kegiatanList', 'status', 'search', 'countPublikasi', 'countDraft'
+            'kegiatanList', 'status', 'kategori', 'kategoriList', 'search', 'countPublikasi', 'countDraft', 'sort', 'dir'
         ));
     }
 

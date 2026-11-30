@@ -64,40 +64,57 @@ class PermohonanController extends Controller
     }
 
     /**
-     * Daftar seluruh permohonan masuk dengan filter status, layanan, dan pencarian.
+     * Daftar seluruh permohonan masuk dengan filter status, layanan, pencarian, dan pengurutan aman.
      */
     public function index(Request $request)
     {
         $status    = $request->query('status', 'aktif');
         $layananId = $request->query('layanan');
-        $search    = trim($request->query('q', ''));
+        $search    = trim((string) $request->query('q', ''));
 
-        $query = PermohonanLayanan::with(['pemohon', 'jenisLayanan', 'dokumen']);
+        $allowedSorts = ['nomor_tiket', 'pemohon', 'jenis_layanan', 'created_at', 'status'];
+        $sortParam    = $request->query('sort');
+        $sort         = in_array($sortParam, $allowedSorts, true) ? $sortParam : 'created_at';
+        $defaultDir   = ($status === 'aktif' && empty($sortParam)) ? 'asc' : 'desc';
+        $dir          = strtolower((string) $request->query('dir', $defaultDir)) === 'asc' ? 'asc' : 'desc';
+
+        $query = PermohonanLayanan::with(['pemohon', 'petugas', 'jenisLayanan', 'dokumen'])
+            ->select('t_permohonan_layanan.*');
 
         if ($status === 'aktif') {
-            $query->whereIn('status', [
-                'Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Menunggu Persetujuan Lurah', 'Disetujui', 'Diproses'
+            $query->whereIn('t_permohonan_layanan.status', [
+                'Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Menunggu Persetujuan Lurah', 'Disetujui', 'Diproses',
             ]);
         } elseif ($status !== 'semua') {
-            $query->where('status', $status);
+            $query->where('t_permohonan_layanan.status', $status);
         }
 
         if (!empty($layananId)) {
-            $query->where('jenis_layanan_id', $layananId);
+            $query->where('t_permohonan_layanan.jenis_layanan_id', $layananId);
         }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('nomor_tiket', 'like', "%{$search}%")
+                $q->where('t_permohonan_layanan.nomor_tiket', 'like', "%{$search}%")
                   ->orWhereHas('pemohon', function ($sub) use ($search) {
                       $sub->where('name', 'like', "%{$search}%")
                           ->orWhere('nik', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('jenisLayanan', function ($sub) use ($search) {
+                      $sub->where('nama_layanan', 'like', "%{$search}%");
                   });
             });
         }
 
-        // Antrean aktif: yang paling lama masuk ditangani lebih dulu (FIFO)
-        $status === 'aktif' ? $query->oldest() : $query->latest();
+        if ($sort === 'jenis_layanan') {
+            $query->leftJoin('m_jenis_layanan', 't_permohonan_layanan.jenis_layanan_id', '=', 'm_jenis_layanan.id')
+                ->orderBy('m_jenis_layanan.nama_layanan', $dir);
+        } elseif ($sort === 'pemohon') {
+            $query->leftJoin('users', 't_permohonan_layanan.user_id', '=', 'users.id')
+                ->orderBy('users.name', $dir);
+        } else {
+            $query->orderBy("t_permohonan_layanan.{$sort}", $dir);
+        }
 
         $permohonanList = $query->paginate(10)->withQueryString();
 
@@ -108,7 +125,7 @@ class PermohonanController extends Controller
         $layananList = JenisLayanan::orderBy('nama_layanan')->get(['id', 'nama_layanan']);
 
         return view('petugas.permohonan.index', compact(
-            'permohonanList', 'status', 'layananId', 'search', 'counts', 'layananList'
+            'permohonanList', 'status', 'layananId', 'search', 'counts', 'layananList', 'sort', 'dir'
         ));
     }
 

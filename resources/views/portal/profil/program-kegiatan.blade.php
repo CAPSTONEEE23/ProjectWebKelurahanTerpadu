@@ -59,42 +59,44 @@
         <h2 class="text-lg sm:text-xl font-bold text-slate-900">Jadwal Kegiatan Rutin Kemasyarakatan</h2>
 
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-            <table class="w-full text-xs sm:text-[13px]">
-                <thead class="bg-slate-50 border-b border-slate-200 text-slate-700">
-                    <tr>
-                        <th class="px-6 py-3.5 text-left font-bold">Nama Kegiatan</th>
-                        <th class="px-6 py-3.5 text-left font-bold">Waktu Pelaksanaan</th>
-                        <th class="px-6 py-3.5 text-left font-bold hidden sm:table-cell">Lokasi / Sasaran</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    <tr>
-                        <td class="px-6 py-3.5 font-semibold text-slate-900">Posyandu Balita, Ibu Hamil &amp; Lansia</td>
-                        <td class="px-6 py-3.5 text-slate-600">Minggu ke-1 &amp; ke-2 setiap bulan</td>
-                        <td class="px-6 py-3.5 text-slate-600 hidden sm:table-cell">Posyandu di masing-masing RW (001–008)</td>
-                    </tr>
-                    <tr>
-                        <td class="px-6 py-3.5 font-semibold text-slate-900">Jumat Bersih &amp; Gotong Royong Warga</td>
-                        <td class="px-6 py-3.5 text-slate-600">Setiap hari Jumat / Minggu pagi</td>
-                        <td class="px-6 py-3.5 text-slate-600 hidden sm:table-cell">Lingkungan RT/RW se-Kelurahan Poris Jaya</td>
-                    </tr>
-                    <tr>
-                        <td class="px-6 py-3.5 font-semibold text-slate-900">Rapat Koordinasi Pengurus RT &amp; RW</td>
-                        <td class="px-6 py-3.5 text-slate-600">Bulanan (Minggu ke-4)</td>
-                        <td class="px-6 py-3.5 text-slate-600 hidden sm:table-cell">Aula Kantor Kelurahan Poris Jaya</td>
-                    </tr>
-                    <tr>
-                        <td class="px-6 py-3.5 font-semibold text-slate-900">Pembinaan TP-PKK &amp; Kader Dasawisma</td>
-                        <td class="px-6 py-3.5 text-slate-600">Minggu ke-3 setiap bulan</td>
-                        <td class="px-6 py-3.5 text-slate-600 hidden sm:table-cell">Aula Kantor Kelurahan Poris Jaya</td>
-                    </tr>
-                    <tr>
-                        <td class="px-6 py-3.5 font-semibold text-slate-900">Musyawarah Perencanaan Pembangunan (Musrenbang)</td>
-                        <td class="px-6 py-3.5 text-slate-600">Tahunan (Awal Tahun Anggaran)</td>
-                        <td class="px-6 py-3.5 text-slate-600 hidden sm:table-cell">Aula Kantor Kelurahan Poris Jaya</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-[13px]">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                        <tr>
+                            <th class="px-4 sm:px-6 py-3.5 text-left font-bold">Nama Kegiatan</th>
+                            <th class="px-4 sm:px-6 py-3.5 text-left font-bold">Waktu Pelaksanaan</th>
+                            <th class="px-4 sm:px-6 py-3.5 text-left font-bold hidden sm:table-cell">Lokasi / Sasaran</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">Posyandu Balita, Ibu Hamil &amp; Lansia</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600">Minggu ke-1 &amp; ke-2 setiap bulan</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600 hidden sm:table-cell">Posyandu di masing-masing RW (001–008)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">Jumat Bersih &amp; Gotong Royong Warga</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600">Setiap hari Jumat / Minggu pagi</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600 hidden sm:table-cell">Lingkungan RT/RW se-Kelurahan Poris Jaya</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">Rapat Koordinasi Pengurus RT &amp; RW</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600">Bulanan (Minggu ke-4)</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600 hidden sm:table-cell">Aula Kantor Kelurahan Poris Jaya</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">Pembinaan TP-PKK &amp; Kader Dasawisma</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600">Minggu ke-3 setiap bulan</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600 hidden sm:table-cell">Aula Kantor Kelurahan Poris Jaya</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 sm:px-6 py-3.5 font-semibold text-slate-900">Musyawarah Perencanaan Pembangunan (Musrenbang)</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600">Tahunan (Awal Tahun Anggaran)</td>
+                            <td class="px-4 sm:px-6 py-3.5 text-slate-600 hidden sm:table-cell">Aula Kantor Kelurahan Poris Jaya</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 

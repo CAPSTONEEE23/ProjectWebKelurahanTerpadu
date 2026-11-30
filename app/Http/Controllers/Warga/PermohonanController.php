@@ -28,6 +28,13 @@ class PermohonanController extends Controller
         $userId = Auth::id();
         $statusFilter = $request->query('status', 'semua');
         $search = trim($request->query('q', ''));
+        $sort = $request->query('sort', 'created_at');
+        $dir = strtolower((string) $request->query('dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+
+        $allowedSorts = ['nomor_tiket', 'jenis_layanan', 'created_at', 'status'];
+        if (!in_array($sort, $allowedSorts, true)) {
+            $sort = 'created_at';
+        }
 
         $statusDiproses = [
             'Diverifikasi',
@@ -37,18 +44,18 @@ class PermohonanController extends Controller
         ];
 
         $query = PermohonanLayanan::with(['jenisLayanan', 'dokumen'])
-            ->where('user_id', $userId);
+            ->where('t_permohonan_layanan.user_id', $userId);
 
         if ($statusFilter === 'Diproses') {
-            $query->whereIn('status', $statusDiproses);
+            $query->whereIn('t_permohonan_layanan.status', $statusDiproses);
         } elseif ($statusFilter !== 'semua' && !empty($statusFilter)) {
-            $query->where('status', $statusFilter);
+            $query->where('t_permohonan_layanan.status', $statusFilter);
         }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('nomor_tiket', 'like', "%{$search}%")
-                  ->orWhere('catatan_pemohon', 'like', "%{$search}%")
+                $q->where('t_permohonan_layanan.nomor_tiket', 'like', "%{$search}%")
+                  ->orWhere('t_permohonan_layanan.catatan_pemohon', 'like', "%{$search}%")
                   ->orWhereHas('jenisLayanan', function ($sub) use ($search) {
                       $sub->where('nama_layanan', 'like', "%{$search}%")
                           ->orWhere('kode_layanan', 'like', "%{$search}%");
@@ -56,7 +63,15 @@ class PermohonanController extends Controller
             });
         }
 
-        $permohonanList = $query->latest()->paginate(10)->withQueryString();
+        if ($sort === 'jenis_layanan') {
+            $query->leftJoin('m_jenis_layanan', 'm_jenis_layanan.id', '=', 't_permohonan_layanan.jenis_layanan_id')
+                ->select('t_permohonan_layanan.*')
+                ->orderBy('m_jenis_layanan.nama_layanan', $dir);
+        } else {
+            $query->orderBy("t_permohonan_layanan.{$sort}", $dir);
+        }
+
+        $permohonanList = $query->paginate(10)->withQueryString();
 
         // Statistik ringkas untuk tab filter: satu kueri pengelompokan.
         $perStatus = PermohonanLayanan::where('user_id', $userId)->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
@@ -69,7 +84,7 @@ class PermohonanController extends Controller
             'Ditolak'   => (int) ($perStatus['Ditolak'] ?? 0),
         ];
 
-        return view('warga.permohonan.index', compact('permohonanList', 'statusFilter', 'search', 'counts'));
+        return view('warga.permohonan.index', compact('permohonanList', 'statusFilter', 'search', 'counts', 'sort', 'dir'));
     }
 
     /**

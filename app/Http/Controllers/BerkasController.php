@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DokumenPermohonan;
+use App\Models\PeminjamanInventaris;
 use App\Models\PengaduanMasyarakat;
 use App\Models\TindakLanjutPengaduan;
 use App\Models\User;
@@ -44,6 +45,16 @@ class BerkasController extends Controller
         $this->pastikanBerhak($pengaduan->user_id, $pengaduan->pelapor);
 
         return $this->kirim($tindakLanjut->foto_bukti_tindak_lanjut);
+    }
+
+    /** Surat permohonan / pengantar peminjaman fasilitas. */
+    public function suratPeminjaman(string $nomorPeminjaman): Response
+    {
+        $peminjaman = PeminjamanInventaris::with('peminjam')->where('nomor_peminjaman', $nomorPeminjaman)->firstOrFail();
+
+        $this->pastikanBerhak($peminjaman->user_id, $peminjaman->peminjam);
+
+        return $this->kirim($peminjaman->surat_permohonan, $peminjaman->nama_surat_asli);
     }
 
     /**

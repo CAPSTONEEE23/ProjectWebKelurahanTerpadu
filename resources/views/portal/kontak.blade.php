@@ -1,6 +1,17 @@
 @extends('layouts.guest', ['title' => 'Kontak & Lokasi Kantor — Kelurahan Poris Jaya'])
 
 @section('content')
+@php
+    $telpRaw = $pengaturan->no_telepon ?? '(021) 5579-2810';
+    $telpHref = preg_replace('/[^0-9+]/', '', $telpRaw);
+    $waRaw = $pengaturan->no_whatsapp ?? '0812-9876-5432';
+    $waDigits = preg_replace('/\D/', '', $waRaw);
+    if (str_starts_with($waDigits, '0')) {
+        $waDigits = '62' . substr($waDigits, 1);
+    }
+    $emailResmi = $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id';
+    $jamPelayanan = $pengaturan->jam_pelayanan ?? 'Senin–Jumat, 08.00–15.30 WIB';
+@endphp
 
 {{-- Page Header --}}
 <div class="bg-[#0a2647] border-b border-[#144272]">
@@ -49,9 +60,11 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-medium text-slate-500">Telepon &amp; Layanan Informasi</h3>
-                            <p class="text-sm font-semibold text-slate-900 mt-0.5">{{ $pengaturan->no_telepon ?? '(021) 5579-2810' }}</p>
+                            <a href="tel:{{ $telpHref }}" class="block text-sm font-semibold text-slate-900 hover:text-[#0a2647] mt-0.5 transition-colors">{{ $telpRaw }}</a>
                             @if($pengaturan->no_whatsapp ?? true)
-                            <p class="text-xs text-slate-600 mt-0.5">WhatsApp: <span class="font-medium text-slate-800">{{ $pengaturan->no_whatsapp ?? '0812-9876-5432' }}</span></p>
+                            <p class="text-xs text-slate-600 mt-0.5">
+                                WhatsApp: <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-800 hover:text-[#0a2647] hover:underline transition-colors">{{ $waRaw }}</a>
+                            </p>
                             @endif
                         </div>
                     </div>
@@ -63,7 +76,7 @@
                         </div>
                         <div>
                             <h3 class="text-xs font-medium text-slate-500">Surat Elektronik (Email)</h3>
-                            <p class="text-sm font-semibold text-slate-900 mt-0.5 break-all">{{ $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id' }}</p>
+                            <a href="mailto:{{ $emailResmi }}" class="block text-sm font-semibold text-slate-900 hover:text-[#0a2647] mt-0.5 break-all transition-colors">{{ $emailResmi }}</a>
                         </div>
                     </div>
 
@@ -74,17 +87,10 @@
                         </div>
                         <div class="flex-1">
                             <h3 class="text-xs font-medium text-slate-500">Jam Operasional Pelayanan</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-xs">
-                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
-                                    <span class="font-semibold text-slate-900 block">Senin – Kamis</span>
-                                    <span class="text-slate-600">08.00 – 15.30 WIB</span>
-                                </div>
-                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/70">
-                                    <span class="font-semibold text-slate-900 block">Jumat</span>
-                                    <span class="text-slate-600">08.00 – 16.00 WIB</span>
-                                </div>
+                            <div class="mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200/70 text-xs">
+                                <span class="font-semibold text-slate-900 block">{{ $jamPelayanan }}</span>
+                                <span class="text-slate-500 block mt-0.5">Sabtu, Minggu, dan Hari Libur Nasional pelayanan tatap muka tutup.</span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-2">Sabtu, Minggu, dan Hari Libur Nasional pelayanan tutup.</p>
                         </div>
                     </div>
                 </div>
@@ -98,7 +104,7 @@
                         Hubungi petugas pelayanan untuk menanyakan informasi kelengkapan berkas administrasi.
                     </p>
                 </div>
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $pengaturan->no_whatsapp ?? '6281298765432') }}?text=Selamat%20pagi/siang%20Petugas%20Kelurahan%20Poris%20Jaya,%20saya%20ingin%20menanyakan%20informasi%20persyaratan%20pelayanan%20administrasi." 
+                <a href="https://wa.me/{{ $waDigits }}?text=Selamat%20pagi/siang%20Petugas%20Kelurahan%20Poris%20Jaya,%20saya%20ingin%20menanyakan%20informasi%20persyaratan%20pelayanan%20administrasi." 
                    target="_blank"
                    rel="noopener noreferrer"
                    class="shrink-0 inline-block px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-semibold transition-colors">
@@ -109,7 +115,7 @@
 
         {{-- Peta Lokasi / Google Maps Embed (5 Kolom) --}}
         <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-            <div class="h-96 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+            <div class="h-64 sm:h-80 lg:h-96 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
                 <iframe 
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15866.529064049615!2d106.666497!3d-6.179975!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f8e5c46e0689%3A0xb21ce7d36329fcbf!2sPoris%20Jaya%2C%20Batuceper%2C%20Tangerang%20City%2C%20Banten!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid" 
                     width="100%" 

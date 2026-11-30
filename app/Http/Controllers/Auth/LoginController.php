@@ -72,8 +72,7 @@ class LoginController extends Controller
                 "Pengguna {$user->name} ({$user->email}) berhasil masuk sebagai " . ($user->role->nama_role ?? 'warga')
             );
 
-            return $this->redirectBasedOnRole($user)
-                ->with('success', 'Selamat datang, ' . $user->name . '.');
+            return $this->redirectBasedOnRole($user);
         }
 
         throw ValidationException::withMessages([

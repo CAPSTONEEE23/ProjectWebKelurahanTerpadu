@@ -24,14 +24,14 @@ class MasterReferensiSeeder extends Seeder
     {
         // 1. Seed Master Wilayah RW 001 s.d RW 008 Kelurahan Poris Jaya & RT masing-masing
         $daftarRw = [
-            ['nomor_rw' => '001', 'nama_ketua_rw' => 'H. Abdul Rozak', 'no_hp_ketua_rw' => '081210010001', 'alamat_sekretariat' => 'Jl. Poris Jaya Raya RT 001/RW 001', 'latitude' => -6.169500, 'longitude' => 106.664200, 'jumlah_rt' => 5],
-            ['nomor_rw' => '002', 'nama_ketua_rw' => 'Drs. Bambang Sutrisno', 'no_hp_ketua_rw' => '081210010002', 'alamat_sekretariat' => 'Jl. KH. Mustofa Gang Masjid RT 002/RW 002', 'latitude' => -6.170200, 'longitude' => 106.664900, 'jumlah_rt' => 4],
-            ['nomor_rw' => '003', 'nama_ketua_rw' => 'M. Ridwan Kamiludin', 'no_hp_ketua_rw' => '081210010003', 'alamat_sekretariat' => 'Jl. Maulana Hasanudin RT 002/RW 003', 'latitude' => -6.170120, 'longitude' => 106.665400, 'jumlah_rt' => 5],
-            ['nomor_rw' => '004', 'nama_ketua_rw' => 'H. Syamsul Maarif', 'no_hp_ketua_rw' => '081210010004', 'alamat_sekretariat' => 'Lingkungan Posyandu Dahlia RT 003/RW 004', 'latitude' => -6.171100, 'longitude' => 106.666100, 'jumlah_rt' => 4],
-            ['nomor_rw' => '005', 'nama_ketua_rw' => 'Ir. Hendra Wijaya', 'no_hp_ketua_rw' => '081210010005', 'alamat_sekretariat' => 'Komplek Poris Indah Blok C RT 004/RW 005', 'latitude' => -6.171850, 'longitude' => 106.667200, 'jumlah_rt' => 6],
-            ['nomor_rw' => '006', 'nama_ketua_rw' => 'Supriyadi, S.Pd', 'no_hp_ketua_rw' => '081210010006', 'alamat_sekretariat' => 'Jl. Poris Indah Raya RT 001/RW 006', 'latitude' => -6.172500, 'longitude' => 106.668000, 'jumlah_rt' => 5],
-            ['nomor_rw' => '007', 'nama_ketua_rw' => 'H. Nasrullah', 'no_hp_ketua_rw' => '081210010007', 'alamat_sekretariat' => 'Jl. Benteng Betawi Gang Damai RT 002/RW 007', 'latitude' => -6.168800, 'longitude' => 106.663500, 'jumlah_rt' => 4],
-            ['nomor_rw' => '008', 'nama_ketua_rw' => 'Agus Salim', 'no_hp_ketua_rw' => '081210010008', 'alamat_sekretariat' => 'Perumahan Taman Poris RT 003/RW 008', 'latitude' => -6.168200, 'longitude' => 106.662800, 'jumlah_rt' => 4],
+            ['nomor_rw' => '001', 'nama_ketua_rw' => 'H. Abdul Rozak', 'no_hp_ketua_rw' => '081210010001', 'alamat_sekretariat' => 'Jl. Poris Jaya Raya RT 001/RW 001', 'latitude' => -6.172500, 'longitude' => 106.676800, 'jumlah_rt' => 5],
+            ['nomor_rw' => '002', 'nama_ketua_rw' => 'Drs. Bambang Sutrisno', 'no_hp_ketua_rw' => '081210010002', 'alamat_sekretariat' => 'Jl. KH. Mustofa Gang Masjid RT 002/RW 002', 'latitude' => -6.173800, 'longitude' => 106.675800, 'jumlah_rt' => 4],
+            ['nomor_rw' => '003', 'nama_ketua_rw' => 'M. Ridwan Kamiludin', 'no_hp_ketua_rw' => '081210010003', 'alamat_sekretariat' => 'Jl. Maulana Hasanudin RT 002/RW 003', 'latitude' => -6.175200, 'longitude' => 106.674600, 'jumlah_rt' => 5],
+            ['nomor_rw' => '004', 'nama_ketua_rw' => 'H. Syamsul Maarif', 'no_hp_ketua_rw' => '081210010004', 'alamat_sekretariat' => 'Lingkungan Posyandu Dahlia RT 003/RW 004', 'latitude' => -6.176500, 'longitude' => 106.676200, 'jumlah_rt' => 4],
+            ['nomor_rw' => '005', 'nama_ketua_rw' => 'Ir. Hendra Wijaya', 'no_hp_ketua_rw' => '081210010005', 'alamat_sekretariat' => 'Komplek Poris Indah Blok C RT 004/RW 005', 'latitude' => -6.177800, 'longitude' => 106.675000, 'jumlah_rt' => 6],
+            ['nomor_rw' => '006', 'nama_ketua_rw' => 'Supriyadi, S.Pd', 'no_hp_ketua_rw' => '081210010006', 'alamat_sekretariat' => 'Jl. Poris Indah Raya RT 001/RW 006', 'latitude' => -6.178800, 'longitude' => 106.673300, 'jumlah_rt' => 5],
+            ['nomor_rw' => '007', 'nama_ketua_rw' => 'H. Nasrullah', 'no_hp_ketua_rw' => '081210010007', 'alamat_sekretariat' => 'Jl. Benteng Betawi Gang Damai RT 002/RW 007', 'latitude' => -6.169500, 'longitude' => 106.678800, 'jumlah_rt' => 4],
+            ['nomor_rw' => '008', 'nama_ketua_rw' => 'Agus Salim', 'no_hp_ketua_rw' => '081210010008', 'alamat_sekretariat' => 'Perumahan Taman Poris RT 003/RW 008', 'latitude' => -6.165500, 'longitude' => 106.679800, 'jumlah_rt' => 4],
         ];
 
         foreach ($daftarRw as $rwData) {

@@ -7,6 +7,7 @@ use App\Support\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -34,21 +35,25 @@ class ProfileController extends Controller
         $aturan = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:m_users,email,' . $user->id],
-            'no_hp' => ['nullable', 'string', 'max:15'],
-            'alamat' => ['nullable', 'string', 'max:500'],
+            'no_hp' => [$isWarga ? 'required' : 'nullable', 'string', 'max:15'],
+            'alamat' => [$isWarga ? 'required' : 'nullable', 'string', 'max:500'],
         ];
 
         // RT/RW menentukan cakupan data. Hanya warga yang boleh mengubahnya sendiri (misalnya pindah rumah);
         // akun pengurus dan petugas diatur oleh admin agar cakupan wewenangnya tidak bisa diperluas sendiri.
         if ($isWarga) {
-            $aturan['rt'] = ['nullable', 'string', 'max:5'];
-            $aturan['rw'] = ['nullable', 'string', 'max:5'];
+            $aturan['rt'] = ['required', 'string', 'max:5'];
+            $aturan['rw'] = ['required', 'string', 'max:5'];
         }
 
         $validator = Validator::make($request->all(), $aturan, [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
+            'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
+            'alamat.required' => 'Alamat domisili wajib diisi.',
+            'rt.required' => 'Nomor RT wajib diisi.',
+            'rw.required' => 'Nomor RW wajib diisi.',
         ]);
 
         $wilayahBaru = [];
@@ -94,6 +99,51 @@ class ProfileController extends Controller
         $user->update(array_merge($validated, $wilayahBaru));
 
         return back()->with('success', 'Profil Anda berhasil diperbarui.');
+    }
+
+    /**
+     * Unggah atau perbarui foto profil pengguna.
+     */
+    public function updatePhoto(Request $request)
+    {
+        $request->validate([
+            'foto_profil' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'foto_profil.required' => 'Pilih file gambar foto profil terlebih dahulu.',
+            'foto_profil.image'    => 'File yang dipilih harus berupa gambar.',
+            'foto_profil.mimes'    => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+            'foto_profil.max'      => 'Ukuran foto profil maksimal 2 MB.',
+        ]);
+
+        $user = Auth::user();
+        $file = $request->file('foto_profil');
+        $ext = $file->guessExtension() ?: 'jpg';
+        $filename = 'user_' . $user->id . '_' . time() . '.' . $ext;
+        $path = $file->storeAs('profil', $filename, 'public');
+
+        if (!empty($user->foto_profil) && Storage::disk('public')->exists($user->foto_profil)) {
+            Storage::disk('public')->delete($user->foto_profil);
+        }
+
+        $user->update(['foto_profil' => $path]);
+
+        return back()->with('success', 'Foto profil Anda berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus foto profil pengguna dan kembali ke avatar bawaan.
+     */
+    public function destroyPhoto()
+    {
+        $user = Auth::user();
+
+        if (!empty($user->foto_profil) && Storage::disk('public')->exists($user->foto_profil)) {
+            Storage::disk('public')->delete($user->foto_profil);
+        }
+
+        $user->update(['foto_profil' => null]);
+
+        return back()->with('success', 'Foto profil berhasil dihapus.');
     }
 
     /**
