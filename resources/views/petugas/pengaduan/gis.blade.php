@@ -34,7 +34,7 @@
     $badgeStatusSolid = function (string $st): string {
         return match ($st) {
             'Diajukan' => 'bg-amber-500 text-white',
-            'Diverifikasi' => 'bg-blue-600 text-white',
+            'Diterima' => 'bg-blue-600 text-white',
             'Ditindaklanjuti' => 'bg-indigo-600 text-white',
             'Diteruskan ke Instansi Terkait' => 'bg-orange-600 text-white',
             'Selesai' => 'bg-emerald-600 text-white',
@@ -50,13 +50,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('petugas.pengaduan.index') }}" class="hover:text-[#0a2647] transition-colors">Pengaduan Masyarakat</a>
+                <a href="{{ route('petugas.pengaduan.index') }}" class="hover:text-[#0d5c9f] transition-colors">Pengaduan Masyarakat</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Peta GIS</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">
                 Peta GIS Sebaran Pengaduan Wilayah
             </h1>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -66,7 +66,7 @@
 
         <a href="{{ route('petugas.pengaduan.index') }}"
            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors shrink-0 self-start sm:self-auto">
-            <svg class="w-4 h-4 text-[#0a2647]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
             </svg>
             <span>Tampilan Daftar Tabel</span>
@@ -80,7 +80,7 @@
                 <label for="gis-status" class="text-[11px] font-bold text-slate-700 block mb-1">Status Pengaduan</label>
                 <div class="relative">
                     <select id="gis-status" name="status" onchange="this.form.submit()"
-                            class="w-full sm:w-52 appearance-none pl-3.5 pr-9 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] cursor-pointer">
+                            class="w-full sm:w-52 appearance-none pl-3.5 pr-9 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] cursor-pointer">
                         <option value="semua" {{ $status === 'semua' ? 'selected' : '' }}>Semua Status</option>
                         @foreach($statusList as $st)
                             <option value="{{ $st }}" {{ $status === $st ? 'selected' : '' }}>{{ $st }}</option>
@@ -96,7 +96,7 @@
                 <label for="gis-kategori" class="text-[11px] font-bold text-slate-700 block mb-1">Kategori Masalah</label>
                 <div class="relative">
                     <select id="gis-kategori" name="kategori" onchange="this.form.submit()"
-                            class="w-full sm:w-52 appearance-none pl-3.5 pr-9 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] cursor-pointer">
+                            class="w-full sm:w-52 appearance-none pl-3.5 pr-9 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] cursor-pointer">
                         <option value="">Semua Kategori</option>
                         @foreach($kategoriList as $kat)
                             <option value="{{ $kat }}" {{ $kategori === $kat ? 'selected' : '' }}>{{ $kat }}</option>
@@ -118,7 +118,7 @@
             <div class="lg:ml-auto flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] text-slate-600 pt-1">
                 <span class="font-bold text-slate-800">Legenda:</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Diajukan</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Diverifikasi</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Diterima</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Ditindaklanjuti</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span> Diteruskan</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Selesai</span>
@@ -134,8 +134,8 @@
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
                 <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-[#0a2647]">
-                        <span class="w-3 h-0.5 border-t-2 border-dashed border-[#0a2647]"></span>
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                        <span class="w-3 h-0.5 border-t-2 border-dashed border-[#0d5c9f]"></span>
                         Batas Kelurahan Poris Jaya
                     </span>
                     <span class="text-slate-300">|</span>
@@ -157,7 +157,7 @@
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3.5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
-                    <h2 class="text-xs font-extrabold text-[#0a2647] uppercase tracking-wider">Aduan Alamat Tertulis</h2>
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Aduan Alamat Tertulis</h2>
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-white">
                         {{ count($tanpaKoordinat) }} Laporan
                     </span>
@@ -168,9 +168,9 @@
 
                 <div class="max-h-[440px] overflow-y-auto space-y-2.5 pr-1">
                     @forelse($tanpaKoordinat as $item)
-                        <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0a2647]/40 transition space-y-1.5">
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#0d5c9f]/40 transition space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-[10px] font-bold text-[#0a2647]">{{ $item->nomor_pengaduan }}</span>
+                                <span class="font-mono text-[10px] font-bold text-slate-900">{{ $item->nomor_pengaduan }}</span>
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold leading-tight {{ $badgeStatusSolid($item->status) }}">
                                     {{ $item->status }}
                                 </span>
@@ -182,7 +182,7 @@
                             <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
                                 <span class="text-slate-400">{{ $item->created_at->diffForHumans() }}</span>
                                 <a href="{{ route('petugas.pengaduan.show', $item->nomor_pengaduan) }}"
-                                   class="font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                                   class="font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                                     Detail &amp; Tindak
                                 </a>
                             </div>
@@ -197,8 +197,8 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-2">
-                <span class="text-[10px] uppercase font-bold text-[#b58942] tracking-wider">Kontrol Layer GIS</span>
-                <h3 class="text-xs font-extrabold text-[#0a2647]">Mode Peta &amp; Layer Wilayah</h3>
+                <span class="text-[10px] uppercase font-bold text-[#0d5c9f] tracking-wider">Kontrol Layer GIS</span>
+                <h3 class="text-xs font-bold text-slate-900">Mode Peta &amp; Layer Wilayah</h3>
                 <p class="text-[11px] text-slate-600 leading-relaxed">
                     Gunakan tombol layer di pojok kanan atas peta untuk beralih antara <strong>Peta Jalan</strong> dan <strong>Citra Satelit</strong>, serta mengaktifkan layer <strong>Sekretariat RW</strong> atau <strong>Batas Wilayah</strong>.
                 </p>
@@ -241,10 +241,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const boundaryLayer = L.geoJSON(gisConfig.geojson, {
         interactive: false,
         style: {
-            color: '#0a2647',
+            color: '#0d5c9f',
             weight: 2.4,
             dashArray: '6, 5',
-            fillColor: '#0a2647',
+            fillColor: '#0d5c9f',
             fillOpacity: 0.08
         }
     }).addTo(map);
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. Penanda Tetap Kantor Kelurahan Poris Jaya
     const kantorIcon = L.divIcon({
         className: 'custom-kelurahan-marker',
-        html: '<div style="width:32px;height:32px;border-radius:9999px;background:#0a2647;color:#ffffff;border:3px solid #e2b86b;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(10,38,71,0.35);"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div>',
+        html: '<div style="width:32px;height:32px;border-radius:9999px;background:#0d5c9f;color:#ffffff;border:3px solid #ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(13,92,159,0.35);"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div>',
         iconSize: [32, 32],
         iconAnchor: [16, 16],
         popupAnchor: [0, -16]
@@ -262,8 +262,8 @@ document.addEventListener('DOMContentLoaded', function () {
         .addTo(map)
         .bindPopup(`
             <div style="padding:12px;font-family:'Plus Jakarta Sans',sans-serif;min-width:190px;">
-                <span style="font-size:10px;font-weight:800;color:#b58942;text-transform:uppercase;">Pusat Administrasi</span>
-                <h4 style="margin:2px 0 4px;font-size:13px;font-weight:800;color:#0a2647;">Kantor Kelurahan Poris Jaya</h4>
+                <span style="font-size:10px;font-weight:700;color:#0d5c9f;text-transform:uppercase;">Pusat Administrasi</span>
+                <h4 style="margin:2px 0 4px;font-size:13px;font-weight:700;color:#0f172a;">Kantor Kelurahan Poris Jaya</h4>
                 <p style="margin:0;font-size:11px;color:#64748b;">Kec. Batuceper, Kota Tangerang</p>
             </div>
         `);
@@ -271,12 +271,21 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. Layer Titik Pengaduan
     const statusColors = {
         'Diajukan': '#f59e0b',
-        'Diverifikasi': '#2563eb',
+        'Diterima': '#2563eb',
         'Ditindaklanjuti': '#4f46e5',
         'Diteruskan ke Instansi Terkait': '#ea580c',
         'Selesai': '#059669',
         'Ditolak': '#e11d48'
     };
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
 
     const pengaduanLayer = L.featureGroup();
 
@@ -295,26 +304,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const popupContent = `
             <div style="font-family:'Plus Jakarta Sans',sans-serif;width:265px;">
-                ${pt.foto ? `<img src="${pt.foto}" style="width:100%;height:120px;object-fit:cover;display:block;" alt="Bukti Foto">` : ''}
+                ${pt.foto ? `<img src="${escapeHtml(pt.foto)}" style="width:100%;height:120px;object-fit:cover;display:block;" alt="Bukti Foto">` : ''}
                 <div style="padding:12px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                        <span style="font-size:10px;font-family:monospace;font-weight:700;color:#0a2647;">${pt.nomor}</span>
+                        <span style="font-size:10px;font-family:monospace;font-weight:700;color:#0f172a;">${escapeHtml(pt.nomor)}</span>
                         <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;background-color:${color};color:#ffffff;">
-                            ${pt.status}
+                            ${escapeHtml(pt.status)}
                         </span>
                     </div>
-                    <h4 style="margin:0 0 6px;font-size:12px;font-weight:800;color:#0f172a;line-height:1.35;">
-                        ${pt.judul}
+                    <h4 style="margin:0 0 6px;font-size:12px;font-weight:700;color:#0f172a;line-height:1.35;">
+                        ${escapeHtml(pt.judul)}
                     </h4>
                     <p style="margin:0 0 4px;font-size:11px;color:#475569;">
-                        <strong>Kategori:</strong> ${pt.kategori}
+                        <strong>Kategori:</strong> ${escapeHtml(pt.kategori)}
                     </p>
                     <p style="margin:0 0 8px;font-size:11px;color:#64748b;line-height:1.35;">
-                        <strong>Lokasi:</strong> ${pt.lokasi}
+                        <strong>Lokasi:</strong> ${escapeHtml(pt.lokasi)}
                     </p>
                     <div style="border-top:1px solid #e2e8f0;padding-top:8px;display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:10px;color:#64748b;">${pt.tanggal}</span>
-                        <a href="${pt.url}" style="display:inline-block;padding:5px 10px;background-color:#0a2647;color:#ffffff;text-decoration:none;border-radius:6px;font-size:10px;font-weight:700;">
+                        <span style="font-size:10px;color:#64748b;">${escapeHtml(pt.tanggal)}</span>
+                        <a href="${escapeHtml(pt.url)}" style="display:inline-block;padding:5px 10px;background-color:#0d5c9f;color:#ffffff;text-decoration:none;border-radius:6px;font-size:10px;font-weight:700;">
                             Buka Detail
                         </a>
                     </div>
@@ -333,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function () {
     rwPoints.forEach(function (rw) {
         const rwIcon = L.divIcon({
             className: 'custom-rw-pin',
-            html: `<div style="padding:2px 6px;border-radius:6px;background:#ffffff;border:1.5px solid #0a2647;color:#0a2647;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,0.16);">RW ${rw.nomor_rw}</div>`,
+            html: `<div style="padding:2px 6px;border-radius:6px;background:#ffffff;border:1.5px solid #0d5c9f;color:#0d5c9f;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,0.16);">RW ${escapeHtml(rw.nomor_rw)}</div>`,
             iconSize: [44, 20],
             iconAnchor: [22, 10]
         });
@@ -341,9 +350,9 @@ document.addEventListener('DOMContentLoaded', function () {
         L.marker([rw.latitude, rw.longitude], { icon: rwIcon })
             .bindPopup(`
                 <div style="padding:10px;font-family:'Plus Jakarta Sans',sans-serif;min-width:180px;">
-                    <strong style="font-size:12px;color:#0a2647;">Sekretariat RW ${rw.nomor_rw}</strong><br>
-                    <span style="font-size:11px;color:#334155;">Ketua: ${rw.ketua || '-'}</span><br>
-                    <span style="font-size:10px;color:#64748b;">${rw.alamat || ''}</span>
+                    <strong style="font-size:12px;color:#0f172a;">Sekretariat RW ${escapeHtml(rw.nomor_rw)}</strong><br>
+                    <span style="font-size:11px;color:#334155;">Ketua: ${escapeHtml(rw.ketua || '-')}</span><br>
+                    <span style="font-size:10px;color:#64748b;">${escapeHtml(rw.alamat || '')}</span>
                 </div>
             `)
             .addTo(rwLayer);

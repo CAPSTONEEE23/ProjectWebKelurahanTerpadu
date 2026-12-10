@@ -13,11 +13,11 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Master Wilayah RW/RT</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Master Wilayah Administratif RW & RT</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Master Wilayah Administratif RW & RT</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Kelola daftar Rukun Warga (RW) sebagai induk wilayah dan Rukun Tetangga (RT) yang berada di bawah masing-masing RW.
             </p>
@@ -25,15 +25,15 @@
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" id="btnOpenTambahRw"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>Tambah RW</span>
             </button>
             <button type="button" id="btnOpenTambahRt"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0a2647] text-xs font-bold transition-colors cursor-pointer">
-                <svg class="w-4 h-4 text-[#b58942]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs font-bold transition-colors cursor-pointer">
+                <svg class="w-4 h-4 text-[#0d5c9f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>Tambah RT</span>
@@ -45,15 +45,15 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Total Rukun Warga (RW)</p>
-            <p class="text-2xl font-extrabold text-[#0a2647] mt-1">{{ $totalRw }} <span class="text-xs font-semibold text-slate-400">RW</span></p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $totalRw }} <span class="text-xs font-semibold text-slate-400">RW</span></p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Total Rukun Tetangga (RT)</p>
-            <p class="text-2xl font-extrabold text-[#b58942] mt-1">{{ $totalRt }} <span class="text-xs font-semibold text-slate-400">RT</span></p>
+            <p class="text-2xl font-bold text-[#0d5c9f] mt-1">{{ $totalRt }} <span class="text-xs font-semibold text-slate-400">RT</span></p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Akun Warga Terdata</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ $totalWargaTerdata }} <span class="text-xs font-semibold text-slate-400">akun</span></p>
+            <p class="text-2xl font-bold text-emerald-700 mt-1">{{ $totalWargaTerdata }} <span class="text-xs font-semibold text-slate-400">akun</span></p>
         </div>
     </div>
 
@@ -64,11 +64,11 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start">
                 <a href="{{ route('admin.wilayah.index', ['tab' => 'rw']) }}"
-                   class="px-4 py-2 rounded-lg text-xs transition-colors {{ $tab === 'rw' ? 'bg-[#0a2647] text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-[#0a2647] font-semibold' }}">
+                   class="px-4 py-2 rounded-lg text-xs transition-colors {{ $tab === 'rw' ? 'bg-[#0d5c9f] text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-[#0d5c9f] font-semibold' }}">
                     Daftar RW ({{ $totalRw }})
                 </a>
                 <a href="{{ route('admin.wilayah.index', ['tab' => 'rt']) }}"
-                   class="px-4 py-2 rounded-lg text-xs transition-colors {{ $tab === 'rt' ? 'bg-[#0a2647] text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-[#0a2647] font-semibold' }}">
+                   class="px-4 py-2 rounded-lg text-xs transition-colors {{ $tab === 'rt' ? 'bg-[#0d5c9f] text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-[#0d5c9f] font-semibold' }}">
                     Daftar RT ({{ $totalRt }})
                 </a>
             </div>
@@ -79,7 +79,7 @@
                 @if($tab === 'rt')
                     <select name="rw_id"
                             onchange="this.form.submit()"
-                            class="h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15 sm:w-44">
+                            class="h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15 sm:w-44">
                         <option value="">Semua RW</option>
                         @foreach($rwAll as $rwOpt)
                             <option value="{{ $rwOpt->id }}" {{ (string) $selectedRwId === (string) $rwOpt->id ? 'selected' : '' }}>
@@ -92,7 +92,7 @@
                 <div class="relative sm:w-64">
                     <input type="text" name="q" value="{{ $search }}"
                            placeholder="{{ $tab === 'rw' ? 'Cari nomor RW, ketua, alamat...' : 'Cari nomor RT, nama ketua, HP...' }}"
-                           class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
@@ -100,7 +100,7 @@
 
                 <div class="flex items-center gap-2">
                     <button type="submit"
-                            class="h-9 px-4 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                            class="h-9 px-4 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                         Cari
                     </button>
                     @if($search !== '' || !empty($selectedRwId))
@@ -134,7 +134,7 @@
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                 <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 font-mono font-extrabold text-xs text-[#0a2647]">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 font-mono font-bold text-xs text-slate-900">
                                         RW {{ $rw->nomor_rw }}
                                     </span>
                                 </td>
@@ -145,7 +145,7 @@
                                 <td class="py-3.5 px-4 min-w-[200px] max-w-[280px] text-slate-600">
                                     <p class="truncate" title="{{ $rw->alamat_sekretariat }}">{{ $rw->alamat_sekretariat ?: '-' }}</p>
                                 </td>
-                                <td class="py-3.5 px-4 text-center font-bold text-[#0a2647] whitespace-nowrap">
+                                <td class="py-3.5 px-4 text-center font-bold text-slate-900 whitespace-nowrap">
                                     {{ $rw->rt_list_count }} RT
                                 </td>
                                 <td class="py-3.5 px-4 text-center font-semibold text-slate-700 whitespace-nowrap">
@@ -159,11 +159,11 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center justify-center gap-1.5">
                                         <a href="{{ route('admin.wilayah.index', ['tab' => 'rt', 'rw_id' => $rw->id]) }}"
-                                           class="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors">
+                                           class="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors">
                                             Lihat RT
                                         </a>
                                         <button type="button"
-                                                class="btn-edit-rw inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-rw inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $rw->id }}"
                                                 data-nomor="{{ $rw->nomor_rw }}"
                                                 data-ketua="{{ $rw->nama_ketua_rw }}"
@@ -209,12 +209,12 @@
             @if($selectedRw)
                 <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
                     <p class="text-slate-700">
-                        Menampilkan daftar RT di bawah <strong class="text-[#0a2647]">RW {{ $selectedRw->nomor_rw }}</strong>
+                        Menampilkan daftar RT di bawah <strong class="text-slate-900">RW {{ $selectedRw->nomor_rw }}</strong>
                         @if($selectedRw->nama_ketua_rw)
                             <span class="text-slate-500">(Ketua RW: {{ $selectedRw->nama_ketua_rw }})</span>
                         @endif
                     </p>
-                    <a href="{{ route('admin.wilayah.index', ['tab' => 'rt']) }}" class="font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                    <a href="{{ route('admin.wilayah.index', ['tab' => 'rt']) }}" class="font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                         Tampilkan Semua RW
                     </a>
                 </div>
@@ -240,7 +240,7 @@
                                     {{ ($rtList->firstItem() ?? 1) + $idx }}
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 font-mono font-extrabold text-xs text-[#0a2647]">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 font-mono font-bold text-xs text-slate-900">
                                         RT {{ $rt->nomor_rt }}
                                     </span>
                                 </td>
@@ -262,7 +262,7 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center justify-center gap-1.5">
                                         <button type="button"
-                                                class="btn-edit-rt inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-rt inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $rt->id }}"
                                                 data-rw-id="{{ $rt->wilayah_rw_id }}"
                                                 data-nomor="{{ $rt->nomor_rt }}"
@@ -316,8 +316,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-lg shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Wilayah</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Tambah Wilayah RW Baru</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Wilayah</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Tambah Wilayah RW Baru</h3>
             </div>
             <button type="button" data-close-modal="modalTambahRw" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -329,46 +329,46 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nomor RW <span class="text-rose-500">*</span></label>
                     <input type="text" name="nomor_rw" placeholder="011" required maxlength="5"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-bold text-slate-700 mb-1">Nama Ketua RW</label>
                     <input type="text" name="nama_ketua_rw" placeholder="Nama lengkap Ketua RW"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">No. HP / WhatsApp</label>
                     <input type="text" name="no_hp_ketua_rw" placeholder="0812xxxxxxxx"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Alamat Sekretariat</label>
                     <input type="text" name="alamat_sekretariat" placeholder="Jl. Poris Indah Blok..."
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Latitude (GIS)</label>
                     <input type="text" name="latitude" placeholder="-6.1715000"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Longitude (GIS)</label>
                     <input type="text" name="longitude" placeholder="106.6665000"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="is_aktif" value="1" checked class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647]">
+                    <input type="checkbox" name="is_aktif" value="1" checked class="w-4 h-4 rounded-sm border-slate-300 text-slate-900">
                     <span class="font-bold text-slate-700">Status RW Aktif</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button type="button" data-close-modal="modalTambahRw" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">Simpan</button>
                 </div>
             </div>
         </form>
@@ -380,8 +380,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-lg shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Wilayah</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Ubah Data Wilayah RW</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Wilayah</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Ubah Data Wilayah RW</h3>
             </div>
             <button type="button" data-close-modal="modalEditRw" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -394,46 +394,46 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nomor RW <span class="text-rose-500">*</span></label>
                     <input type="text" id="editRwNomor" name="nomor_rw" required maxlength="5"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-bold text-slate-700 mb-1">Nama Ketua RW</label>
                     <input type="text" id="editRwKetua" name="nama_ketua_rw"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">No. HP / WhatsApp</label>
                     <input type="text" id="editRwHp" name="no_hp_ketua_rw"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Alamat Sekretariat</label>
                     <input type="text" id="editRwAlamat" name="alamat_sekretariat"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Latitude (GIS)</label>
                     <input type="text" id="editRwLat" name="latitude"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Longitude (GIS)</label>
                     <input type="text" id="editRwLng" name="longitude"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="editRwAktif" name="is_aktif" value="1" class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647]">
+                    <input type="checkbox" id="editRwAktif" name="is_aktif" value="1" class="w-4 h-4 rounded-sm border-slate-300 text-slate-900">
                     <span class="font-bold text-slate-700">Status RW Aktif</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button type="button" data-close-modal="modalEditRw" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">Simpan</button>
                 </div>
             </div>
         </form>
@@ -445,8 +445,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-md shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Wilayah</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Tambah Wilayah RT Baru</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Wilayah</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Tambah Wilayah RT Baru</h3>
             </div>
             <button type="button" data-close-modal="modalTambahRt" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -458,7 +458,7 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Induk RW <span class="text-rose-500">*</span></label>
                     <select name="wilayah_rw_id" required
-                            class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-semibold focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                            class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-semibold focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                         @foreach($rwAll as $rwOpt)
                             <option value="{{ $rwOpt->id }}" {{ (string) $selectedRwId === (string) $rwOpt->id ? 'selected' : '' }}>
                                 RW {{ $rwOpt->nomor_rw }}
@@ -469,27 +469,27 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nomor RT <span class="text-rose-500">*</span></label>
                     <input type="text" name="nomor_rt" placeholder="006" required maxlength="5"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div>
                 <label class="block font-bold text-slate-700 mb-1">Nama Ketua RT</label>
                 <input type="text" name="nama_ketua_rt" placeholder="Nama lengkap Ketua RT"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div>
                 <label class="block font-bold text-slate-700 mb-1">No. HP / WhatsApp Ketua RT</label>
                 <input type="text" name="no_hp_ketua_rt" placeholder="0813xxxxxxxx"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="is_aktif" value="1" checked class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647]">
+                    <input type="checkbox" name="is_aktif" value="1" checked class="w-4 h-4 rounded-sm border-slate-300 text-slate-900">
                     <span class="font-bold text-slate-700">Status RT Aktif</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button type="button" data-close-modal="modalTambahRt" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">Simpan</button>
                 </div>
             </div>
         </form>
@@ -501,8 +501,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-md shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Wilayah</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Ubah Data Wilayah RT</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Wilayah</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Ubah Data Wilayah RT</h3>
             </div>
             <button type="button" data-close-modal="modalEditRt" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -515,7 +515,7 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Induk RW <span class="text-rose-500">*</span></label>
                     <select id="editRtRwId" name="wilayah_rw_id" required
-                            class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-semibold focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                            class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-semibold focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                         @foreach($rwAll as $rwOpt)
                             <option value="{{ $rwOpt->id }}">RW {{ $rwOpt->nomor_rw }}</option>
                         @endforeach
@@ -524,27 +524,27 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nomor RT <span class="text-rose-500">*</span></label>
                     <input type="text" id="editRtNomor" name="nomor_rt" required maxlength="5"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
             <div>
                 <label class="block font-bold text-slate-700 mb-1">Nama Ketua RT</label>
                 <input type="text" id="editRtKetua" name="nama_ketua_rt"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div>
                 <label class="block font-bold text-slate-700 mb-1">No. HP / WhatsApp Ketua RT</label>
                 <input type="text" id="editRtHp" name="no_hp_ketua_rt"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="editRtAktif" name="is_aktif" value="1" class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647]">
+                    <input type="checkbox" id="editRtAktif" name="is_aktif" value="1" class="w-4 h-4 rounded-sm border-slate-300 text-slate-900">
                     <span class="font-bold text-slate-700">Status RT Aktif</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button type="button" data-close-modal="modalEditRt" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">Simpan</button>
                 </div>
             </div>
         </form>

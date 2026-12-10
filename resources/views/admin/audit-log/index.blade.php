@@ -20,11 +20,11 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Audit Log Aktivitas</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Audit Log Aktivitas Sistem</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Audit Log Aktivitas Sistem</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Rekam jejak seluruh aktivitas penting pengguna: autentikasi, verifikasi surat, persetujuan Lurah, tindak lanjut aduan, dan perubahan master data.
             </p>
@@ -38,7 +38,7 @@
             <div class="sm:w-56">
                 <select name="modul"
                         onchange="this.form.submit()"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Modul</option>
                     @foreach($modulList as $m)
                         <option value="{{ $m }}" {{ $modul === $m ? 'selected' : '' }}>{{ $m }}</option>
@@ -49,7 +49,7 @@
             <div class="flex-1 relative">
                 <input type="text" name="q" value="{{ $search }}"
                        placeholder="Cari aktivitas, rincian, nama pengguna, atau alamat IP..."
-                       class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
@@ -57,7 +57,7 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 <button type="submit"
-                        class="h-9 px-4 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                        class="h-9 px-4 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                     Cari
                 </button>
                 @if($search || $modul)
@@ -76,30 +76,30 @@
                     <tr class="bg-[#f3f5f8] text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/90">
                         <th class="py-3 px-4 font-bold text-center w-12">#</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('created_at') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('created_at') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Waktu</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'created_at' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'created_at' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'created_at' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'created_at' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold">Pengguna & Peran</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('modul') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('modul') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Modul</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'modul' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'modul' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'modul' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'modul' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold">
-                            <a href="{{ $sortUrl('aktivitas') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('aktivitas') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Aktivitas & Rincian</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'aktivitas' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'aktivitas' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'aktivitas' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'aktivitas' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
@@ -118,17 +118,17 @@
                             </td>
                             <td class="py-3.5 px-4 min-w-[160px]">
                                 <p class="font-semibold text-slate-900">{{ $log->user->name ?? 'Sistem / Tamu' }}</p>
-                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942] mt-0.5">
-                                    {{ $log->user->role->label_role ?? ($log->user->role->nama_role ?? '-') }}
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0d5c9f] mt-0.5">
+                                    {{ $log->user->role->display_name ?? ($log->user->role->nama_role ?? '-') }}
                                 </p>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0a2647]/8 text-[#0a2647] border border-[#0a2647]/15">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0d5c9f]/8 text-slate-900 border border-[#0d5c9f]/15">
                                     {{ $log->modul }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 min-w-[240px]">
-                                <p class="font-bold text-[#0a2647]">{{ $log->aktivitas }}</p>
+                                <p class="font-bold text-slate-900">{{ $log->aktivitas }}</p>
                                 @if($log->deskripsi)
                                     <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{{ $log->deskripsi }}</p>
                                 @endif

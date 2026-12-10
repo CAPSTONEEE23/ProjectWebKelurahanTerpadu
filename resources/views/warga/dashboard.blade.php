@@ -21,7 +21,7 @@
         return match ($status) {
             'Diajukan' => 'bg-amber-500 text-white',
             'Perlu Perbaikan' => 'bg-orange-600 text-white',
-            'Diverifikasi', 'Menunggu Persetujuan Lurah', 'Diproses', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Sedang Dipinjam' => 'bg-blue-600 text-white',
+            'Diverifikasi', 'Diterima', 'Menunggu Persetujuan Lurah', 'Diproses', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Sedang Dipinjam' => 'bg-blue-600 text-white',
             'Disetujui', 'Selesai', 'Dikembalikan' => 'bg-emerald-600 text-white',
             'Ditolak', 'Dibatalkan' => 'bg-rose-600 text-white',
             default => 'bg-slate-600 text-white',
@@ -46,10 +46,7 @@
             <div class="pointer-events-none hidden md:block lg:hidden absolute inset-0 bg-gradient-to-r from-white via-white/90 to-transparent"></div>
 
             <div class="relative z-10 space-y-1.5 max-w-md lg:max-w-lg">
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#b58942]">
-                    Layanan Mandiri Warga &middot; Kelurahan Poris Jaya
-                </p>
-                <h1 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0a2647] tracking-tight">
+                <h1 class="text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-900">
                     Halo, {{ $namaDepan }}
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -59,18 +56,18 @@
         </div>
 
         {{-- Bagian Bawah: Bar Penuh Informasi Tanggal & Aksi Cepat (Menyatu di Bawah Ilustrasi) --}}
-        <div class="border-t border-slate-100 bg-slate-50/80 px-5 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="border-t border-slate-100 bg-white px-5 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-md bg-[#0a2647] text-[#e2b86b] text-[10px] font-extrabold uppercase tracking-wider">Hari ini</span>
-                <span class="text-xs sm:text-sm font-bold text-slate-800">{{ now()->translatedFormat('l, d F Y') }}</span>
+                <span class="px-2.5 py-1 rounded-md bg-[#0d5c9f] text-white text-[10px] font-semibold uppercase tracking-wider">Hari ini</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">{{ now()->translatedFormat('l, d F Y') }}</span>
                 <span class="hidden sm:inline text-slate-300">|</span>
                 <span class="text-xs font-medium text-slate-500">RT {{ $user->rt ?? '-' }} / RW {{ $user->rw ?? '-' }}</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('warga.permohonan.create') }}"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors">
-                    <svg class="w-3.5 h-3.5 text-[#e2b86b]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-semibold shadow-2xs transition-colors">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     Ajukan Surat
                 </a>
                 <a href="{{ route('warga.pengaduan.create') }}"
@@ -97,7 +94,7 @@
                 </span>
                 <div>
                     <p class="text-sm font-bold text-slate-900">{{ $permohonanRevisi }} pengajuan surat perlu diperbaiki</p>
-                    <p class="text-xs text-slate-500 mt-0.5">Petugas meminta Anda mengunggah ulang berkas sesuai catatan pemeriksaan agar proses dapat dilanjutkan.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Pengurus RT/RW atau petugas meminta Anda melengkapi/mengunggah ulang berkas sesuai catatan pemeriksaan agar proses dapat dilanjutkan.</p>
                 </div>
             </div>
             <a href="{{ route('warga.permohonan.index', ['status' => 'Perlu Perbaikan']) }}"
@@ -117,7 +114,7 @@
                 'url'   => route('warga.permohonan.index'),
                 'dot'   => 'bg-amber-500',
                 'aksen' => 'bg-amber-100',
-                'warna' => 'text-[#0a2647]',
+                'warna' => 'text-slate-900',
             ],
             [
                 'label' => 'Surat Selesai Terbit',
@@ -135,7 +132,7 @@
                 'url'   => route('warga.pengaduan.index'),
                 'dot'   => 'bg-rose-600',
                 'aksen' => 'bg-rose-100',
-                'warna' => 'text-[#0a2647]',
+                'warna' => 'text-slate-900',
             ],
             [
                 'label' => 'Peminjaman Fasilitas',
@@ -144,7 +141,7 @@
                 'url'   => route('warga.peminjaman.index'),
                 'dot'   => 'bg-sky-600',
                 'aksen' => 'bg-sky-100',
-                'warna' => 'text-[#0a2647]',
+                'warna' => 'text-slate-900',
             ],
         ];
     @endphp
@@ -155,7 +152,7 @@
                 <span class="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full {{ $kpi['aksen'] }} opacity-70 group-hover:scale-110 transition-transform"></span>
                 <div class="relative space-y-2.5">
                     <p class="text-xs font-semibold text-slate-500">{{ $kpi['label'] }}</p>
-                    <p class="text-3xl font-extrabold {{ $kpi['warna'] }}">{{ $kpi['nilai'] }}</p>
+                    <p class="text-3xl font-bold {{ $kpi['warna'] }}">{{ $kpi['nilai'] }}</p>
                     <p class="flex items-center gap-1.5 text-[11px] text-slate-500">
                         <span class="w-1.5 h-1.5 rounded-full {{ $kpi['dot'] }} shrink-0"></span>
                         <span class="truncate">{{ $kpi['sub'] }}</span>
@@ -172,12 +169,11 @@
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 pb-4 flex items-start justify-between gap-3">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Status Layanan</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Pengajuan Surat Terbaru</h2>
+                    <h2 class="text-base font-bold text-slate-900">Pengajuan Surat Terbaru</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Perkembangan 5 permohonan surat keterangan terakhir Anda.</p>
                 </div>
                 <a href="{{ route('warga.permohonan.index') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0 mt-1">
+                   class="text-xs font-semibold text-[#0d5c9f] hover:underline transition-colors shrink-0 mt-1">
                     Lihat Semua
                 </a>
             </div>
@@ -192,7 +188,7 @@
                         'selesai'   => ['Selesai', $hitungKelompok['selesai'] ?? 0],
                     ] as $kunci => [$label, $jumlah])
                         <button type="button" data-filter="{{ $kunci }}"
-                                class="tab-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer {{ $kunci === 'semua' ? 'bg-[#0a2647] text-white border-[#0a2647]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
+                                class="tab-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer {{ $kunci === 'semua' ? 'bg-[#0d5c9f] text-white border-[#0d5c9f]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
                             {{ $label }} ({{ $jumlah }})
                         </button>
                     @endforeach
@@ -212,7 +208,7 @@
                             @foreach($permohonanTerbaru as $p)
                                 <tr class="hover:bg-slate-50/70 transition-colors" data-kelompok="{{ $kelompokStatus($p->status) }}">
                                     <td class="py-3.5 px-5 sm:px-6 whitespace-nowrap">
-                                        <span class="font-mono font-bold text-[#0a2647]">{{ $p->nomor_tiket }}</span>
+                                        <span class="font-mono font-semibold text-[#0d5c9f]">{{ $p->nomor_tiket }}</span>
                                         <span class="block text-[11px] text-slate-400 mt-0.5">{{ $p->created_at->translatedFormat('d M Y') }}</span>
                                     </td>
                                     <td class="py-3.5 px-4 min-w-[200px]">
@@ -222,13 +218,13 @@
                                         @endif
                                     </td>
                                     <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                        <span class="inline-flex items-center justify-center min-w-[88px] px-3 py-1 rounded-md text-[11px] font-bold leading-none shadow-2xs {{ $badgeStatusSolid($p->status) }}">
-                                            {{ $p->status }}
+                                        <span class="inline-flex items-center justify-center min-w-[88px] px-3 py-1 rounded-md text-[11px] font-bold leading-none shadow-2xs {{ $p->dibatalkanPemohon() ? 'bg-slate-500 text-white' : $badgeStatusSolid($p->status) }}">
+                                            {{ $p->label_status }}
                                         </span>
                                     </td>
                                     <td class="py-3.5 px-5 sm:px-6 text-center whitespace-nowrap">
                                         <a href="{{ route('warga.permohonan.show', $p->nomor_tiket) }}"
-                                           class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-xs transition-colors">
+                                           class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-xs transition-colors">
                                             Detail
                                         </a>
                                     </td>
@@ -245,7 +241,7 @@
                     <p class="text-sm font-semibold text-slate-700">Belum ada pengajuan surat</p>
                     <p class="text-xs text-slate-500 max-w-sm mx-auto">Pengajuan surat pengantar dan keterangan yang Anda kirimkan akan tampil di sini.</p>
                     <a href="{{ route('warga.permohonan.create') }}"
-                       class="inline-flex items-center px-4 py-2 rounded-xl bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors">
+                       class="inline-flex items-center px-4 py-2 rounded-xl bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-semibold text-xs transition-colors">
                         Ajukan Surat Pertama
                     </a>
                 </div>
@@ -256,12 +252,11 @@
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-2">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Agenda Kelurahan</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Informasi Kegiatan Masyarakat</h2>
+                    <h2 class="text-base font-bold text-slate-900">Informasi Kegiatan Masyarakat</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Jadwal kegiatan warga Kelurahan Poris Jaya.</p>
                 </div>
                 <a href="{{ route('warga.kegiatan.index') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0 mt-1">
+                   class="text-xs font-semibold text-[#0d5c9f] hover:underline transition-colors shrink-0 mt-1">
                     Lihat Semua
                 </a>
             </div>
@@ -273,11 +268,11 @@
                             $mendatang = $kegiatan->tanggal_kegiatan && $kegiatan->tanggal_kegiatan->gte(now()->startOfDay());
                         @endphp
                         <a href="{{ route('warga.kegiatan.show', $kegiatan->slug) }}"
-                           class="group flex items-start gap-3 p-3 rounded-xl border border-slate-200/80 hover:border-[#0a2647]/30 hover:bg-slate-50/80 transition-colors">
+                           class="group flex items-start gap-3 p-3 rounded-xl border border-slate-200/80 hover:border-[#0d5c9f]/40 hover:bg-slate-50/70 transition-colors">
                             {{-- Kotak Tanggal Kalender --}}
-                            <div class="w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 {{ $mendatang ? 'bg-[#0a2647] text-white' : 'bg-slate-100 text-slate-600' }}">
-                                <span class="text-sm font-extrabold leading-none">{{ $kegiatan->tanggal_kegiatan ? $kegiatan->tanggal_kegiatan->format('d') : '--' }}</span>
-                                <span class="text-[9px] font-bold uppercase tracking-wider mt-0.5 {{ $mendatang ? 'text-[#e2b86b]' : 'text-slate-500' }}">
+                            <div class="w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 {{ $mendatang ? 'bg-[#0d5c9f] text-white' : 'bg-slate-100 text-slate-600' }}">
+                                <span class="text-sm font-bold leading-none">{{ $kegiatan->tanggal_kegiatan ? $kegiatan->tanggal_kegiatan->format('d') : '--' }}</span>
+                                <span class="text-[9px] font-semibold uppercase tracking-wider mt-0.5 {{ $mendatang ? 'text-[#fde047]' : 'text-slate-500' }}">
                                     {{ $kegiatan->tanggal_kegiatan ? $kegiatan->tanggal_kegiatan->translatedFormat('M') : '-' }}
                                 </span>
                             </div>
@@ -285,14 +280,14 @@
                             {{-- Detail Kegiatan --}}
                             <div class="min-w-0 flex-1 space-y-1">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ $mendatang ? 'bg-[#0a2647] text-white' : 'bg-slate-500 text-white' }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold {{ $mendatang ? 'bg-[#0d5c9f] text-white' : 'bg-slate-500 text-white' }}">
                                         {{ $mendatang ? 'Mendatang' : 'Selesai' }}
                                     </span>
                                     @if($kegiatan->kategori)
-                                        <span class="text-[10px] font-semibold text-slate-500 truncate">{{ $kegiatan->kategori }}</span>
+                                        <span class="text-[10px] font-medium text-slate-500 truncate">{{ $kegiatan->kategori }}</span>
                                     @endif
                                 </div>
-                                <p class="text-xs font-bold text-slate-800 group-hover:text-[#0a2647] line-clamp-2 leading-snug">
+                                <p class="text-xs font-semibold text-slate-800 group-hover:text-[#0d5c9f] line-clamp-2 leading-snug">
                                     {{ $kegiatan->nama_kegiatan }}
                                 </p>
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
@@ -327,12 +322,11 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-2">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Aspirasi Warga</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Pengaduan Terbaru</h2>
+                    <h2 class="text-base font-bold text-slate-900">Pengaduan Terbaru</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Ringkasan laporan lingkungan yang Anda kirimkan.</p>
                 </div>
                 <a href="{{ route('warga.pengaduan.index') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0 mt-1">
+                   class="text-xs font-semibold text-[#0d5c9f] hover:underline transition-colors shrink-0 mt-1">
                     Lihat Semua
                 </a>
             </div>
@@ -373,12 +367,11 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
             <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-start justify-between gap-2">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Sarana &amp; Prasarana</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Peminjaman Fasilitas</h2>
+                    <h2 class="text-base font-bold text-slate-900">Peminjaman Fasilitas</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Status pengajuan dan jadwal pemakaian inventaris.</p>
                 </div>
                 <a href="{{ route('warga.peminjaman.index') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0 mt-1">
+                   class="text-xs font-semibold text-[#0d5c9f] hover:underline transition-colors shrink-0 mt-1">
                     Lihat Semua
                 </a>
             </div>
@@ -392,8 +385,8 @@
                                 <p class="text-xs sm:text-[13px] font-bold text-slate-800 line-clamp-1">
                                     {{ $pinjam->barang->nama_barang ?? '-' }} ({{ $pinjam->jumlah_pinjam }} unit)
                                 </p>
-                                <span class="inline-flex items-center justify-center min-w-[82px] px-2.5 py-1 rounded-md text-[10px] font-bold leading-none shrink-0 shadow-2xs {{ $badgeStatusSolid($pinjam->status) }}">
-                                    {{ $pinjam->status }}
+                                <span class="inline-flex items-center justify-center min-w-[82px] px-2.5 py-1 rounded-md text-[10px] font-bold leading-none shrink-0 shadow-2xs {{ $pinjam->dibatalkanPemohon() ? 'bg-slate-500 text-white' : $badgeStatusSolid($pinjam->status) }}">
+                                    {{ $pinjam->label_status }}
                                 </span>
                             </div>
                             <div class="flex items-center justify-between text-[11px] text-slate-500">
@@ -427,7 +420,7 @@
         const tabs = document.querySelectorAll('#tab-permohonan .tab-pill');
         const rows = document.querySelectorAll('#tabel-permohonan tr[data-kelompok]');
         const kosong = document.getElementById('baris-kosong-filter');
-        const aktif = ['bg-[#0a2647]', 'text-white', 'border-[#0a2647]'];
+        const aktif = ['bg-[#0d5c9f]', 'text-white', 'border-[#0d5c9f]'];
         const pasif = ['bg-white', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-50'];
 
         tabs.forEach(function (tab) {

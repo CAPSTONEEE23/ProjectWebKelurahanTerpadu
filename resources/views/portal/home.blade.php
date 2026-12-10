@@ -13,7 +13,7 @@
                 <div class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent"></div>
                 <div class="absolute inset-0 flex items-center py-8 sm:py-12">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                        <p class="text-[#e2b86b] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
+                        <p class="text-[#fde047] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
                             Pemerintah Kota Tangerang &middot; Kecamatan Batuceper
                         </p>
                         <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white leading-tight max-w-2xl tracking-tight">
@@ -23,7 +23,7 @@
                             Pusat informasi pemerintahan, pelayanan administrasi kependudukan, serta publikasi kegiatan kemasyarakatan di lingkungan Kelurahan Poris Jaya.
                         </p>
                         <div class="mt-6 sm:mt-7 flex flex-wrap gap-3">
-                            <a href="{{ route('layanan.index') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold bg-[#b58942] hover:bg-[#9e7636] text-white rounded-lg transition shadow-xs">
+                            <a href="{{ route('layanan.index') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white rounded-lg transition shadow-xs">
                                 Layanan Administrasi
                             </a>
                             <a href="{{ route('profil') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border border-white/60 text-white hover:bg-white/15 rounded-lg backdrop-blur-xs transition">
@@ -40,7 +40,7 @@
                 <div class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent"></div>
                 <div class="absolute inset-0 flex items-center py-8 sm:py-12">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                        <p class="text-[#e2b86b] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
+                        <p class="text-[#fde047] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
                             Pelayanan Administrasi Masyarakat
                         </p>
                         <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white leading-tight max-w-2xl tracking-tight">
@@ -50,7 +50,7 @@
                             Ketahui persyaratan dokumen administrasi secara lengkap, ajukan permohonan surat secara daring, dan pantau status berkas Anda.
                         </p>
                         <div class="mt-6 sm:mt-7 flex flex-wrap gap-3">
-                            <a href="{{ route('tracking') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold bg-[#b58942] hover:bg-[#9e7636] text-white rounded-lg transition shadow-xs">
+                            <a href="{{ route('tracking') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white rounded-lg transition shadow-xs">
                                 Lacak Status Berkas
                             </a>
                             <a href="{{ route('layanan.index') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border border-white/60 text-white hover:bg-white/15 rounded-lg backdrop-blur-xs transition">
@@ -67,7 +67,7 @@
                 <div class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent"></div>
                 <div class="absolute inset-0 flex items-center py-8 sm:py-12">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                        <p class="text-[#e2b86b] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
+                        <p class="text-[#fde047] text-xs sm:text-sm font-semibold tracking-wider uppercase mb-2">
                             Pembangunan &amp; Kemasyarakatan
                         </p>
                         <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-bold text-white leading-tight max-w-2xl tracking-tight">
@@ -77,7 +77,7 @@
                             Kolaborasi bersama pengurus RT, RW, dan lembaga kemasyarakatan dalam mewujudkan lingkungan Poris Jaya yang tertib, bersih, dan nyaman.
                         </p>
                         <div class="mt-6 sm:mt-7 flex flex-wrap gap-3">
-                            <a href="{{ route('berita') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold bg-[#b58942] hover:bg-[#9e7636] text-white rounded-lg transition shadow-xs">
+                            <a href="{{ route('berita') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white rounded-lg transition shadow-xs">
                                 Berita Kegiatan
                             </a>
                             <a href="{{ route('galeri') }}" class="px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold border border-white/60 text-white hover:bg-white/15 rounded-lg backdrop-blur-xs transition">
@@ -114,8 +114,8 @@
 
             {{-- Sisi Kiri (6 Kolom): Sejarah Poris Jaya dengan Scroll Box Resmi --}}
             <div class="lg:col-span-6 space-y-4">
-                <div class="pb-3 border-b-2 border-[#b58942]">
-                    <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
+                <div class="pb-3 border-b border-slate-200">
+                    <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900">
                         Sejarah Poris Jaya
                     </h2>
                     <p class="text-sm text-slate-500 mt-1 font-normal">
@@ -123,7 +123,7 @@
                     </p>
                 </div>
 
-                <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 max-h-[300px] overflow-y-auto text-left space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 max-h-[300px] overflow-y-auto text-justify space-y-4 text-sm text-slate-600 leading-[1.8]">
                     <p>
                         Kawasan Poris diperkirakan telah berkembang sejak masa kolonial pada abad ke-19 sebagai bagian dari tanah partikelir di wilayah timur Tangerang yang berbatasan langsung dengan Kalideres (Batavia). Nama "Poris" berakar dari toponimi lokal masyarakat setempat yang merujuk pada bentang lahan pertanian, rawa, dan jalur air yang melintasi kawasan Batuceper hingga Cipondoh.
                     </p>
@@ -131,7 +131,7 @@
                         Sebelum berdirinya Kota Otonom Tangerang berdasarkan Undang-Undang Nomor 2 Tahun 1993, wilayah Poris masih merupakan bagian dari Kabupaten Tangerang dengan karakter pedesaan agraris. Seiring pesatnya pertumbuhan penduduk dan pembangunan jaringan transportasi kereta api lintas Tangerang–Duri (Stasiun Poris dan Stasiun Batuceper), kawasan ini tumbuh menjadi simpul permukiman warga yang strategis.
                     </p>
                     <p>
-                        Melalui penataan wilayah administratif di Kecamatan Batuceper, Kelurahan Poris Jaya resmi ditetapkan sebagai kelurahan tersendiri guna mendekatkan pelayanan pemerintahan kepada masyarakat. Kini, Kelurahan Poris Jaya membentang seluas &plusmn; 2,52 km&sup2; dan menaungi {{ $totalRw ?? 8 }} Rukun Warga (RW) serta {{ $totalRt ?? 42 }} Rukun Tetangga (RT).
+                        Melalui penataan wilayah administratif di Kecamatan Batuceper, Kelurahan Poris Jaya resmi ditetapkan sebagai kelurahan tersendiri guna mendekatkan pelayanan pemerintahan kepada masyarakat. Kini, Kelurahan Poris Jaya membentang seluas 102 Ha (&plusmn; 1,02 km&sup2;) dengan penduduk 11.714 jiwa dan menaungi {{ $totalRw ?? 7 }} Rukun Warga (RW) serta {{ $totalRt ?? 30 }} Rukun Tetangga (RT).
                     </p>
                 </div>
 
@@ -145,57 +145,63 @@
                 <div class="bg-white rounded-xl shadow-[0_8px_30px_rgba(15,23,42,0.08)] border border-slate-100 p-5 sm:p-6 flex flex-col items-center">
 
                     {{-- SVG Peta Administratif Kecamatan Batuceper dengan Highlight Kelurahan Poris Jaya --}}
-                    <div class="w-full max-w-[310px] aspect-[400/380] flex items-center justify-center">
-                        <svg viewBox="0 0 400 380" class="w-full h-full" style="font-family: inherit;" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Peta Administratif Kecamatan Batuceper dengan highlight Kelurahan Poris Jaya">
+                    <div class="w-full max-w-[340px] flex items-center justify-center">
+                        <svg viewBox="0 0 400 330" class="w-full h-auto" style="font-family: inherit;" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Peta Administratif Kecamatan Batuceper dengan highlight Kelurahan Poris Jaya">
                             <g style="filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));">
                                 {{-- Batusari (Utara) --}}
-                                <path d="M140 36 L234 32 L246 92 L188 110 L128 94 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                                <text x="188" y="75" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Batusari</text>
+                                <path d="M138 30 L232 26 L244 84 L186 102 L126 86 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                                <text x="184" y="68" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Batusari</text>
 
                                 {{-- Batuceper (Barat Laut) --}}
-                                <path d="M76 100 L128 94 L188 110 L180 170 L102 182 L62 142 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                                <text x="124" y="142" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Batuceper</text>
+                                <path d="M74 92 L126 86 L186 102 L178 160 L100 172 L60 132 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                                <text x="122" y="132" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Batuceper</text>
 
-                                {{-- Batujaya (Tengah) --}}
-                                <path d="M188 110 L246 92 L250 138 L250 188 L180 170 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                                <text x="217" y="144" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Batujaya</text>
+                                {{-- Batujaya (Tengah Utara) --}}
+                                <path d="M186 102 L244 84 L248 128 L248 176 L178 160 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                                <text x="216" y="136" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Batujaya</text>
 
-                                {{-- Kebon Besar (Timur) --}}
-                                <path d="M246 92 L342 82 L356 166 L278 184 L250 188 L250 138 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                                <text x="302" y="138" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Kebon Besar</text>
+                                {{-- Kebon Besar (Utara - Timur Laut) --}}
+                                <path d="M244 84 L326 74 L342 140 L292 172 L248 176 L248 128 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                                <text x="292" y="130" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Kebon Besar</text>
 
-                                {{-- Poris Gaga (Selatan Tengah) --}}
-                                <path d="M180 170 L250 188 L262 270 L190 282 L188 250 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                                <text x="220" y="232" fill="#FFFFFF" font-size="10.5" font-weight="600" text-anchor="middle">Poris Gaga</text>
+                                {{-- Poris Gaga Baru (Barat) --}}
+                                <path d="M100 172 L178 160 L182 240 L118 266 L80 224 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                                <text x="134" y="218" fill="#FFFFFF" font-size="9.5" font-weight="600" text-anchor="middle">Poris Gaga</text>
+                                <text x="134" y="230" fill="#FFFFFF" font-size="9.5" font-weight="600" text-anchor="middle">Baru</text>
 
-                                {{-- Poris Gaga Baru (Tenggara) --}}
-                                <path d="M188 250 L190 282 L262 270 L278 338 L174 348 L130 304 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                                <text x="208" y="314" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Poris Gaga Baru</text>
+                                {{-- Poris Gaga (Timur) --}}
+                                <path d="M266 190 L342 170 L352 234 L296 272 L256 256 Z" fill="#94A3B8" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                                <text x="306" y="224" fill="#FFFFFF" font-size="10" font-weight="600" text-anchor="middle">Poris Gaga</text>
 
-                                {{-- PORIS JAYA (Barat Daya - Highlight Utama Navy, Dirender Terakhir Agar Border Utuh) --}}
-                                <path d="M54 188 L102 182 L180 170 L188 250 L130 304 L45 262 Z" fill="#0a2647" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                                {{-- PORIS JAYA (Tengah Selatan - Highlight Utama Biru Pemerintahan) --}}
+                                <path d="M178 160 L248 176 L266 190 L256 256 L194 282 L182 240 Z" fill="#0d5c9f" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
 
-                                {{-- Penanda Lokasi Gold pada Poris Jaya --}}
-                                <circle cx="118" cy="212" r="11" fill="#e2b86b" fill-opacity="0.18"/>
-                                <path d="M118 201C113.58 201 110 204.58 110 209C110 214.5 118 223 118 223C118 223 126 214.5 126 209C126 204.58 122.42 201 118 201Z" fill="#e2b86b"/>
-                                <circle cx="118" cy="209" r="3" fill="#0a2647"/>
-                                <text x="118" y="246" fill="#e2b86b" font-size="12" font-weight="800" text-anchor="middle">Poris Jaya</text>
+                                {{-- Penanda Lokasi Merah pada Poris Jaya --}}
+                                <circle cx="222" cy="204" r="12" fill="#ffffff" fill-opacity="0.22"/>
+                                <path d="M222 192C217.03 192 213 196.03 213 201C213 207.2 222 216 222 216C222 216 231 207.2 231 201C231 196.03 226.97 192 222 192Z" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+                                <circle cx="222" cy="201" r="3" fill="#ffffff"/>
+                                <text x="222" y="240" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">Poris Jaya</text>
                             </g>
+
+                            {{-- Keterangan Arah Selatan --}}
+                            <text x="222" y="308" fill="#64748b" font-size="10.5" font-weight="500" text-anchor="middle">
+                                &darr; Berbatasan dengan Kecamatan Cipondoh (Selatan)
+                            </text>
                         </svg>
                     </div>
 
                     {{-- Ringkasan Data Administratif di Bawah Peta --}}
                     <div class="w-full pt-4 mt-2 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
                         <div>
-                            <p class="text-sm font-bold text-[#0a2647]">&plusmn; 2,52 km&sup2;</p>
+                            <p class="text-sm font-bold text-slate-900">102 Ha (&plusmn; 1,02 km&sup2;)</p>
                             <p class="text-[11px] text-slate-500">Luas Wilayah</p>
                         </div>
                         <div class="border-x border-slate-100">
-                            <p class="text-sm font-bold text-[#0a2647]">{{ $totalRw ?? 8 }} RW / {{ $totalRt ?? 42 }} RT</p>
+                            <p class="text-sm font-bold text-slate-900">{{ $totalRw ?? 7 }} RW / {{ $totalRt ?? 30 }} RT</p>
                             <p class="text-[11px] text-slate-500">Cakupan Lingkungan</p>
                         </div>
                         <div>
-                            <p class="text-sm font-bold text-[#0a2647]">15122</p>
+                            <p class="text-sm font-bold text-slate-900">{{ $pengaturan->kode_pos ?? '15122' }}</p>
                             <p class="text-[11px] text-slate-500">Kode Pos</p>
                         </div>
                     </div>
@@ -213,12 +219,12 @@
         
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
-                <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">Layanan Kelurahan</h2>
+                <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900">Layanan Kelurahan</h2>
                 <p class="text-sm text-slate-500 mt-1 font-normal">
                     Pilih layanan administrasi kependudukan, surat keterangan, pengaduan warga, dan peminjaman fasilitas Kelurahan Poris Jaya
                 </p>
             </div>
-            <a href="{{ route('layanan.index') }}" class="text-xs sm:text-sm font-semibold text-[#0a2647] hover:text-[#b58942] transition shrink-0">
+            <a href="{{ route('layanan.index') }}" class="text-xs sm:text-sm font-semibold text-[#0d5c9f] hover:underline transition shrink-0">
                 Lihat Katalog Lengkap ({{ $layananList->count() }} Layanan)
             </a>
         </div>
@@ -242,7 +248,7 @@
                         <circle cx="45" cy="35" r="4.5" fill="#FEF2F2"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Domisili
                 </span>
             </a>
@@ -263,7 +269,7 @@
                         <rect x="8" y="52" width="48" height="4" rx="2" fill="#D97706"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Usaha (SKU)
                 </span>
             </a>
@@ -282,7 +288,7 @@
                         <path d="M32 41L35.5 44.5L32 48L28.5 44.5L32 41Z" fill="#FDE047"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Tidak Mampu
                 </span>
             </a>
@@ -298,7 +304,7 @@
                         <path d="M27.2 31.2L30.5 34.5L37.2 27.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Surat Pengantar SKCK
                 </span>
             </a>
@@ -315,7 +321,7 @@
                         <path d="M48 43.2L49.5 46.2L52.8 46.7L50.4 49L51 52.3L48 50.7L45 52.3L45.6 49L43.2 46.7L46.5 46.2L48 43.2Z" fill="#FFFFFF"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Belum Menikah
                 </span>
             </a>
@@ -334,7 +340,7 @@
                         <circle cx="41" cy="44" r="4" fill="#0A2647"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Surat Keterangan Kematian
                 </span>
             </a>
@@ -353,7 +359,7 @@
                         <path d="M33 37L35.8 39.8L41.5 34.2" stroke="#FDE047" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Lacak Status Permohonan
                 </span>
             </a>
@@ -369,7 +375,7 @@
                         <path d="M25.5 30.8L30 35.3L39 26.3" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Verifikasi Dokumen Surat
                 </span>
             </a>
@@ -387,7 +393,7 @@
                         <path d="M57.5 16C62 21 62 35 57.5 40" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Layanan Pengaduan Warga
                 </span>
             </a>
@@ -410,7 +416,7 @@
                         <circle cx="32" cy="15.5" r="2.5" fill="#FEF08A"/>
                     </svg>
                 </div>
-                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0a2647] leading-snug max-w-[155px] transition-colors">
+                <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
                     Peminjaman Sarana &amp; Fasilitas
                 </span>
             </a>
@@ -425,7 +431,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="mb-8">
-            <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
+            <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900">
                 Berita Terbaru
             </h2>
             <p class="text-sm text-slate-500 mt-1 font-normal">
@@ -435,26 +441,26 @@
 
         <div class="relative flex flex-col lg:flex-row items-stretch">
             
-            {{-- Blok Navy Instansi di Sisi Kiri --}}
-            <div class="lg:w-[42%] bg-[#0a2647] rounded-2xl p-8 sm:p-10 lg:pr-24 text-white flex flex-col items-center justify-center text-center min-h-[360px] lg:min-h-[420px] relative z-0">
-                <div class="w-14 h-14 rounded-full bg-white text-[#0a2647] flex items-center justify-center mb-5 shadow-md">
+            {{-- Blok Biru Pemerintahan di Sisi Kiri --}}
+            <div class="lg:w-[42%] bg-gradient-to-br from-[#0b4f8a] via-[#0d5c9f] to-[#1b7ec2] rounded-2xl p-8 sm:p-10 lg:pr-24 text-white flex flex-col items-center justify-center text-center min-h-[360px] lg:min-h-[420px] relative z-0">
+                <div class="w-14 h-14 rounded-full bg-white text-[#0d5c9f] flex items-center justify-center mb-5 shadow-md">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
                     </svg>
                 </div>
-                <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed max-w-xs mb-7 font-normal">
+                <p class="text-sm sm:text-[15px] text-white/90 leading-relaxed max-w-xs mb-7 font-normal">
                     Informasi terkini tentang apa yang terjadi di lingkungan pemerintahan dan masyarakat Kelurahan Poris Jaya
                 </p>
-                <a href="{{ route('berita') }}" class="px-6 py-2.5 rounded-lg border border-white/70 hover:bg-white hover:text-[#0a2647] text-white text-xs font-semibold uppercase tracking-wider transition">
+                <a href="{{ route('berita') }}" class="px-6 py-2.5 rounded-lg border border-white/80 hover:bg-white hover:text-[#0d5c9f] text-white text-xs font-semibold uppercase tracking-wider transition">
                     Indeks Berita Terbaru
                 </a>
             </div>
 
-            {{-- Track Kartu Berita (Overlap ke Atas Blok Navy) --}}
+            {{-- Track Kartu Berita (Overlap ke Atas Blok Biru) --}}
             <div class="lg:w-[68%] lg:-ml-16 mt-6 lg:mt-0 flex items-center relative z-10">
                 
                 {{-- Tombol Geser Kiri --}}
-                <button type="button" id="news-prev" class="hidden sm:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-slate-700 hover:text-[#0a2647] shadow-lg border border-slate-200 items-center justify-center transition cursor-pointer" aria-label="Berita sebelumnya">
+                <button type="button" id="news-prev" class="hidden sm:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-slate-700 hover:text-[#0d5c9f] shadow-lg border border-slate-200 items-center justify-center transition cursor-pointer" aria-label="Berita sebelumnya">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
 
@@ -463,23 +469,22 @@
                     @forelse($beritaTerbaru as $b)
                         @php
                             $imgSrc = $b->gambar
-                                ? (str_starts_with($b->gambar, 'galeri/') ? asset('images/' . $b->gambar) : asset('storage/' . $b->gambar))
+                                ? ((str_starts_with($b->gambar, 'galeri/') || str_starts_with($b->gambar, 'slider/')) ? asset('images/' . $b->gambar) : asset('storage/' . $b->gambar))
                                 : asset('images/galeri/pelayanan.jpg');
                         @endphp
-                        <a href="{{ route('berita.detail', $b->slug) }}" class="min-w-[260px] sm:min-w-[330px] max-w-[330px] rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 flex flex-col bg-[#144272] text-white group shrink-0">
-                            <div class="h-52 bg-slate-200 overflow-hidden relative">
+                        <a href="{{ route('berita.detail', $b->slug) }}" class="min-w-[260px] sm:min-w-[330px] max-w-[330px] rounded-2xl overflow-hidden shadow-[0_8px_28px_rgba(15,23,42,0.10)] hover:shadow-[0_12px_32px_rgba(13,92,159,0.16)] border border-slate-100 transition-all duration-300 flex flex-col bg-white text-slate-900 group shrink-0">
+                            <div class="h-52 bg-slate-100 overflow-hidden relative">
                                 <img src="{{ $imgSrc }}" alt="{{ $b->judul }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             </div>
-                            <div class="p-5 flex-1 flex flex-col justify-between space-y-5 bg-[#144272]">
-                                <h3 class="text-sm sm:text-[15px] font-semibold text-white leading-snug line-clamp-3">
+                            <div class="p-5 flex-1 flex flex-col justify-between space-y-5 bg-white">
+                                <h3 class="text-sm sm:text-[15px] font-semibold text-slate-900 group-hover:text-[#0d5c9f] transition-colors leading-snug line-clamp-3">
                                     {{ $b->judul }}
                                 </h3>
-                                <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3 text-[11px] text-slate-200 font-normal">
-                                    <span class="inline-flex items-center gap-1.5 shrink-0">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#e2b86b]"></span>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 text-[11px] text-slate-500 font-normal">
+                                    <span class="shrink-0">
                                         {{ $b->published_at ? $b->published_at->translatedFormat('d M Y') : '-' }}
                                     </span>
-                                    <span class="px-2 py-0.5 rounded bg-white/10 text-[#e2b86b] font-semibold truncate max-w-[150px]" title="{{ $b->kategori }}">
+                                    <span class="font-semibold text-[#0d5c9f] truncate max-w-[150px]" title="{{ $b->kategori }}">
                                         {{ $b->kategori }}
                                     </span>
                                 </div>
@@ -493,7 +498,7 @@
                 </div>
 
                 {{-- Tombol Geser Kanan --}}
-                <button type="button" id="news-next" class="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-slate-700 hover:text-[#0a2647] shadow-lg border border-slate-200 items-center justify-center transition cursor-pointer" aria-label="Berita berikutnya">
+                <button type="button" id="news-next" class="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-slate-700 hover:text-[#0d5c9f] shadow-lg border border-slate-200 items-center justify-center transition cursor-pointer" aria-label="Berita berikutnya">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
 
@@ -513,10 +518,10 @@
             <div class="lg:col-span-5 space-y-6">
                 <div class="flex items-end justify-between pb-3 border-b border-slate-200">
                     <div>
-                        <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">Pengumuman</h2>
+                        <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900">Pengumuman</h2>
                         <p class="text-sm text-slate-500 mt-1 font-normal">Informasi dan surat edaran resmi kelurahan</p>
                     </div>
-                    <a href="{{ route('pengumuman') }}" class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition shrink-0">
+                    <a href="{{ route('pengumuman') }}" class="text-xs font-semibold text-[#0d5c9f] hover:underline transition shrink-0">
                         Semua Pengumuman
                     </a>
                 </div>
@@ -524,12 +529,12 @@
                 <div class="divide-y divide-slate-100">
                     @forelse($pengumumanTerbaru ?? [] as $p)
                         <a href="{{ route('berita.detail', $p->slug) }}" class="group flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                            <div class="w-12 h-12 rounded-xl bg-[#0a2647] text-white flex flex-col items-center justify-center shrink-0">
-                                <span class="text-sm font-bold leading-none">{{ $p->published_at ? $p->published_at->format('d') : '15' }}</span>
-                                <span class="text-[10px] uppercase font-medium text-[#e2b86b] mt-0.5">{{ $p->published_at ? $p->published_at->translatedFormat('M') : 'Nov' }}</span>
+                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0 group-hover:border-[#0d5c9f]/50 transition-colors">
+                                <span class="text-sm font-bold text-slate-900 leading-none">{{ $p->published_at ? $p->published_at->format('d') : '15' }}</span>
+                                <span class="text-[10px] uppercase font-semibold text-[#0d5c9f] mt-0.5">{{ $p->published_at ? $p->published_at->translatedFormat('M') : 'Nov' }}</span>
                             </div>
                             <div class="space-y-1">
-                                <h3 class="text-sm font-semibold text-slate-900 group-hover:text-[#0a2647] transition-colors leading-snug">
+                                <h3 class="text-sm font-semibold text-slate-900 group-hover:text-[#0d5c9f] transition-colors leading-snug">
                                     {{ $p->judul }}
                                 </h3>
                                 <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed font-normal">
@@ -539,9 +544,9 @@
                         </a>
                     @empty
                         <div class="flex items-start gap-4 py-3.5 first:pt-0">
-                            <div class="w-12 h-12 rounded-xl bg-[#0a2647] text-white flex flex-col items-center justify-center shrink-0">
-                                <span class="text-[10px] font-bold uppercase text-[#e2b86b]">INFO</span>
-                                <span class="text-[10px] text-white/90 mt-0.5">RESMI</span>
+                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0">
+                                <span class="text-[10px] font-bold uppercase text-[#0d5c9f]">INFO</span>
+                                <span class="text-[9px] text-slate-400 mt-0.5">RESMI</span>
                             </div>
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-slate-900 leading-snug">
@@ -554,9 +559,9 @@
                         </div>
 
                         <div class="flex items-start gap-4 py-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-[#144272] text-white flex flex-col items-center justify-center shrink-0">
-                                <span class="text-[10px] font-bold uppercase text-[#e2b86b]">EDARAN</span>
-                                <span class="text-[10px] text-white/90 mt-0.5">WARGA</span>
+                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0">
+                                <span class="text-[10px] font-bold uppercase text-[#0d5c9f]">EDARAN</span>
+                                <span class="text-[9px] text-slate-400 mt-0.5">WARGA</span>
                             </div>
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-slate-900 leading-snug">
@@ -569,9 +574,9 @@
                         </div>
 
                         <div class="flex items-start gap-4 py-3.5 last:pb-0">
-                            <div class="w-12 h-12 rounded-xl bg-[#b58942] text-white flex flex-col items-center justify-center shrink-0">
-                                <span class="text-[10px] font-bold uppercase">AGENDA</span>
-                                <span class="text-[10px] text-white/90 mt-0.5">RUTIN</span>
+                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0">
+                                <span class="text-[10px] font-bold uppercase text-[#0d5c9f]">AGENDA</span>
+                                <span class="text-[9px] text-slate-400 mt-0.5">RUTIN</span>
                             </div>
                             <div class="space-y-1">
                                 <h3 class="text-sm font-semibold text-slate-900 leading-snug">
@@ -590,10 +595,10 @@
             <div class="lg:col-span-7 space-y-6">
                 <div class="flex items-end justify-between pb-3 border-b border-slate-200">
                     <div>
-                        <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">Galeri Kegiatan</h2>
+                        <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900">Galeri Kegiatan</h2>
                         <p class="text-sm text-slate-500 mt-1 font-normal">Dokumentasi kegiatan pemerintahan dan masyarakat Poris Jaya</p>
                     </div>
-                    <a href="{{ route('galeri') }}" class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition shrink-0">
+                    <a href="{{ route('galeri') }}" class="text-xs font-semibold text-[#0d5c9f] hover:underline transition shrink-0">
                         Lihat Semua Galeri
                     </a>
                 </div>
@@ -604,7 +609,7 @@
                         <img src="{{ asset('images/galeri/pelayanan.jpg') }}" alt="Pelayanan Administrasi Terpadu" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                         <div class="absolute bottom-0 left-0 right-0 p-5 text-white">
-                            <span class="px-2.5 py-0.5 rounded bg-[#b58942] text-white text-[10px] font-semibold uppercase tracking-wider">Pelayanan Publik</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#0d5c9f] text-white text-[10px] font-semibold uppercase tracking-wider">Pelayanan Publik</span>
                             <h3 class="text-base font-bold mt-2">Pelayanan Administrasi Terpadu Kelurahan</h3>
                             <p class="text-xs text-white/80 mt-0.5 font-normal">Petugas loket melayani pengurusan surat keterangan masyarakat</p>
                         </div>
@@ -616,7 +621,7 @@
                             <img src="{{ asset('images/galeri/kerja-bakti.jpg') }}" alt="Kerja Bakti Warga" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
                             <div class="absolute bottom-0 left-0 right-0 p-4 text-white">
-                                <span class="text-[10px] font-semibold text-[#e2b86b] uppercase">Kewilayahan</span>
+                                <span class="text-[10px] font-semibold text-[#fde047] uppercase">Kewilayahan</span>
                                 <h3 class="text-xs sm:text-sm font-semibold leading-snug">Kerja Bakti Gotong Royong Lingkungan</h3>
                             </div>
                         </a>
@@ -625,7 +630,7 @@
                             <img src="{{ asset('images/galeri/sosialisasi.jpg') }}" alt="Sosialisasi Program" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
                             <div class="absolute bottom-0 left-0 right-0 p-4 text-white">
-                                <span class="text-[10px] font-semibold text-[#e2b86b] uppercase">Kemasyarakatan</span>
+                                <span class="text-[10px] font-semibold text-[#fde047] uppercase">Kemasyarakatan</span>
                                 <h3 class="text-xs sm:text-sm font-semibold leading-snug">Sosialisasi &amp; Musyawarah Warga</h3>
                             </div>
                         </a>

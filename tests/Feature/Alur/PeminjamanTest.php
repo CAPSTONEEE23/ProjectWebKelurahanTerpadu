@@ -176,4 +176,45 @@ class PeminjamanTest extends TestCase
 
         $this->assertSame('Sedang Dipinjam', $p->fresh()->status);
     }
+
+    public function test_pengajuan_tanpa_unggah_surat_berhasil_dan_surat_otomatis_dapat_diakses_warga_dan_petugas(): void
+    {
+        $warga = $this->buatWarga();
+        $wargaLain = $this->buatWarga();
+        $petugas = $this->buatUser('petugas');
+        $b = $this->barang(5);
+
+        $this->actingAs($warga)->post(route('warga.peminjaman.store'), [
+            'barang_inventaris_id' => $b->id,
+            'jumlah_pinjam' => 2,
+            'tanggal_mulai' => now()->addDays(2)->toDateString(),
+            'tanggal_selesai_rencana' => now()->addDays(3)->toDateString(),
+            'tujuan_peminjaman' => 'Pengajian rutin ibu-ibu RT 004 RW 005.',
+        ])->assertSessionHasNoErrors()->assertSessionMissing('error');
+
+        $p = PeminjamanInventaris::firstOrFail();
+        $this->assertNull($p->surat_permohonan);
+
+        // Warga pemohon dapat melihat Surat Permohonan hasil generate otomatis
+        $this->actingAs($warga)
+            ->withoutVite()
+            ->get(route('warga.peminjaman.surat-permohonan', $p->nomor_peminjaman))
+            ->assertOk()
+            ->assertSee('Surat Permohonan Peminjaman Fasilitas')
+            ->assertSee($p->nomor_peminjaman)
+            ->assertSee('Pengajian rutin ibu-ibu RT 004 RW 005.');
+
+        // Warga lain tidak boleh mengakses surat permohonan milik orang lain
+        $this->actingAs($wargaLain)
+            ->get(route('warga.peminjaman.surat-permohonan', $p->nomor_peminjaman))
+            ->assertNotFound();
+
+        // Petugas/operator dapat melihat Surat Permohonan otomatis untuk audit berkas & arsip
+        $this->actingAs($petugas)
+            ->withoutVite()
+            ->get(route('petugas.peminjaman.surat-permohonan', $p->nomor_peminjaman))
+            ->assertOk()
+            ->assertSee('Surat Permohonan Peminjaman Fasilitas')
+            ->assertSee($warga->name);
+    }
 }

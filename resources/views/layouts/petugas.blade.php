@@ -279,7 +279,7 @@
                 {{-- Tombol Drawer Mobile --}}
                 <button id="open-sidebar-btn"
                         type="button"
-                        class="lg:hidden p-2 text-slate-600 hover:text-[#0a2647] hover:bg-slate-100 rounded-xl transition cursor-pointer shrink-0"
+                        class="lg:hidden p-2 text-slate-600 hover:text-[#0d5c9f] hover:bg-slate-100 rounded-xl transition cursor-pointer shrink-0"
                         aria-label="Buka menu navigasi">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -289,7 +289,7 @@
                 {{-- Tombol Collapse Sidebar Desktop --}}
                 <button id="toggle-collapse-btn"
                         type="button"
-                        class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:text-[#0a2647] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                        class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:text-[#0d5c9f] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                         title="Ciutkan / Lebarkan Sidebar"
                         aria-label="Ciutkan atau lebarkan sidebar">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -301,7 +301,7 @@
 
                 {{-- Judul Halaman Dinamis --}}
                 <div class="min-w-0">
-                    <h2 class="text-sm sm:text-[15px] font-extrabold text-[#0a2647] tracking-tight truncate">
+                    <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 truncate">
                         {{ $title ?? 'Dashboard' }}
                     </h2>
                 </div>

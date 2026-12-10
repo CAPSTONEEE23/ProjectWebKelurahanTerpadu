@@ -1,158 +1,147 @@
-@extends('layouts.guest', ['title' => 'Verifikasi Dokumen Surat — Kelurahan Poris Jaya'])
+@extends('layouts.guest', ['title' => 'Verifikasi Dokumen Surat'])
 
 @section('content')
 
-{{-- Page Header --}}
-<div class="bg-[#0a2647] border-b border-[#144272]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
-            <a href="{{ route('home') }}" class="hover:text-white transition">Beranda</a>
-            <span class="text-slate-500">/</span>
-            <span class="text-white font-medium">Verifikasi Dokumen Surat</span>
-        </nav>
-        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Verifikasi Keaslian Dokumen Surat</h1>
-        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-            Pemeriksaan keabsahan surat keterangan resmi yang diterbitkan oleh Kelurahan Poris Jaya menggunakan Kode Verifikasi QR Code atau Nomor Register Surat.
-        </p>
-    </div>
-</div>
+<x-portal-header
+    title="Verifikasi Keaslian Dokumen Surat"
+    subtitle="Periksa keabsahan surat keterangan resmi Kelurahan Poris Jaya menggunakan Kode Verifikasi QR Code atau Nomor Register Surat."
+    :breadcrumb="[
+        ['label' => 'Layanan', 'url' => route('layanan.index')],
+        ['label' => 'Verifikasi Dokumen Surat'],
+    ]"
+/>
 
-<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+{{-- Panel Form & Hasil Verifikasi (Gaya PPID Kota Tangerang di Atas Putih Murni) --}}
+<section class="bg-white pt-8 pb-16 sm:pb-24">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
 
-    {{-- Form Input Kode Verifikasi --}}
-    <div class="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 space-y-4">
-        <div class="space-y-1">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Periksa Keabsahan Dokumen</h2>
-            <p class="text-xs text-slate-500">
-                Masukkan Kode Verifikasi yang tertera di bawah QR Code surat atau Nomor Surat Resmi.
-            </p>
+        {{-- Panel Input Terpusat --}}
+        <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgba(15,23,42,0.08)] border border-slate-100 p-6 sm:p-8">
+            <form action="{{ route('verifikasi.surat') }}" method="GET" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label for="kode_verifikasi" class="block text-xs sm:text-sm font-semibold text-slate-800">
+                        Kode Verifikasi atau Nomor Register Surat <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           id="kode_verifikasi"
+                           name="kode"
+                           value="{{ $kodeInput }}"
+                           placeholder="Masukkan kode di bawah QR Code atau nomor surat resmi..."
+                           required
+                           class="w-full px-4 py-3 bg-white border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl text-sm font-mono focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15 focus:outline-hidden transition">
+                    <p class="text-xs text-slate-500">
+                        Pindai QR Code pada lembar surat untuk menampilkan nama pemohon secara lengkap.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                    <button type="submit"
+                            class="px-8 py-2.5 bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-semibold rounded-full text-sm transition-colors cursor-pointer">
+                        Verifikasi Surat
+                    </button>
+                    @if(!empty($kodeInput))
+                        <a href="{{ route('verifikasi.surat') }}"
+                           class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-medium rounded-full text-sm transition-colors">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </form>
         </div>
 
-        <form action="{{ route('verifikasi.surat') }}" method="GET" class="flex flex-col sm:flex-row gap-2.5">
-            <input type="text"
-                   name="kode"
-                   value="{{ $kodeInput }}"
-                   placeholder="Ketik Kode Verifikasi atau Nomor Surat..."
-                   required
-                   class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg text-xs sm:text-sm font-mono focus:bg-white focus:border-slate-400 focus:outline-hidden">
-            <button type="submit"
-                    class="px-6 py-2.5 bg-[#0a2647] hover:bg-[#144272] text-white font-semibold rounded-lg text-xs sm:text-sm transition cursor-pointer shrink-0">
-                Verifikasi Surat
-            </button>
-        </form>
-    </div>
+        {{-- Hasil Verifikasi --}}
+        @if(!empty($kodeInput))
+            <div class="mt-6">
+                @if($arsip && $arsip->permohonan)
+                    @php($permohonan = $arsip->permohonan)
 
-    {{-- Hasil Verifikasi --}}
-    @if(!empty($kodeInput))
-        @if($arsip && $arsip->permohonan)
-            @php
-                $permohonan = $arsip->permohonan;
-                $pemohon = $permohonan->pemohon;
-                $nik = $pemohon->nik ?? '';
-                $maskedNik = strlen($nik) >= 16
-                    ? substr($nik, 0, 6) . '********' . substr($nik, -2)
-                    : ($nik ?: '-');
-            @endphp
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-[0_6px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+                        {{-- Banner Status Sah --}}
+                        <div class="bg-emerald-700 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                </span>
+                                <div>
+                                    <p class="text-[11px] text-emerald-100">Buku Register Surat Keluar Kelurahan</p>
+                                    <h2 class="text-sm sm:text-base font-bold">Dokumen Surat Terdaftar dan Sah</h2>
+                                </div>
+                            </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                {{-- Header Sah --}}
-                <div class="bg-emerald-700 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="text-[11px] font-medium text-emerald-100 block">Buku Register Surat Keluar Kelurahan</span>
-                        <h3 class="text-base font-bold">Dokumen Surat Terdaftar dan Sah</h3>
-                    </div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-md bg-white text-emerald-900 font-mono font-semibold text-xs self-start sm:self-center">
-                        Kode: {{ $arsip->kode_verifikasi }}
-                    </span>
-                </div>
-
-                {{-- Rincian Dokumen --}}
-                <div class="p-6 sm:p-8 space-y-6">
-                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
-                        Dokumen surat keterangan di bawah ini tercatat resmi pada Buku Register Arsip Surat Keluar <strong>{{ $pengaturan->nama_kelurahan ?? 'Kelurahan Poris Jaya' }}</strong>, {{ $pengaturan->kecamatan ?? 'Kecamatan Batuceper' }}, {{ $pengaturan->kota ?? 'Kota Tangerang' }}.
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">Jenis Dokumen Surat</span>
-                            <p class="text-sm font-bold text-slate-900">{{ $permohonan->jenisLayanan->nama_layanan ?? '-' }}</p>
+                            @if($lewatKode)
+                                <span class="inline-flex items-center px-3 py-1 rounded-md bg-white text-emerald-900 font-mono font-semibold text-xs self-start sm:self-center">
+                                    Kode: {{ $arsip->kode_verifikasi }}
+                                </span>
+                            @endif
                         </div>
 
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">Nomor Register Surat Resmi</span>
-                            <p class="text-sm font-mono font-bold text-slate-900">{{ $arsip->nomor_surat_resmi }}</p>
-                        </div>
-
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">Nama Warga Pemohon</span>
-                            <p class="text-sm font-semibold text-slate-900">{{ $pemohon->name ?? '-' }}</p>
-                        </div>
-
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">NIK Kependudukan</span>
-                            <p class="text-sm font-mono font-semibold text-slate-800">{{ $maskedNik }}</p>
-                        </div>
-
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">Wilayah Domisili</span>
-                            <p class="font-semibold text-slate-800">
-                                RT {{ str_pad($pemohon->rt ?? '001', 3, '0', STR_PAD_LEFT) }} / RW {{ str_pad($pemohon->rw ?? '001', 3, '0', STR_PAD_LEFT) }}, Kel. Poris Jaya
+                        <div class="p-6 sm:p-8 space-y-6">
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Dokumen surat keterangan di bawah ini tercatat resmi pada Buku Register Arsip Surat Keluar
+                                <strong class="text-slate-900 font-semibold">{{ $pengaturan->nama_kelurahan ?? 'Kelurahan Poris Jaya' }}</strong>,
+                                {{ $pengaturan->kecamatan ?? 'Kecamatan Batuceper' }}, {{ $pengaturan->kota ?? 'Kota Tangerang' }}.
                             </p>
-                        </div>
 
-                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">Nomor Tiket Pelayanan</span>
-                            <p class="font-mono font-semibold text-slate-800">{{ $permohonan->nomor_tiket }}</p>
-                        </div>
+                            <dl class="divide-y divide-slate-100 border-t border-b border-slate-200 text-xs sm:text-sm">
+                                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                    <dt class="sm:col-span-4 text-slate-500">Jenis Dokumen</dt>
+                                    <dd class="sm:col-span-8 font-bold text-[#0d5c9f]">{{ $permohonan->jenisLayanan->nama_layanan ?? '-' }}</dd>
+                                </div>
+                                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                    <dt class="sm:col-span-4 text-slate-500">Nomor Register Surat</dt>
+                                    <dd class="sm:col-span-8 font-mono font-semibold text-slate-900">{{ $arsip->nomor_surat_resmi }}</dd>
+                                </div>
+                                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                                    <dt class="sm:col-span-4 text-slate-500">Nama Pemohon</dt>
+                                    <dd class="sm:col-span-8 space-y-1">
+                                        <span class="block font-semibold text-slate-900">{{ $namaPemohon ?? '-' }}</span>
+                                        @unless($lewatKode)
+                                            <span class="block text-xs text-slate-500 leading-relaxed">
+                                                Nama disamarkan demi privasi. Pindai QR Code atau masukkan Kode Verifikasi pada surat untuk mencocokkan nama lengkap.
+                                            </span>
+                                        @endunless
+                                    </dd>
+                                </div>
+                            </dl>
 
-                        <div class="md:col-span-2 p-4 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                            <span class="text-slate-500 block">Keperluan Penerbitan Surat</span>
-                            <p class="font-medium text-slate-800 leading-relaxed">{{ $permohonan->catatan_pemohon }}</p>
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-semibold text-[#0d5c9f]">Informasi Pengesahan</h3>
+                                <dl class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
+                                    <div class="py-2.5 sm:py-0 sm:pr-4">
+                                        <dt class="text-slate-400">Disahkan Oleh</dt>
+                                        <dd class="font-semibold text-slate-900 mt-0.5">{{ $arsip->pejabat_penandatangan }}</dd>
+                                        <dd class="text-slate-500">{{ $arsip->jabatan_penandatangan }}</dd>
+                                    </div>
+                                    <div class="py-2.5 sm:py-0 sm:px-4">
+                                        <dt class="text-slate-400">Tanggal Terbit</dt>
+                                        <dd class="font-semibold text-slate-900 mt-0.5">{{ $arsip->tanggal_terbit->translatedFormat('l, d F Y') }}</dd>
+                                    </div>
+                                    <div class="py-2.5 sm:py-0 sm:pl-4">
+                                        <dt class="text-slate-400">Unit Pelayanan</dt>
+                                        <dd class="font-semibold text-slate-900 mt-0.5">Loket {{ $pengaturan->nama_kelurahan ?? 'Kelurahan Poris Jaya' }}</dd>
+                                    </div>
+                                </dl>
+                            </div>
                         </div>
                     </div>
-
-                    {{-- Detail Pengesahan Pejabat --}}
-                    <div class="pt-4 border-t border-slate-200">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
-                            Informasi Pengesahan
-                        </h4>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                                <span class="text-slate-500 block">Disahkan Oleh</span>
-                                <p class="font-semibold text-slate-900 mt-0.5">{{ $arsip->pejabat_penandatangan }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $arsip->jabatan_penandatangan }}</p>
-                            </div>
-
-                            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                                <span class="text-slate-500 block">Tanggal Terbit</span>
-                                <p class="font-semibold text-slate-900 mt-0.5">{{ $arsip->tanggal_terbit->translatedFormat('l, d F Y') }}</p>
-                            </div>
-
-                            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                                <span class="text-slate-500 block">Unit Pelayanan</span>
-                                <p class="font-semibold text-slate-900 mt-0.5">Loket Pelayanan Kelurahan Poris Jaya</p>
-                            </div>
+                @else
+                    {{-- Tidak Ditemukan --}}
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-[0_6px_24px_rgba(15,23,42,0.06)] p-8 text-center space-y-3">
+                        <h2 class="text-base font-bold text-[#0d5c9f]">Data Dokumen Tidak Ditemukan</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                            Kode atau nomor <strong class="font-mono text-slate-800">"{{ $kodeInput }}"</strong> tidak ditemukan dalam Buku Register Arsip Surat Keluar Kelurahan Poris Jaya. Gunakan Kode Verifikasi atau Nomor Surat Resmi; nomor tiket permohonan diperiksa di halaman pelacakan.
+                        </p>
+                        <div class="pt-1">
+                            <a href="{{ route('tracking', ['nomor_tiket' => $kodeInput]) }}"
+                               class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-semibold text-xs transition-colors">
+                                Periksa di Halaman Pelacakan Berkas
+                            </a>
                         </div>
                     </div>
-                </div>
-            </div>
-        @else
-            {{-- Jika Kode Tidak Ditemukan --}}
-            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-3">
-                <h3 class="text-base font-bold text-slate-900">Data Dokumen Tidak Ditemukan</h3>
-                <p class="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">
-                    Kode atau nomor <strong>"{{ $kodeInput }}"</strong> tidak ditemukan dalam Buku Register Arsip Surat Keluar Kelurahan Poris Jaya, atau berkas permohonan masih dalam proses pengerjaan.
-                </p>
-                <div class="pt-1">
-                    <a href="{{ route('tracking', ['nomor_tiket' => $kodeInput]) }}"
-                       class="inline-block px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
-                        Periksa di Halaman Pelacakan Berkas
-                    </a>
-                </div>
+                @endif
             </div>
         @endif
-    @endif
 
+    </div>
 </section>
 @endsection

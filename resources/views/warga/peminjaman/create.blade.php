@@ -9,13 +9,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('warga.peminjaman.index') }}" class="hover:text-[#0a2647] transition-colors">Peminjaman Fasilitas</a>
+                <a href="{{ route('warga.peminjaman.index') }}" class="hover:text-[#0d5c9f] transition-colors">Peminjaman Fasilitas</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Formulir</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Formulir Peminjaman Fasilitas</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Formulir Peminjaman Fasilitas</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Lengkapi permohonan peminjaman sarana kelurahan di bawah ini. Kolom bertanda <span class="text-rose-600 font-bold">*</span> wajib diisi.
             </p>
@@ -43,12 +43,12 @@
 
         {{-- ========== 1. KETENTUAN PEMINJAMAN ========== --}}
         <section class="space-y-3">
-            <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Ketentuan Peminjaman</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Ketentuan Peminjaman</h2>
             <div class="rounded-xl bg-[#fff3cd] border border-[#f0d37b] p-4 sm:p-5 text-xs sm:text-[13px] text-slate-900 leading-relaxed">
                 <ol class="list-decimal list-inside space-y-1">
                     <li>Sarana dan prasarana kelurahan diperuntukkan bagi kegiatan sosial kemasyarakatan warga dan bersifat <strong>non-komersial</strong>.</li>
-                    <li>Peminjam bertanggung jawab menjaga kebersihan, kelengkapan, dan keutuhan barang selama masa peminjaman.</li>
-                    <li>Pengambilan dan pengembalian dilakukan di <strong>Kantor Kelurahan Poris Jaya</strong> sesuai jadwal yang disetujui petugas.</li>
+                    <li>Peminjam bertanggung jawab menjaga kebersihan, kelengkapan, dan keutuhan fasilitas selama masa pemakaian.</li>
+                    <li>Penggunaan, pengambilan, dan pengembalian fasilitas dilakukan di <strong>Kantor Kelurahan Poris Jaya</strong> sesuai jadwal yang disetujui petugas.</li>
                 </ol>
             </div>
         </section>
@@ -57,11 +57,11 @@
         <section class="space-y-4 pt-6 border-t border-slate-200">
             <div class="flex items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Data Peminjam</h2>
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Data Peminjam</h2>
                     <p class="text-[11px] text-slate-500 mt-0.5">Terisi otomatis dari profil akun Anda.</p>
                 </div>
                 <a href="{{ route('profile') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] hover:underline transition-colors shrink-0">
+                   class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] hover:underline transition-colors shrink-0">
                     Perbarui Profil
                 </a>
             </div>
@@ -69,8 +69,8 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-800 mb-1.5">Nomor Induk Kependudukan (NIK) <span class="text-rose-600">*</span></label>
-                    <input type="text" value="{{ $user->masked_nik }}" disabled
-                           class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-mono font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed select-none focus:outline-none">
+                    <input type="text" value="{{ $user->nik }}" disabled
+                           class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 disabled:opacity-100 cursor-not-allowed select-none focus:outline-none">
                 </div>
 
                 <div>
@@ -96,9 +96,9 @@
         {{-- ========== 3. FASILITAS & JADWAL PEMINJAMAN ========== --}}
         <section class="space-y-5 pt-6 border-t border-slate-200">
             <div class="flex items-center justify-between gap-3">
-                <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Fasilitas &amp; Jadwal Peminjaman</h2>
+                <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Fasilitas &amp; Jadwal Peminjaman</h2>
                 <a href="{{ route('warga.peminjaman.katalog') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] hover:underline transition-colors shrink-0">
+                   class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] hover:underline transition-colors shrink-0">
                     Lihat Katalog Lengkap
                 </a>
             </div>
@@ -111,7 +111,7 @@
                 <div class="relative">
                     <select id="barang_inventaris_id" name="barang_inventaris_id" required
                             onchange="updateFacilityAndAvailability()"
-                            class="w-full appearance-none px-3.5 pr-9 py-2.5 rounded-lg border @error('barang_inventaris_id') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                            class="w-full appearance-none px-3.5 pr-9 py-2.5 rounded-lg border @error('barang_inventaris_id') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition cursor-pointer">
                         <option value="">Pilih Fasilitas</option>
                         @foreach($barangList as $b)
                             <option value="{{ $b->id }}"
@@ -148,7 +148,7 @@
                     </div>
                     <div>
                         <span class="text-slate-500 block text-[11px]">Stok Tersedia</span>
-                        <span class="font-bold text-emerald-700 mt-0.5 block" id="previewStok">-</span>
+                        <span class="font-semibold text-slate-900 mt-0.5 block" id="previewStok">-</span>
                     </div>
                     <div>
                         <span class="text-slate-500 block text-[11px]">Lokasi Fasilitas</span>
@@ -171,7 +171,7 @@
                        min="1" required
                        oninput="updateFacilityAndAvailability()"
                        placeholder="Masukkan jumlah unit yang dibutuhkan"
-                       class="w-full px-3.5 py-2.5 rounded-lg border @error('jumlah_pinjam') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                       class="w-full px-3.5 py-2.5 rounded-lg border @error('jumlah_pinjam') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                 <p class="text-[11px] text-slate-500" id="jumlahHint">Jumlah unit tidak boleh melebihi sisa stok yang tersedia.</p>
                 @error('jumlah_pinjam')
                     <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
@@ -188,7 +188,7 @@
                            value="{{ old('tanggal_mulai', date('Y-m-d')) }}"
                            min="{{ date('Y-m-d') }}" required
                            onchange="updateFacilityAndAvailability()"
-                           class="w-full px-3.5 py-2.5 rounded-lg border @error('tanggal_mulai') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full px-3.5 py-2.5 rounded-lg border @error('tanggal_mulai') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     @error('tanggal_mulai')
                         <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                     @enderror
@@ -196,13 +196,13 @@
 
                 <div class="space-y-1.5">
                     <label for="tanggal_selesai_rencana" class="block text-xs font-bold text-slate-800">
-                        Tanggal Rencana Pengembalian <span class="text-rose-600">*</span>
+                        Tanggal Selesai Peminjaman <span class="text-rose-600">*</span>
                     </label>
                     <input type="date" id="tanggal_selesai_rencana" name="tanggal_selesai_rencana"
                            value="{{ old('tanggal_selesai_rencana', date('Y-m-d')) }}"
                            min="{{ date('Y-m-d') }}" required
                            onchange="updateFacilityAndAvailability()"
-                           class="w-full px-3.5 py-2.5 rounded-lg border @error('tanggal_selesai_rencana') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full px-3.5 py-2.5 rounded-lg border @error('tanggal_selesai_rencana') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     @error('tanggal_selesai_rencana')
                         <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                     @enderror
@@ -224,7 +224,7 @@
                 </label>
                 <textarea id="tujuan_peminjaman" name="tujuan_peminjaman" rows="4" required
                           placeholder="Jelaskan nama kegiatan, lokasi penggunaan, serta penanggung jawab lapangan (contoh: Kegiatan Posyandu RW 005 di Balai Warga RT 004)..."
-                          class="w-full px-3.5 py-2.5 rounded-lg border @error('tujuan_peminjaman') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] leading-relaxed transition">{{ old('tujuan_peminjaman') }}</textarea>
+                          class="w-full px-3.5 py-2.5 rounded-lg border @error('tujuan_peminjaman') border-rose-500 @else border-slate-300 @enderror bg-white text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] leading-relaxed transition">{{ old('tujuan_peminjaman') }}</textarea>
                 <p class="text-[11px] text-slate-500">Minimal 10 karakter. Sertakan lokasi pemakaian agar mudah diverifikasi petugas.</p>
                 @error('tujuan_peminjaman')
                     <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
@@ -232,17 +232,24 @@
             </div>
         </section>
 
-        {{-- ========== 4. UNGGAH SURAT PERMOHONAN PEMINJAMAN ========== --}}
+        {{-- ========== 4. SURAT PERMOHONAN OTOMATIS & DOKUMEN PENDUKUNG (OPSIONAL) ========== --}}
         <section class="space-y-4 pt-6 border-t border-slate-200">
-            <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Unggah Surat Permohonan</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Surat Permohonan &amp; Dokumen Pendukung</h2>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-0.5">
+                <p class="font-bold text-slate-900">Surat Permohonan Dibuat Otomatis oleh Sistem</p>
+                <p class="text-slate-600">
+                    Anda tidak perlu mengetik surat permohonan secara manual. Sistem otomatis menerbitkan <strong class="text-slate-800">Surat Permohonan Peminjaman Fasilitas</strong> resmi berdasarkan data formulir di atas untuk keperluan arsip petugas kelurahan.
+                </p>
+            </div>
 
             <div class="space-y-2.5 @error('surat_permohonan') p-3 rounded-xl bg-rose-50 border border-rose-300 @enderror">
                 <label for="surat_permohonan" class="block text-xs sm:text-[13px] font-bold text-slate-900">
-                    Surat Permohonan Peminjaman / Pengantar RT/RW <span class="text-rose-600">*</span>
+                    Dokumen Pendukung Tambahan <span class="font-normal text-slate-500">(Opsional)</span>
                 </label>
 
                 <div class="flex items-center gap-3.5">
-                    <div id="icon-surat_permohonan" class="w-12 h-14 shrink-0 text-[#0a2647] transition-colors">
+                    <div id="icon-surat_permohonan" class="w-12 h-14 shrink-0 text-slate-900 transition-colors">
                         <svg class="w-full h-full" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <path d="M12 2H40C43.3137 2 46 4.68629 46 8V48C46 51.3137 43.3137 54 40 54H8C4.68629 54 2 51.3137 2 48V14L12 2Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
                             <path d="M2 14L12 2H40C43.3137 2 46 4.68629 46 8V20H2V14Z" fill="currentColor"/>
@@ -260,22 +267,22 @@
                             <span class="font-normal text-slate-500">Maks. 3 MB (PDF, JPG, PNG)</span>
                         </p>
 
-                        <label class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg bg-white border @error('surat_permohonan') border-rose-400 @else border-slate-300 hover:border-[#0a2647]/60 @enderror transition-colors cursor-pointer">
-                            <span class="px-3 py-1 rounded bg-slate-200 hover:bg-[#0a2647] hover:text-white text-slate-800 text-xs font-semibold transition-colors shrink-0">
+                        <label class="relative flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg bg-white border @error('surat_permohonan') border-rose-400 @else border-slate-300 hover:border-[#0d5c9f]/60 @enderror transition-colors cursor-pointer">
+                            <span class="px-3 py-1 rounded bg-slate-200 hover:bg-[#0d5c9f] hover:text-white text-slate-800 text-xs font-semibold transition-colors shrink-0">
                                 Pilih Berkas
                             </span>
                             <span id="label-surat_permohonan" class="text-xs text-slate-500 truncate">
-                                Belum ada berkas dipilih
+                                Tidak wajib — unggah jika ada lampiran pendukung
                             </span>
                             <input type="file" name="surat_permohonan" id="surat_permohonan"
-                                   accept=".pdf,.jpg,.jpeg,.png" required
-                                   class="hidden">
+                                   accept=".pdf,.jpg,.jpeg,.png"
+                                   class="sr-only">
                         </label>
                     </div>
                 </div>
 
                 <p class="text-[11px] text-slate-500 pl-[62px]">
-                    Lampirkan surat permohonan peminjaman atau surat pengantar dari RT/RW setempat yang terbaca jelas.
+                    Boleh dikosongkan. Lampirkan hanya jika kegiatan Anda memiliki proposal acara, undangan, atau surat pengantar tambahan dari RT/RW.
                 </p>
                 @error('surat_permohonan')
                     <p class="text-rose-600 text-[11px] font-semibold pl-[62px]">{{ $message }}</p>
@@ -286,7 +293,7 @@
         {{-- ========== 5. PERNYATAAN & TOMBOL AKSI ========== --}}
         <section class="pt-6 border-t border-slate-200 space-y-5">
             <label class="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" required class="w-4 h-4 rounded border-slate-300 text-[#0a2647] focus:ring-[#0a2647] mt-0.5 shrink-0">
+                <input type="checkbox" required class="w-4 h-4 rounded border-slate-300 accent-[#0d5c9f] focus:ring-[#0d5c9f] mt-0.5 shrink-0">
                 <span class="text-xs text-slate-700 leading-relaxed">
                     Saya telah memeriksa ketersediaan jadwal serta menyetujui ketentuan tanggung jawab peminjaman fasilitas Kelurahan Poris Jaya. <span class="text-rose-600 font-bold">*</span>
                 </span>
@@ -296,7 +303,7 @@
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <a href="{{ route('warga.peminjaman.index') }}"
                        class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 text-center transition-colors">
-                        Batal
+                        Kembali
                     </a>
                     <button type="button" id="btn-reset-form"
                             class="flex-1 sm:flex-none px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 text-center transition-colors cursor-pointer">
@@ -305,7 +312,7 @@
                 </div>
 
                 <button type="submit"
-                        class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
+                        class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
                     Kirim Pengajuan
                 </button>
             </div>
@@ -341,7 +348,7 @@
                 durasiLabel.innerText = diffDays + ' Hari';
                 validDates = true;
             } else {
-                durasiLabel.innerText = 'Tanggal pengembalian harus sama atau setelah tanggal mulai';
+                durasiLabel.innerText = 'Tanggal selesai harus sama atau setelah tanggal mulai';
             }
         }
 
@@ -372,7 +379,7 @@
         schedulesList.innerHTML = '';
         if (jadwalBarang.length === 0) {
             const p = document.createElement('p');
-            p.className = 'text-emerald-700 font-semibold';
+            p.className = 'text-slate-600';
             p.textContent = 'Belum ada jadwal peminjaman mendatang pada fasilitas ini.';
             schedulesList.appendChild(p);
         } else {
@@ -399,22 +406,34 @@
             });
         }
 
-        const sisaPadaTanggal = Math.max(0, Math.min(stokSistem, totalUnit - bookedInRange));
+        const sisaPadaTanggal = Math.max(0, totalUnit - bookedInRange);
         jumlahInput.setAttribute('max', Math.max(1, sisaPadaTanggal));
-        jumlahHint.innerText = 'Maksimal unit yang dapat diajukan pada jadwal terpilih: ' + sisaPadaTanggal + ' unit.';
+
+        if (totalUnit <= 1) {
+            jumlahInput.value = '1';
+            jumlahInput.readOnly = true;
+            jumlahInput.classList.remove('bg-white');
+            jumlahInput.classList.add('bg-slate-50', 'cursor-not-allowed');
+            jumlahHint.innerText = 'Fasilitas berkapasitas 1 unit (otomatis terisi 1).';
+        } else {
+            jumlahInput.readOnly = false;
+            jumlahInput.classList.remove('bg-slate-50', 'cursor-not-allowed');
+            jumlahInput.classList.add('bg-white');
+            jumlahHint.innerText = 'Maksimal unit yang dapat diajukan pada jadwal terpilih: ' + sisaPadaTanggal + ' unit.';
+        }
 
         const requested = parseInt(jumlahInput.value || '1', 10);
         if (!validDates) {
             availabilityBox.className = 'p-3.5 rounded-xl bg-white border border-rose-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
             slotText.className = 'text-[11px] text-rose-700 font-semibold block';
-            slotText.innerText = 'Periksa kembali tanggal mulai dan tanggal rencana pengembalian.';
+            slotText.innerText = 'Periksa kembali tanggal mulai dan tanggal selesai peminjaman.';
         } else if (sisaPadaTanggal <= 0 || requested > sisaPadaTanggal) {
             availabilityBox.className = 'p-3.5 rounded-xl bg-white border border-rose-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
             slotText.className = 'text-[11px] text-rose-700 font-semibold block';
             slotText.innerText = 'Pada tanggal terpilih tersisa ' + sisaPadaTanggal + ' dari ' + totalUnit + ' unit (terpakai ' + bookedInRange + ' unit). Sesuaikan tanggal atau jumlah unit.';
         } else {
-            availabilityBox.className = 'p-3.5 rounded-xl bg-white border border-emerald-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
-            slotText.className = 'text-[11px] text-emerald-700 font-semibold block';
+            availabilityBox.className = 'p-3.5 rounded-xl bg-white border border-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs';
+            slotText.className = 'text-[11px] text-slate-600 block';
             slotText.innerText = 'Fasilitas tersedia pada tanggal terpilih (' + sisaPadaTanggal + ' dari ' + totalUnit + ' unit dapat dipinjam).';
         }
     }
@@ -429,16 +448,12 @@
 
         function resetSuratDisplay() {
             if (suratLabel) {
-                suratLabel.textContent = 'Belum ada berkas dipilih';
+                suratLabel.textContent = 'Tidak wajib — unggah jika ada lampiran pendukung';
                 suratLabel.classList.add('text-slate-500');
-                suratLabel.classList.remove('text-emerald-700', 'font-semibold');
+                suratLabel.classList.remove('text-slate-800', 'font-semibold');
             }
             if (suratMeta) {
                 suratMeta.innerHTML = 'Ukuran : <span class="font-normal text-slate-500">-</span> <span class="mx-1 text-slate-300">|</span> Tipe : <span class="font-normal text-slate-500">-</span> <span class="mx-1 text-slate-300">|</span> <span class="font-normal text-slate-500">Maks. 3 MB (PDF, JPG, PNG)</span>';
-            }
-            if (suratIcon) {
-                suratIcon.classList.remove('text-emerald-600');
-                suratIcon.classList.add('text-[#0a2647]');
             }
         }
 
@@ -453,14 +468,10 @@
                 if (suratLabel) {
                     suratLabel.textContent = file.name;
                     suratLabel.classList.remove('text-slate-500');
-                    suratLabel.classList.add('text-emerald-700', 'font-semibold');
+                    suratLabel.classList.add('text-slate-800', 'font-semibold');
                 }
                 if (suratMeta) {
                     suratMeta.innerHTML = 'Ukuran : <span class="text-slate-800">' + sizeText + '</span> <span class="mx-1 text-slate-300">|</span> Tipe : <span class="text-slate-800">' + ext + '</span> <span class="mx-1 text-slate-300">|</span> <span class="font-normal text-slate-500">Maks. 3 MB</span>';
-                }
-                if (suratIcon) {
-                    suratIcon.classList.remove('text-[#0a2647]');
-                    suratIcon.classList.add('text-emerald-600');
                 }
             } else {
                 resetSuratDisplay();
@@ -486,9 +497,12 @@
             updateFacilityAndAvailability();
         });
 
-        form?.addEventListener('submit', function () {
+        function clearDraft() {
             try { localStorage.removeItem(draftKey); } catch (e) {}
-        });
+        }
+
+        form?.addEventListener('submit', clearDraft);
+        form?.addEventListener('kelurahan:confirmed-submit', clearDraft);
 
         updateFacilityAndAvailability();
     });

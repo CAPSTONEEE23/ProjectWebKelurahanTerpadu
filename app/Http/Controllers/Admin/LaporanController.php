@@ -10,6 +10,7 @@ use App\Models\PeminjamanInventaris;
 use App\Models\PengaduanMasyarakat;
 use App\Models\PengaturanKelurahan;
 use App\Models\PermohonanLayanan;
+use App\Support\Samarkan;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -100,7 +101,7 @@ class LaporanController extends Controller
             'Total'    => $items->count(),
             'Selesai'  => $items->where('status', 'Selesai')->count(),
             'Diproses' => $items->whereIn('status', PermohonanLayanan::STATUS_DALAM_PROSES)->count(),
-            'Menunggu' => $items->where('status', 'Diajukan')->count(),
+            'Menunggu' => $items->whereIn('status', ['Diajukan', 'Perlu Perbaikan'])->count(),
             'Ditolak'  => $items->where('status', 'Ditolak')->count(),
         ];
 
@@ -274,7 +275,7 @@ class LaporanController extends Controller
             $i + 1,
             $p->nomor_tiket,
             $p->pemohon->name ?? '-',
-            $p->pemohon->nik ?? '-',
+            Samarkan::nik($p->pemohon->nik ?? null),
             'RT ' . ($p->pemohon->rt ?? '-') . ' / RW ' . ($p->pemohon->rw ?? '-'),
             $p->jenisLayanan->nama_layanan ?? '-',
             $p->created_at->format('Y-m-d H:i'),
@@ -356,8 +357,10 @@ class LaporanController extends Controller
             $pm->peminjam->no_hp ?? '-',
             $pm->barang->nama_barang ?? '-',
             $pm->jumlah_pinjam . ' ' . ($pm->barang->satuan ?? 'unit'),
-            $pm->tanggal_mulai,
-            $pm->tanggal_selesai_rencana ?? $pm->tanggal_mulai,
+            $pm->tanggal_mulai ? \Carbon\Carbon::parse($pm->tanggal_mulai)->format('Y-m-d') : '-',
+            $pm->tanggal_selesai_rencana
+                ? \Carbon\Carbon::parse($pm->tanggal_selesai_rencana)->format('Y-m-d')
+                : ($pm->tanggal_mulai ? \Carbon\Carbon::parse($pm->tanggal_mulai)->format('Y-m-d') : '-'),
             $pm->status,
         ]);
 
@@ -382,7 +385,7 @@ class LaporanController extends Controller
             foreach ($rows as $row) {
                 $safeRow = array_map(function ($val) {
                     $str = (string) ($val ?? '');
-                    if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str)) {
+                    if ($str !== '' && $str !== '-' && preg_match('/^[=+\-@\t\r]/', $str)) {
                         return "'" . $str;
                     }
                     return $str;

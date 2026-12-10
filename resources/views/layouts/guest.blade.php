@@ -13,7 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -26,7 +26,7 @@
         #main-navbar .nav-link-item {
             position: relative;
             padding: 8px 12px;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 500;
             display: inline-flex;
             align-items: center;
@@ -35,7 +35,7 @@
             transition: color 0.2s ease;
         }
         #main-navbar .nav-link-item:hover {
-            color: #0a2647;
+            color: #0f172a;
         }
         /* Sleek indicator line under active / hovered link */
         #main-navbar .nav-link-item::after {
@@ -44,37 +44,68 @@
             bottom: 0px;
             left: 12px;
             right: 12px;
-            height: 2.5px;
+            height: 2px;
             background-color: transparent;
-            border-radius: 9999px;
+            border-radius: 0;
             transition: all 0.2s ease;
         }
         #main-navbar .nav-link-item:hover::after {
-            background-color: rgba(181, 137, 66, 0.45);
+            background-color: #94a3b8;
         }
         #main-navbar .nav-link-active {
-            color: #0a2647 !important;
-            font-weight: 700;
+            color: #0f172a !important;
+            font-weight: 600;
         }
         #main-navbar .nav-link-active::after {
-            background-color: #b58942 !important; /* Warm Amber Gold */
+            background-color: #0d5c9f !important;
+        }
+
+        /* Dropdown Navbar: kotak tegas, tanpa sudut membulat */
+        #main-navbar .nav-dropdown {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 2px solid #0d5c9f;
+            border-radius: 0;
+            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.18);
+            padding: 4px 0;
+        }
+        #main-navbar .nav-dropdown a {
+            display: block;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #475569;
+            border-left: 2px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        #main-navbar .nav-dropdown a + a {
+            border-top: 1px solid #f1f5f9;
+        }
+        #main-navbar .nav-dropdown a:hover {
+            background-color: #f4f4f5;
+            color: #0f172a;
+        }
+        #main-navbar .nav-dropdown a.is-active {
+            color: #0d5c9f;
+            font-weight: 600;
+            border-left-color: #0d5c9f;
         }
 
         /* Action Button */
         #main-navbar .nav-btn-action {
-            background-color: #b58942;
+            background-color: #0d5c9f;
             color: #ffffff;
-            border: 1px solid #b58942;
-            box-shadow: 0 1px 2px rgba(181, 137, 66, 0.3);
+            border: 1px solid #0d5c9f;
+            box-shadow: 0 2px 6px rgba(13, 92, 159, 0.25);
             transition: all 0.2s ease;
         }
         #main-navbar .nav-btn-action:hover {
-            background-color: #a07736;
-            border-color: #a07736;
+            background-color: #0b4f8a;
+            border-color: #0b4f8a;
         }
     </style>
 </head>
-<body class="bg-white text-slate-800 antialiased flex flex-col min-h-screen" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+<body class="bg-white text-slate-800 antialiased flex flex-col min-h-screen" style="font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;">
 
     {{-- ========== MAIN UNIFIED NAVBAR (SOLID WHITE STICKY) ========== --}}
     <header id="main-navbar" class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200/90 shadow-2xs">
@@ -86,7 +117,7 @@
                     <img src="{{ asset('images/logo-kota-tangerang.png') }}" alt="Logo Kota Tangerang" class="w-10 h-10 sm:w-11 sm:h-11 object-contain transition-transform group-hover:scale-105 drop-shadow-2xs">
                     <div class="leading-tight">
                         <p class="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest">Pemerintah Kota Tangerang</p>
-                        <h1 class="text-base sm:text-lg font-extrabold text-[#0a2647] tracking-tight">Kelurahan Poris Jaya</h1>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900">Kelurahan Poris Jaya</h1>
                     </div>
                 </a>
 
@@ -105,12 +136,12 @@
                             <svg class="w-3.5 h-3.5 opacity-70 transition-transform group-hover:rotate-180 duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 z-50">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 min-w-[220px] py-1.5 text-slate-700">
-                                <a href="{{ route('profil') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('profil') && !request()->routeIs('profil.*') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Tentang Kelurahan</a>
-                                <a href="{{ route('profil.visi-misi') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('profil.visi-misi') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Sejarah, Visi & Misi</a>
-                                <a href="{{ route('profil.struktur') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('profil.struktur') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Struktur Organisasi</a>
-                                <a href="{{ route('profil.tupoksi') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('profil.tupoksi') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Tupoksi</a>
-                                <a href="{{ route('profil.program') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('profil.program') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Program & Kegiatan</a>
+                            <div class="nav-dropdown min-w-[220px]">
+                                <a href="{{ route('profil') }}" class="{{ request()->routeIs('profil') && !request()->routeIs('profil.*') ? 'is-active' : '' }}">Tentang Kelurahan</a>
+                                <a href="{{ route('profil.visi-misi') }}" class="{{ request()->routeIs('profil.visi-misi') ? 'is-active' : '' }}">Sejarah, Visi & Misi</a>
+                                <a href="{{ route('profil.struktur') }}" class="{{ request()->routeIs('profil.struktur') ? 'is-active' : '' }}">Struktur Organisasi</a>
+                                <a href="{{ route('profil.tupoksi') }}" class="{{ request()->routeIs('profil.tupoksi') ? 'is-active' : '' }}">Tupoksi</a>
+                                <a href="{{ route('profil.program') }}" class="{{ request()->routeIs('profil.program') ? 'is-active' : '' }}">Program & Kegiatan</a>
                             </div>
                         </div>
                     </div>
@@ -122,10 +153,10 @@
                             <svg class="w-3.5 h-3.5 opacity-70 transition-transform group-hover:rotate-180 duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 z-50">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 min-w-[210px] py-1.5 text-slate-700">
-                                <a href="{{ route('layanan.index') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('layanan.index') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Katalog Layanan Surat</a>
-                                <a href="{{ route('tracking') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('tracking') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Lacak Status Berkas</a>
-                                <a href="{{ route('verifikasi.surat') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('verifikasi.surat') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Verifikasi Dokumen Surat</a>
+                            <div class="nav-dropdown min-w-[210px]">
+                                <a href="{{ route('layanan.index') }}" class="{{ request()->routeIs('layanan.index') ? 'is-active' : '' }}">Katalog Layanan Surat</a>
+                                <a href="{{ route('tracking') }}" class="{{ request()->routeIs('tracking') ? 'is-active' : '' }}">Lacak Status Berkas</a>
+                                <a href="{{ route('verifikasi.surat') }}" class="{{ request()->routeIs('verifikasi.surat') ? 'is-active' : '' }}">Verifikasi Dokumen Surat</a>
                             </div>
                         </div>
                     </div>
@@ -137,9 +168,9 @@
                             <svg class="w-3.5 h-3.5 opacity-70 transition-transform group-hover:rotate-180 duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 z-50">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 min-w-[190px] py-1.5 text-slate-700">
-                                <a href="{{ route('berita') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('berita') && !request()->routeIs('pengumuman*') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Berita Terkini</a>
-                                <a href="{{ route('pengumuman') }}" class="block px-4 py-2 text-[13px] {{ request()->routeIs('pengumuman*') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Pengumuman Warga</a>
+                            <div class="nav-dropdown min-w-[190px]">
+                                <a href="{{ route('berita') }}" class="{{ request()->routeIs('berita') && !request()->routeIs('pengumuman*') ? 'is-active' : '' }}">Berita Terkini</a>
+                                <a href="{{ route('pengumuman') }}" class="{{ request()->routeIs('pengumuman*') ? 'is-active' : '' }}">Pengumuman Warga</a>
                             </div>
                         </div>
                     </div>
@@ -151,9 +182,9 @@
                             <svg class="w-3.5 h-3.5 opacity-70 transition-transform group-hover:rotate-180 duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
                         <div class="hidden group-hover:block absolute left-0 top-full pt-1.5 z-50">
-                            <div class="bg-white shadow-xl rounded-2xl border border-slate-100 min-w-[210px] py-1.5 text-slate-700">
-                                <a href="{{ route('galeri', ['tab' => 'foto']) }}" class="block px-4 py-2 text-[13px] {{ request('tab', 'foto') === 'foto' && request()->routeIs('galeri*') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Galeri Foto Kegiatan</a>
-                                <a href="{{ route('galeri', ['tab' => 'video']) }}" class="block px-4 py-2 text-[13px] {{ request('tab') === 'video' && request()->routeIs('galeri*') ? 'text-[#0a2647] font-bold bg-amber-50/60 border-l-2 border-[#b58942]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a2647]' }} transition">Galeri Video Dokumentasi</a>
+                            <div class="nav-dropdown min-w-[210px]">
+                                <a href="{{ route('galeri', ['tab' => 'foto']) }}" class="{{ request('tab', 'foto') === 'foto' && request()->routeIs('galeri*') ? 'is-active' : '' }}">Galeri Foto Kegiatan</a>
+                                <a href="{{ route('galeri', ['tab' => 'video']) }}" class="{{ request('tab') === 'video' && request()->routeIs('galeri*') ? 'is-active' : '' }}">Galeri Video Dokumentasi</a>
                             </div>
                         </div>
                     </div>
@@ -187,8 +218,8 @@
                         @endphp
                         <div class="flex items-center gap-2.5">
                             <a href="{{ $dashboardUrl }}"
-                               class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-[#0a2647] bg-white hover:bg-slate-50 border border-slate-300 hover:border-[#0a2647]/60 rounded-lg transition-colors shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-[#b58942] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                               class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#0d5c9f] bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0d5c9f]/50 rounded-lg transition-colors shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-[#0d5c9f] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                                 </svg>
                                 <span>Dashboard</span>
@@ -208,21 +239,21 @@
                                 </button>
 
                                 <div id="guest-profile-menu"
-                                     class="hidden absolute right-0 mt-2.5 w-60 bg-white rounded-2xl border border-slate-200/90 shadow-xl py-1.5 z-50">
+                                     class="hidden absolute right-0 mt-2.5 w-60 bg-white rounded-none border border-slate-200 border-t-2 border-t-[#0d5c9f] shadow-lg py-1.5 z-50">
                                     <div class="px-4 py-3 border-b border-slate-100">
                                         <p class="text-xs font-extrabold text-[#0a2647] truncate">{{ $authUser->name }}</p>
                                         <p class="text-[11px] text-slate-500 truncate mt-0.5">{{ $authUser->email }}</p>
                                     </div>
                                     <div class="py-1.5 px-1.5 space-y-0.5">
                                         <a href="{{ $dashboardUrl }}"
-                                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0a2647] transition-colors">
+                                           class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0a2647] transition-colors">
                                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                                             </svg>
                                             <span>Kembali ke Dashboard</span>
                                         </a>
                                         <a href="{{ route('profile') }}"
-                                           class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0a2647] transition-colors">
+                                           class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-[#0a2647] transition-colors">
                                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                             </svg>
@@ -233,7 +264,7 @@
                                         <form method="POST" action="{{ route('logout') }}">
                                             @csrf
                                             <button type="submit"
-                                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                                    class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                                                 </svg>
@@ -264,31 +295,31 @@
 
         {{-- Mobile Drawer Menu --}}
         <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-1 text-sm font-semibold shadow-xl">
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-slate-800 hover:bg-slate-50 hover:text-[#0a2647] {{ request()->routeIs('home') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Beranda</a>
+            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-slate-800 hover:bg-slate-50 hover:text-[#0a2647] {{ request()->routeIs('home') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Beranda</a>
 
             <p class="px-3 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Profil</p>
-            <a href="{{ route('profil') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil') && !request()->routeIs('profil.*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Tentang Kelurahan</a>
-            <a href="{{ route('profil.visi-misi') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.visi-misi') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Sejarah, Visi & Misi</a>
-            <a href="{{ route('profil.struktur') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.struktur') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Struktur Organisasi</a>
-            <a href="{{ route('profil.tupoksi') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.tupoksi') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Tupoksi</a>
-            <a href="{{ route('profil.program') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.program') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Program & Kegiatan</a>
+            <a href="{{ route('profil') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil') && !request()->routeIs('profil.*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Tentang Kelurahan</a>
+            <a href="{{ route('profil.visi-misi') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.visi-misi') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Sejarah, Visi & Misi</a>
+            <a href="{{ route('profil.struktur') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.struktur') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Struktur Organisasi</a>
+            <a href="{{ route('profil.tupoksi') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.tupoksi') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Tupoksi</a>
+            <a href="{{ route('profil.program') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('profil.program') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Program & Kegiatan</a>
 
             <p class="px-3 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Layanan</p>
-            <a href="{{ route('layanan.index') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('layanan.index') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Katalog Layanan Surat</a>
-            <a href="{{ route('tracking') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('tracking') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Lacak Status Berkas</a>
-            <a href="{{ route('verifikasi.surat') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('verifikasi.surat') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Verifikasi Dokumen Surat</a>
+            <a href="{{ route('layanan.index') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('layanan.index') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Katalog Layanan Surat</a>
+            <a href="{{ route('tracking') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('tracking') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Lacak Status Berkas</a>
+            <a href="{{ route('verifikasi.surat') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('verifikasi.surat') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Verifikasi Dokumen Surat</a>
 
             <p class="px-3 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Berita & Informasi</p>
-            <a href="{{ route('berita') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('berita') && !request()->routeIs('pengumuman*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Berita Terkini</a>
-            <a href="{{ route('pengumuman') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('pengumuman*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Pengumuman Warga</a>
+            <a href="{{ route('berita') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('berita') && !request()->routeIs('pengumuman*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Berita Terkini</a>
+            <a href="{{ route('pengumuman') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('pengumuman*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Pengumuman Warga</a>
 
             <p class="px-3 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Galeri</p>
-            <a href="{{ route('galeri', ['tab' => 'foto']) }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request('tab', 'foto') === 'foto' && request()->routeIs('galeri*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Galeri Foto Kegiatan</a>
-            <a href="{{ route('galeri', ['tab' => 'video']) }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request('tab') === 'video' && request()->routeIs('galeri*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Galeri Video Dokumentasi</a>
+            <a href="{{ route('galeri', ['tab' => 'foto']) }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request('tab', 'foto') === 'foto' && request()->routeIs('galeri*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Galeri Foto Kegiatan</a>
+            <a href="{{ route('galeri', ['tab' => 'video']) }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request('tab') === 'video' && request()->routeIs('galeri*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Galeri Video Dokumentasi</a>
 
             <p class="px-3 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Transparansi & Kontak</p>
-            <a href="{{ route('ppid') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('ppid*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">PPID Kelurahan</a>
-            <a href="{{ route('kontak') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('kontak*') ? 'border-l-3 border-[#b58942] text-[#0a2647] font-bold bg-amber-50/40 pl-3' : '' }}">Kontak & Lokasi</a>
+            <a href="{{ route('ppid') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('ppid*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">PPID Kelurahan</a>
+            <a href="{{ route('kontak') }}" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-[#0a2647] text-xs {{ request()->routeIs('kontak*') ? 'border-l-3 border-[#0d5c9f] text-[#0d5c9f] font-semibold bg-slate-50 pl-3' : '' }}">Kontak & Lokasi</a>
             
             <div class="pt-4 mt-2 border-t border-slate-100 flex flex-col gap-2">
                 @auth
@@ -302,8 +333,8 @@
                             default => route('warga.dashboard'),
                         };
                     @endphp
-                    <a href="{{ $dashboardUrl }}" class="w-full text-center px-4 py-2.5 font-bold rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0a2647] text-xs flex items-center justify-center gap-2 shadow-2xs transition-colors">
-                        <svg class="w-3.5 h-3.5 text-[#b58942]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <a href="{{ $dashboardUrl }}" class="w-full text-center px-4 py-2.5 font-semibold rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#0d5c9f] text-xs flex items-center justify-center gap-2 shadow-2xs transition-colors">
+                        <svg class="w-3.5 h-3.5 text-[#0d5c9f]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                         <span>Dashboard</span>
                     </a>
                     <a href="{{ route('profile') }}" class="w-full text-center px-4 py-2 font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs transition-colors">
@@ -316,12 +347,12 @@
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="w-full text-center py-2.5 px-4 font-bold rounded-xl bg-[#b58942] hover:bg-[#a07736] text-white text-xs shadow-xs transition">
+                    <a href="{{ route('login') }}" class="w-full text-center py-2.5 px-4 font-semibold rounded-xl bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs shadow-xs transition">
                         Masuk ke Portal
                     </a>
                     <p class="text-center text-[11px] text-slate-500 pt-1">
                         Belum memiliki akun?
-                        <a href="{{ route('register') }}" class="text-[#0a2647] font-bold hover:underline ml-1">
+                        <a href="{{ route('register') }}" class="text-[#0d5c9f] font-semibold hover:underline ml-1">
                             Daftar Akun Warga
                         </a>
                     </p>
@@ -336,7 +367,7 @@
     </main>
 
     {{-- ========== FOOTER ========== --}}
-    <footer class="bg-[#0a2647] text-white pt-14 pb-10 border-t border-[#144272]">
+    <footer class="bg-[#0b4f8a] text-white pt-14 pb-10 border-t border-[#1b7ec2]/40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
                 
@@ -371,7 +402,7 @@
                         $waDigits = '62' . substr($waDigits, 1);
                     }
                     $emailResmi = $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id';
-                    $jamPelayanan = $pengaturan->jam_pelayanan ?? 'Senin–Jumat, 08.00–15.00 WIB';
+                    $jamPelayanan = $pengaturan->jam_pelayanan ?? 'Senin - Jumat: 08:00 - 15:30 WIB';
                 @endphp
                 <div class="lg:col-span-3">
                     <h4 class="text-xs font-bold text-white tracking-wider uppercase mb-4 pb-2 border-b border-white/10">
@@ -391,7 +422,7 @@
                             <a href="mailto:{{ $emailResmi }}" class="break-all hover:text-white transition">{{ $emailResmi }}</a>
                         </li>
                         <li class="flex items-start gap-2.5 pt-1 border-t border-white/10">
-                            <svg class="w-4 h-4 text-[#e2b86b] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <svg class="w-4 h-4 text-[#fde047] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             <span class="text-slate-200">{{ $jamPelayanan }}</span>
                         </li>
                     </ul>
@@ -449,7 +480,7 @@
             </div>
 
             {{-- Baris Hak Cipta --}}
-            <div class="pt-8 mt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="pt-8 mt-10 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/75">
                 <p>&copy; {{ date('Y') }} Pemerintah Kota Tangerang &mdash; Kelurahan Poris Jaya, Kecamatan Batuceper.</p>
                 <p>Portal Informasi &amp; Pelayanan Publik Kelurahan</p>
             </div>

@@ -21,13 +21,15 @@
     };
 
     $badgeClass = fn ($st) => match ($st) {
-        'Diajukan'        => 'bg-amber-500 text-white',
-        'Perlu Perbaikan' => 'bg-orange-600 text-white',
-        'Diverifikasi'    => 'bg-blue-600 text-white',
-        'Diproses'        => 'bg-indigo-600 text-white',
-        'Selesai'         => 'bg-emerald-600 text-white',
-        'Ditolak'         => 'bg-rose-600 text-white',
-        default           => 'bg-slate-600 text-white',
+        'Diajukan'                   => 'bg-amber-500 text-white',
+        'Perlu Perbaikan'            => 'bg-orange-600 text-white',
+        'Diverifikasi'               => 'bg-blue-600 text-white',
+        'Menunggu Persetujuan Lurah' => 'bg-violet-600 text-white',
+        'Disetujui'                  => 'bg-sky-600 text-white',
+        'Diproses'                   => 'bg-indigo-600 text-white',
+        'Selesai'                    => 'bg-emerald-600 text-white',
+        'Ditolak'                    => 'bg-rose-600 text-white',
+        default                      => 'bg-slate-600 text-white',
     };
 
     $hasFilter = request()->hasAny(['start_date', 'end_date', 'status', 'jenis_layanan_id']);
@@ -66,13 +68,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ $dashboardRoute }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ $dashboardRoute }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('admin.laporan.index') }}" class="hover:text-[#0a2647] transition-colors">Laporan Rekapitulasi</a>
+                <a href="{{ route('admin.laporan.index') }}" class="hover:text-[#0d5c9f] transition-colors">Laporan Rekapitulasi</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Pelayanan Surat</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Rekapitulasi Pelayanan Surat</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Rekapitulasi Pelayanan Surat</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Filter data permohonan surat berdasarkan rentang tanggal, jenis layanan, dan status untuk pelaporan resmi.
             </p>
@@ -84,14 +86,14 @@
                 Kembali
             </a>
             <a href="{{ route('admin.laporan.permohonan.ekspor', request()->query()) }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0a2647] text-xs font-bold transition-colors">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs font-bold transition-colors">
                 <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
                 <span>Ekspor CSV</span>
             </a>
             <a href="{{ route('admin.laporan.permohonan.cetak', request()->query()) }}" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#b58942] hover:bg-[#9f7535] text-white text-xs font-bold shadow-2xs transition-colors">
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                 </svg>
@@ -116,7 +118,7 @@
                         ]));
                     @endphp
                     <a href="{{ $presetUrl }}"
-                       class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors {{ $isPresetActive ? 'bg-[#0a2647] text-white border-[#0a2647]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0a2647] hover:text-[#0a2647]' }}">
+                       class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors {{ $isPresetActive ? 'bg-[#0d5c9f] text-white border-[#0d5c9f]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0d5c9f] hover:text-[#0d5c9f]' }}">
                         {{ $preset['label'] }}
                     </a>
                 @endforeach
@@ -128,7 +130,7 @@
                 @endif
             </div>
             <span class="text-[11px] font-semibold text-slate-500">
-                Total hasil: <strong class="text-[#0a2647]">{{ $permohonan->total() }}</strong> data
+                Total hasil: <strong class="text-slate-900">{{ $permohonan->total() }}</strong> data
             </span>
         </div>
 
@@ -137,17 +139,17 @@
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
                 <input type="date" name="start_date" value="{{ request('start_date') }}"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
                 <input type="date" name="end_date" value="{{ request('end_date') }}"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Layanan</label>
                 <select name="jenis_layanan_id"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Layanan Surat</option>
                     @foreach($jenisLayanan as $j)
                         <option value="{{ $j->id }}" {{ request('jenis_layanan_id') == $j->id ? 'selected' : '' }}>
@@ -159,16 +161,24 @@
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
                 <select name="status"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Status</option>
-                    @foreach(['Diajukan', 'Perlu Perbaikan', 'Diverifikasi', 'Diproses', 'Selesai', 'Ditolak'] as $st)
-                        <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                    @foreach([
+                        'Diajukan' => 'Menunggu Verifikasi',
+                        'Perlu Perbaikan' => 'Perlu Perbaikan',
+                        'Menunggu Persetujuan Lurah' => 'Menunggu Persetujuan',
+                        'Disetujui' => 'Disetujui',
+                        'Diproses' => 'Diproses',
+                        'Selesai' => 'Selesai',
+                        'Ditolak' => 'Ditolak',
+                    ] as $stVal => $stLabel)
+                        <option value="{{ $stVal }}" {{ request('status') === $stVal ? 'selected' : '' }}>{{ $stLabel }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="flex items-end gap-2">
                 <button type="submit"
-                        class="flex-1 h-9 px-4 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                        class="flex-1 h-9 px-4 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                     Terapkan
                 </button>
                 @if($hasFilter)
@@ -187,31 +197,31 @@
                     <tr class="bg-[#f3f5f8] text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/90">
                         <th class="py-3 px-4 font-bold text-center w-12">#</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('nomor_tiket') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('nomor_tiket') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>No. Tiket</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'nomor_tiket' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'nomor_tiket' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'nomor_tiket' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'nomor_tiket' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold">Pemohon</th>
                         <th class="py-3 px-4 font-bold">Jenis Layanan</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('created_at') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('created_at') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Tanggal Ajukan</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'created_at' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'created_at' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'created_at' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'created_at' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold text-center whitespace-nowrap">
-                            <a href="{{ $sortUrl('status') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('status') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Status</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'status' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'status' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'status' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'status' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
@@ -223,7 +233,7 @@
                             <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">
                                 {{ ($permohonan->firstItem() ?? 1) + $idx }}
                             </td>
-                            <td class="py-3.5 px-4 font-mono font-bold text-[#0a2647] whitespace-nowrap">
+                            <td class="py-3.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                                 {{ $p->nomor_tiket }}
                             </td>
                             <td class="py-3.5 px-4 min-w-[180px]">
@@ -240,7 +250,7 @@
                             </td>
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold {{ $badgeClass($p->status) }}">
-                                    {{ $p->status }}
+                                    {{ $p->label_status }}
                                 </span>
                             </td>
                         </tr>

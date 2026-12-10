@@ -13,8 +13,8 @@ class PengaduanMasyarakat extends Model
 
     protected $table = 't_pengaduan_masyarakat';
 
-    /** Sudah diverifikasi dan sedang ditangani (belum selesai/ditolak). */
-    public const STATUS_DALAM_PROSES = ['Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait'];
+    /** Sudah diterima dan sedang dalam proses penanganan (belum selesai/ditolak). */
+    public const STATUS_DALAM_PROSES = ['Diterima', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait'];
 
     protected $fillable = [
         'nomor_pengaduan',
@@ -78,8 +78,8 @@ class PengaduanMasyarakat extends Model
     public function getStatusBadgeAttribute(): string
     {
         return match($this->status) {
-            'Diajukan'                                                       => 'bg-amber-50 text-amber-800 border-amber-200',
-            'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 'bg-blue-50 text-blue-800 border-blue-200',
+            'Diajukan'                                                    => 'bg-amber-50 text-amber-800 border-amber-200',
+            'Diterima', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 'bg-blue-50 text-blue-800 border-blue-200',
             'Selesai'                                                        => 'bg-emerald-100 text-emerald-900 border-emerald-300',
             'Ditolak'                                                        => 'bg-rose-50 text-rose-800 border-rose-200',
             default                                                          => 'bg-slate-100 text-slate-700 border-slate-200',

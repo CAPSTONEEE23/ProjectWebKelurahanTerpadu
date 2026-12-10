@@ -42,6 +42,12 @@ class PengaturanController extends Controller
 
         $pengaturan->update($validated);
 
+        \App\Models\AuditLog::catat(
+            'Ubah Pengaturan Kelurahan',
+            'Pengaturan',
+            "Memperbarui profil dan identitas resmi {$pengaturan->nama_kelurahan}."
+        );
+
         return back()->with('success', 'Profil dan identitas resmi Kelurahan berhasil diperbarui.');
     }
 }

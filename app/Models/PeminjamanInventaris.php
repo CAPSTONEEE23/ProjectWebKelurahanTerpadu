@@ -75,7 +75,7 @@ class PeminjamanInventaris extends Model
 
     public function barang(): BelongsTo
     {
-        return $this->belongsTo(BarangInventaris::class, 'barang_inventaris_id');
+        return $this->belongsTo(BarangInventaris::class, 'barang_inventaris_id')->withTrashed();
     }
 
     public function petugas(): BelongsTo
@@ -90,6 +90,10 @@ class PeminjamanInventaris extends Model
 
     public function getStatusBadgeAttribute(): string
     {
+        if ($this->dibatalkanPemohon()) {
+            return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
         return match($this->status) {
             'Diajukan'                   => 'bg-amber-50 text-amber-800 border-amber-200',
             'Sedang Dipinjam'            => 'bg-blue-50 text-blue-800 border-blue-200',
@@ -97,6 +101,26 @@ class PeminjamanInventaris extends Model
             'Dikembalikan', 'Selesai'    => 'bg-emerald-100 text-emerald-900 border-emerald-300',
             'Ditolak', 'Dibatalkan'      => 'bg-rose-50 text-rose-800 border-rose-200',
             default                      => 'bg-slate-100 text-slate-700 border-slate-200',
+        };
+    }
+
+    public function dibatalkanPemohon(): bool
+    {
+        return $this->status === 'Ditolak'
+            && str_starts_with((string) $this->catatan_petugas, 'Dibatalkan oleh pemohon');
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        if ($this->dibatalkanPemohon()) {
+            return 'Dibatalkan';
+        }
+
+        return match ($this->status) {
+            'Diajukan'        => 'Menunggu Persetujuan',
+            'Sedang Dipinjam' => 'Sedang Digunakan',
+            'Dikembalikan'    => 'Selesai',
+            default           => $this->status,
         };
     }
 

@@ -1,145 +1,330 @@
+@php
+    $kotaLabel = strtoupper(preg_replace('/^pemerintah\s+/i', '', trim($pengaturan->kota ?? 'Kota Tangerang')));
+    $kecamatanNama = strtoupper(preg_replace('/^kecamatan\s+/i', '', trim($pengaturan->kecamatan ?? 'Batuceper')));
+    $kelurahanNama = strtoupper(preg_replace('/^kelurahan\s+/i', '', trim($pengaturan->nama_kelurahan ?? 'Poris Jaya')));
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap Peminjaman Aset - Kelurahan Poris Jaya</title>
-    @vite(['resources/css/app.css'])
+    <title>Laporan Rekapitulasi Peminjaman Fasilitas - Kelurahan Poris Jaya</title>
     <style>
+        @page {
+            size: A4 landscape;
+            margin: 14mm 16mm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 24px 16px 40px;
+            background: #e5e7eb;
+            color: #000;
+            font-family: "Times New Roman", Times, Georgia, serif;
+            font-size: 11pt;
+            line-height: 1.4;
+        }
+        .toolbar {
+            max-width: 297mm;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #1e293b;
+        }
+        .btn:hover {
+            background: #f8fafc;
+        }
+        .btn-primary {
+            background: #0d5c9f;
+            border-color: #0d5c9f;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #0b4f8a;
+        }
+        .sheet {
+            width: 297mm;
+            min-height: 210mm;
+            margin: 0 auto;
+            background: #fff;
+            padding: 14mm 16mm;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+        }
+        .kop {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 10px;
+            border-bottom: 3px double #000;
+            margin-bottom: 16px;
+        }
+        .kop img {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .kop-text {
+            flex: 1;
+            text-align: center;
+            padding-right: 66px;
+        }
+        .kop-text .baris-1 {
+            font-size: 12pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .kop-text .baris-2 {
+            font-size: 13pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .kop-text .baris-3 {
+            font-size: 15pt;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+        .kop-text .baris-4 {
+            font-size: 9.5pt;
+            margin-top: 2px;
+        }
+        .judul-laporan {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .judul-laporan h1 {
+            margin: 0;
+            font-size: 12.5pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: underline;
+            letter-spacing: 0.4px;
+        }
+        .judul-laporan p {
+            margin: 4px 0 0;
+            font-size: 10.5pt;
+        }
+        table.rekap-ringkas {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+            font-size: 10pt;
+        }
+        table.rekap-ringkas th,
+        table.rekap-ringkas td {
+            border: 1px solid #000;
+            padding: 5px 8px;
+            text-align: center;
+        }
+        table.rekap-ringkas th {
+            background: #f2f2f2;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 9pt;
+        }
+        table.rekap-ringkas td {
+            font-weight: 700;
+            font-size: 11pt;
+        }
+        table.data {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+        }
+        table.data th,
+        table.data td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+        table.data thead th {
+            background: #f2f2f2;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 9pt;
+        }
+        .text-center { text-align: center; }
+        .sub-info {
+            display: block;
+            font-size: 9pt;
+            color: #333;
+            margin-top: 2px;
+        }
+        .ttd-wrap {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+            page-break-inside: avoid;
+        }
+        .ttd-box {
+            width: 240px;
+            text-align: center;
+            font-size: 10.5pt;
+        }
+        .ttd-box .jabatan {
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+        .ttd-box .ruang-ttd {
+            height: 68px;
+        }
+        .ttd-box .nama {
+            font-weight: 700;
+            text-decoration: underline;
+            text-transform: uppercase;
+        }
+        .ttd-box .nip {
+            font-size: 10pt;
+            margin-top: 2px;
+        }
         @media print {
-            .no-print { display: none !important; }
-            body { background: white !important; padding: 0 !important; }
-            .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; }
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .sheet {
+                width: auto;
+                min-height: 0;
+                padding: 0;
+                box-shadow: none;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 p-4 sm:p-8 font-serif">
+<body>
 
-    <!-- Action Bar (No Print) -->
-    <div class="max-w-5xl mx-auto mb-6 flex items-center justify-between no-print font-sans">
-        <a href="{{ route('admin.laporan.peminjaman') }}" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-            &larr; Kembali ke Panel Admin
+    <div class="toolbar no-print">
+        <a href="{{ route('admin.laporan.peminjaman', request()->query()) }}" class="btn">
+            &larr; Kembali ke Laporan
         </a>
-        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-md transition flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            <span>Cetak Dokumen / Simpan PDF</span>
+        <button type="button" onclick="window.print()" class="btn btn-primary">
+            Cetak / Simpan PDF
         </button>
     </div>
 
-    <!-- Printable Paper Sheet -->
-    <div class="max-w-5xl mx-auto bg-white p-8 sm:p-12 rounded-3xl border border-slate-200 shadow-sm print-container space-y-6">
-
-        <!-- Kop Surat Resmi -->
-        <div class="flex items-center gap-5 pb-4 border-b-4 border-double border-slate-900 text-center font-sans">
-            <img src="{{ asset('images/logo-kota-tangerang.png') }}" alt="Logo Kota Tangerang" class="w-20 h-20 object-contain shrink-0">
-            <div class="flex-1 space-y-0.5">
-                <div class="text-xs uppercase font-bold tracking-widest text-slate-600">PEMERINTAH KOTA TANGERANG</div>
-                <div class="text-base uppercase font-bold tracking-wider text-slate-800">{{ $pengaturan->kecamatan }}</div>
-                <div class="text-xl uppercase font-extrabold tracking-wide text-slate-900">{{ $pengaturan->nama_kelurahan }}</div>
-                <div class="text-[11px] text-slate-500 font-normal">
-                    {{ $pengaturan->alamat_kantor }} &bull; Telp: {{ $pengaturan->no_telepon ?? '-' }} &bull; Pos: {{ $pengaturan->kode_pos }}
+    <div class="sheet">
+        <div class="kop">
+            <img src="{{ asset('images/logo-kota-tangerang.png') }}" alt="Logo Kota Tangerang">
+            <div class="kop-text">
+                <div class="baris-1">PEMERINTAH {{ $kotaLabel }}</div>
+                <div class="baris-2">KECAMATAN {{ $kecamatanNama }}</div>
+                <div class="baris-3">KELURAHAN {{ $kelurahanNama }}</div>
+                <div class="baris-4">
+                    {{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang' }}
+                    @if(!empty($pengaturan->no_telepon)) &bull; Telp. {{ $pengaturan->no_telepon }} @endif
+                    @if(!empty($pengaturan->kode_pos)) &bull; Kode Pos {{ $pengaturan->kode_pos }} @endif
                 </div>
             </div>
         </div>
 
-        <!-- Title -->
-        <div class="text-center space-y-1 font-sans">
-            <h1 class="text-base font-extrabold text-slate-900 uppercase tracking-wider underline">
-                LAPORAN REKAPITULASI UTILISASI PEMINJAMAN FASILITAS & INVENTARIS KELURAHAN
-            </h1>
-            <p class="text-xs text-slate-500">
+        <div class="judul-laporan">
+            <h1>Laporan Rekapitulasi Peminjaman Fasilitas Kelurahan</h1>
+            <p>
                 @if($request->filled('start_date') || $request->filled('end_date'))
-                    Periode: {{ $request->start_date ? \Carbon\Carbon::parse($request->start_date)->translatedFormat('d F Y') : 'Awal' }} s/d {{ $request->end_date ? \Carbon\Carbon::parse($request->end_date)->translatedFormat('d F Y') : 'Sekarang' }}
+                    Periode: {{ $request->start_date ? \Carbon\Carbon::parse($request->start_date)->translatedFormat('d F Y') : 'Awal' }} s.d. {{ $request->end_date ? \Carbon\Carbon::parse($request->end_date)->translatedFormat('d F Y') : 'Sekarang' }}
                 @else
                     Periode: Seluruh Data Transaksi Peminjaman
                 @endif
             </p>
         </div>
 
-        <!-- Summary Boxes -->
-        <div class="grid grid-cols-5 gap-3 font-sans text-center">
-            <div class="border border-slate-200 p-2.5 rounded-xl bg-slate-50">
-                <div class="text-[10px] uppercase font-bold text-slate-500">Total</div>
-                <div class="text-lg font-extrabold text-slate-900">{{ $rekapStatus['Total'] }}</div>
-            </div>
-            <div class="border border-emerald-200 p-2.5 rounded-xl bg-emerald-50/50">
-                <div class="text-[10px] uppercase font-bold text-emerald-800">Selesai</div>
-                <div class="text-lg font-extrabold text-emerald-900">{{ $rekapStatus['Selesai'] }}</div>
-            </div>
-            <div class="border border-purple-200 p-2.5 rounded-xl bg-purple-50/50">
-                <div class="text-[10px] uppercase font-bold text-purple-800">Dipinjam</div>
-                <div class="text-lg font-extrabold text-purple-900">{{ $rekapStatus['Dipinjam'] }}</div>
-            </div>
-            <div class="border border-amber-200 p-2.5 rounded-xl bg-amber-50/50">
-                <div class="text-[10px] uppercase font-bold text-amber-800">Menunggu</div>
-                <div class="text-lg font-extrabold text-amber-900">{{ $rekapStatus['Menunggu'] }}</div>
-            </div>
-            <div class="border border-rose-200 p-2.5 rounded-xl bg-rose-50/50">
-                <div class="text-[10px] uppercase font-bold text-rose-800">Ditolak</div>
-                <div class="text-lg font-extrabold text-rose-900">{{ $rekapStatus['Ditolak'] }}</div>
-            </div>
-        </div>
+        <table class="rekap-ringkas">
+            <thead>
+                <tr>
+                    <th>Total Peminjaman</th>
+                    <th>Selesai</th>
+                    <th>Disetujui</th>
+                    <th>Sedang Digunakan</th>
+                    <th>Menunggu</th>
+                    <th>Ditolak</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ $rekapStatus['Total'] }}</td>
+                    <td>{{ $rekapStatus['Selesai'] }}</td>
+                    <td>{{ $rekapStatus['Disetujui'] ?? 0 }}</td>
+                    <td>{{ $rekapStatus['Dipinjam'] }}</td>
+                    <td>{{ $rekapStatus['Menunggu'] }}</td>
+                    <td>{{ $rekapStatus['Ditolak'] }}</td>
+                </tr>
+            </tbody>
+        </table>
 
-        <!-- Table -->
-        <div class="font-sans">
-            <table class="w-full text-left text-xs border-collapse border border-slate-300">
-                <thead class="bg-slate-100 text-slate-800 font-bold uppercase text-[10px]">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th style="width: 36px;">No</th>
+                    <th style="width: 150px;">Nomor Peminjaman</th>
+                    <th style="width: 175px;">Nama Peminjam</th>
+                    <th>Fasilitas / Sarana</th>
+                    <th style="width: 80px;">Jumlah</th>
+                    <th style="width: 165px;">Jadwal Pemakaian</th>
+                    <th style="width: 135px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($items as $idx => $it)
                     <tr>
-                        <th class="border border-slate-300 px-3 py-2 text-center w-8">No</th>
-                        <th class="border border-slate-300 px-3 py-2">No. Pinjam</th>
-                        <th class="border border-slate-300 px-3 py-2">Nama Peminjam</th>
-                        <th class="border border-slate-300 px-3 py-2">Fasilitas / Barang</th>
-                        <th class="border border-slate-300 px-3 py-2">Jumlah</th>
-                        <th class="border border-slate-300 px-3 py-2">Jadwal Pemakaian</th>
-                        <th class="border border-slate-300 px-3 py-2 text-center">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="text-slate-700">
-                    @forelse($items as $idx => $it)
-                    <tr class="hover:bg-slate-50">
-                        <td class="border border-slate-300 px-3 py-2 text-center font-medium">{{ $idx + 1 }}</td>
-                        <td class="border border-slate-300 px-3 py-2 font-mono font-bold">{{ $it->nomor_peminjaman }}</td>
-                        <td class="border border-slate-300 px-3 py-2 font-medium">
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td><strong>{{ $it->nomor_peminjaman }}</strong></td>
+                        <td>
                             {{ $it->peminjam->name ?? '-' }}
-                            <span class="block text-[10px] text-slate-400 font-mono">{{ $it->peminjam->no_hp ?? '-' }}</span>
+                            <span class="sub-info">{{ $it->peminjam->no_hp ?? '-' }}</span>
                         </td>
-                        <td class="border border-slate-300 px-3 py-2 font-semibold">
-                            {{ $it->barang->nama_barang ?? '-' }}
+                        <td>{{ $it->barang->nama_barang ?? '-' }}</td>
+                        <td class="text-center">{{ $it->jumlah_pinjam }} {{ $it->barang->satuan ?? 'unit' }}</td>
+                        <td class="text-center">
+                            {{ $it->tanggal_mulai ? \Carbon\Carbon::parse($it->tanggal_mulai)->format('d/m/Y') : '-' }}
+                            s.d.
+                            {{ $it->tanggal_selesai_rencana ? \Carbon\Carbon::parse($it->tanggal_selesai_rencana)->format('d/m/Y') : '-' }}
                         </td>
-                        <td class="border border-slate-300 px-3 py-2 font-bold">
-                            {{ $it->jumlah_pinjam }} {{ $it->barang->satuan ?? 'unit' }}
-                        </td>
-                        <td class="border border-slate-300 px-3 py-2">
-                            {{ \Carbon\Carbon::parse($it->tanggal_mulai)->format('d/m/Y') }} s/d {{ \Carbon\Carbon::parse($it->tanggal_selesai)->format('d/m/Y') }}
-                        </td>
-                        <td class="border border-slate-300 px-3 py-2 text-center font-bold">
-                            {{ $it->status }}
-                        </td>
+                        <td class="text-center"><strong>{{ $it->label_status }}</strong></td>
                     </tr>
-                    @empty
+                @empty
                     <tr>
-                        <td colspan="7" class="border border-slate-300 px-3 py-8 text-center text-slate-400">
-                            Tidak ada data peminjaman dalam periode laporan ini.
+                        <td colspan="7" class="text-center" style="padding: 20px;">
+                            Tidak ada data peminjaman fasilitas dalam periode laporan ini.
                         </td>
                     </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @endforelse
+            </tbody>
+        </table>
 
-        <!-- Signature Section -->
-        <div class="pt-8 flex justify-end font-sans">
-            <div class="text-center w-64 space-y-1">
-                <div class="text-xs text-slate-600">Tangerang, {{ now()->translatedFormat('d F Y') }}</div>
-                <div class="text-xs font-bold uppercase text-slate-800">{{ $pengaturan->jabatan_penandatangan }}</div>
-                <div class="h-20 flex items-center justify-center text-slate-300 italic text-[11px]">
-                    ( Tanda Tangan & Cap Kelurahan )
-                </div>
-                <div class="text-xs font-extrabold uppercase text-slate-900 underline">{{ $pengaturan->nama_lurah }}</div>
-                <div class="text-[11px] text-slate-600 font-mono">NIP. {{ $pengaturan->nip_lurah }}</div>
+        <div class="ttd-wrap">
+            <div class="ttd-box">
+                <div>Tangerang, {{ now()->translatedFormat('d F Y') }}</div>
+                <div class="jabatan">{{ $pengaturan->jabatan_penandatangan ?? 'Lurah Poris Jaya' }}</div>
+                <div class="ruang-ttd"></div>
+                <div class="nama">{{ $pengaturan->nama_lurah }}</div>
+                @if(!empty($pengaturan->nip_lurah))
+                    <div class="nip">NIP. {{ $pengaturan->nip_lurah }}</div>
+                @endif
             </div>
         </div>
-
     </div>
 
 </body>

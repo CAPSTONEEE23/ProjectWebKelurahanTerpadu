@@ -27,6 +27,7 @@ class PermohonanLayanan extends Model
         'user_id',
         'jenis_layanan_id',
         'catatan_pemohon',
+        'data_tambahan',
         'status',
         'rekomendasi_rt_rw',
         'catatan_petugas',
@@ -43,6 +44,7 @@ class PermohonanLayanan extends Model
     protected function casts(): array
     {
         return [
+            'data_tambahan'             => 'array',
             'tanggal_selesai'           => 'datetime',
             'tanggal_rekomendasi_rt_rw' => 'datetime',
             'tanggal_keputusan_lurah'   => 'datetime',
@@ -155,11 +157,46 @@ class PermohonanLayanan extends Model
     }
 
     /**
+     * Apakah permohonan dibatalkan secara mandiri oleh pemohon.
+     */
+    public function dibatalkanPemohon(): bool
+    {
+        return $this->status === 'Ditolak'
+            && str_starts_with((string) $this->catatan_petugas, 'Dibatalkan oleh pemohon');
+    }
+
+    /**
+     * Label status ramah-pengguna untuk badge UI (nilai kolom database tetap sesuai enum).
+     */
+    public function getLabelStatusAttribute(): string
+    {
+        if ($this->dibatalkanPemohon()) {
+            return 'Dibatalkan';
+        }
+
+        if ($this->status === 'Diajukan') {
+            return $this->pengantarRtRwSelesai()
+                ? 'Menunggu Verifikasi'
+                : 'Menunggu RT/RW';
+        }
+
+        if ($this->status === 'Menunggu Persetujuan Lurah') {
+            return 'Menunggu Persetujuan';
+        }
+
+        return $this->status;
+    }
+
+    /**
      * Standar warna badge status:
      * Menunggu = kuning, Diproses = biru, Disetujui = hijau, Selesai = hijau tua, Ditolak = merah, Perlu Revisi = oranye
      */
     public function getStatusBadgeAttribute(): string
     {
+        if ($this->dibatalkanPemohon()) {
+            return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
         return match($this->status) {
             'Diajukan'                                               => 'bg-amber-50 text-amber-800 border-amber-200',
             'Perlu Perbaikan'                                        => 'bg-orange-50 text-orange-800 border-orange-200',
@@ -190,6 +227,10 @@ class PermohonanLayanan extends Model
      */
     public function getLabelPengantarWilayahAttribute(): string
     {
+        if ($this->dibatalkanPemohon()) {
+            return 'Dibatalkan';
+        }
+
         return match($this->rekomendasi_rt_rw) {
             'Menunggu', 'Menunggu Verifikasi RT' => 'Menunggu Verifikasi RT',
             'Menunggu Verifikasi RW'             => 'Menunggu Verifikasi RW',

@@ -79,7 +79,11 @@ class KegiatanController extends Controller
             'deskripsi'            => 'required|string|min:10',
             'tanggal_kegiatan'     => 'required|date',
             'waktu_mulai'          => 'nullable|date_format:H:i',
-            'waktu_selesai'        => 'nullable|date_format:H:i|after:waktu_mulai',
+            'waktu_selesai'        => array_filter([
+                'nullable',
+                'date_format:H:i',
+                request()->filled('waktu_mulai') ? 'after:waktu_mulai' : null,
+            ]),
             'lokasi'               => 'required|string|max:255',
             'penyelenggara'        => 'required|string|max:150',
             'foto_kegiatan'        => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
@@ -92,6 +96,7 @@ class KegiatanController extends Controller
         return [
             'nama_kegiatan.required'    => 'Nama kegiatan wajib diisi.',
             'deskripsi.required'        => 'Uraian atau deskripsi kegiatan wajib diisi.',
+            'deskripsi.min'             => 'Uraian atau deskripsi kegiatan minimal 10 karakter.',
             'tanggal_kegiatan.required' => 'Tanggal pelaksanaan kegiatan wajib diisi.',
             'waktu_mulai.date_format'   => 'Format waktu mulai tidak valid. Gunakan format jam:menit, contoh 08:00.',
             'waktu_selesai.date_format' => 'Format waktu selesai tidak valid. Gunakan format jam:menit, contoh 12:00.',

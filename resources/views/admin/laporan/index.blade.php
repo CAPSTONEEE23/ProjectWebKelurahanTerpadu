@@ -42,11 +42,11 @@
         ],
         [
             'kategori'   => 'Sarana & Inventaris',
-            'judul'      => 'Rekap Peminjaman Aset',
-            'deskripsi'  => 'Rekapitulasi pemanfaatan aula, tenda, kursi, perangkat audio, dan barang inventaris kelurahan yang dipinjam warga.',
-            'stat1Label' => 'Total Pinjam',
+            'judul'      => 'Rekap Peminjaman Fasilitas',
+            'deskripsi'  => 'Rekapitulasi pemanfaatan aula, tenda, kursi, perangkat audio, dan fasilitas kelurahan yang dipinjam warga.',
+            'stat1Label' => 'Total Peminjaman',
             'stat1Nilai' => $stats['total_peminjaman'],
-            'stat2Label' => 'Dikembalikan',
+            'stat2Label' => 'Selesai',
             'stat2Nilai' => $stats['peminjaman_selesai'],
             'stat3Label' => 'Jadwal Aktif',
             'stat3Nilai' => $stats['peminjaman_aktif'],
@@ -67,11 +67,11 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ $dashboardRoute }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ $dashboardRoute }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Laporan Rekapitulasi</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Pusat Laporan Rekapitulasi</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Pusat Laporan Rekapitulasi</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Laporan operasional kelurahan siap filter dan siap cetak ber-Kop Surat resmi untuk pelaporan ke Kecamatan Batuceper.
             </p>
@@ -83,46 +83,44 @@
         @foreach($modulLaporan as $modul)
             <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-5">
                 <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-[#0a2647]/5 border border-[#0a2647]/10 text-[#0a2647] flex items-center justify-center shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="{{ $modul['icon'] }}"/>
                             </svg>
                         </div>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#b58942] mt-1">
-                            {{ $modul['kategori'] }}
-                        </span>
+                        <div class="min-w-0">
+                            <span class="text-[11px] font-semibold text-slate-400 block">{{ $modul['kategori'] }}</span>
+                            <h2 class="text-[15px] font-bold text-slate-900 leading-snug">{{ $modul['judul'] }}</h2>
+                        </div>
                     </div>
 
-                    <div>
-                        <h2 class="text-base font-extrabold text-[#0a2647]">{{ $modul['judul'] }}</h2>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">{{ $modul['deskripsi'] }}</p>
-                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">{{ $modul['deskripsi'] }}</p>
 
                     <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
-                        <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                             <p class="text-[10px] font-semibold text-slate-500 truncate">{{ $modul['stat1Label'] }}</p>
-                            <p class="text-base sm:text-lg font-extrabold text-[#0a2647] mt-0.5">{{ $modul['stat1Nilai'] }}</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">{{ $modul['stat1Nilai'] }}</p>
                         </div>
-                        <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                             <p class="text-[10px] font-semibold text-slate-500 truncate">{{ $modul['stat2Label'] }}</p>
-                            <p class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">{{ $modul['stat2Nilai'] }}</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">{{ $modul['stat2Nilai'] }}</p>
                         </div>
-                        <div class="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                             <p class="text-[10px] font-semibold text-slate-500 truncate">{{ $modul['stat3Label'] }}</p>
-                            <p class="text-base sm:text-lg font-extrabold text-amber-600 mt-0.5">{{ $modul['stat3Nilai'] }}</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">{{ $modul['stat3Nilai'] }}</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="space-y-2 pt-3 border-t border-slate-100">
                     <a href="{{ $modul['bukaUrl'] }}"
-                       class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors">
+                       class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors">
                         Filter & Buka Rekap
                     </a>
                     <a href="{{ $modul['cetakUrl'] }}" target="_blank" rel="noopener"
-                       class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 hover:text-[#0a2647] text-xs font-semibold transition-colors">
-                        <svg class="w-4 h-4 text-[#b58942]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 hover:text-[#0d5c9f] text-xs font-semibold transition-colors">
+                        <svg class="w-4 h-4 text-[#0d5c9f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                         </svg>
                         <span>Cetak Laporan</span>

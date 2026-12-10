@@ -26,18 +26,18 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('rtrw.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('rtrw.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Data Warga</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Data Warga Terdaftar</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Data Warga Terdaftar</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Direktori warga yang terdaftar di sistem pelayanan kelurahan pada wilayah {{ $isRt ? "RT {$nomorRt} / RW {$nomorRw}" : "RW {$nomorRw}" }}.
             </p>
         </div>
 
         <p class="text-xs font-medium text-slate-500 shrink-0">
-            Menampilkan <strong class="text-[#0a2647]">{{ $wargaList->total() }}</strong> warga
+            Menampilkan <strong class="text-slate-900">{{ $wargaList->total() }}</strong> warga
         </p>
     </div>
 
@@ -54,7 +54,7 @@
                 @if(!$isRt && $wilayahRw && $wilayahRw->rtList->count() > 0)
                     <div class="relative">
                         <select name="rt" onchange="this.form.submit()" aria-label="Filter wilayah RT"
-                                class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                                class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition cursor-pointer">
                             <option value="">Semua RT (RW {{ $nomorRw }})</option>
                             @foreach($wilayahRw->rtList as $rtItem)
                                 <option value="{{ $rtItem->nomor_rt }}" @selected($rtFilter === $rtItem->nomor_rt)>
@@ -68,7 +68,7 @@
                     </div>
                 @else
                     <span class="text-xs font-semibold text-slate-600">
-                        Cakupan: <strong class="text-[#0a2647]">RT {{ $nomorRt }} / RW {{ $nomorRw }}</strong>
+                        Cakupan: <strong class="text-slate-900">RT {{ $nomorRt }} / RW {{ $nomorRw }}</strong>
                     </span>
                 @endif
 
@@ -84,13 +84,13 @@
                 <div class="relative flex-1 md:w-72">
                     <input type="text" name="q" value="{{ $search }}"
                            placeholder="Cari nama warga, NIK, alamat..."
-                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
                 <button type="submit"
-                        class="px-4 py-2 bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
+                        class="px-4 py-2 bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
                     Cari
                 </button>
             </div>
@@ -105,21 +105,21 @@
                             <th class="py-3.5 px-4 font-bold text-center w-12">#</th>
 
                             <th class="py-3.5 px-4 font-bold">
-                                <a href="{{ $sortUrl('name') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('name') }}" class="inline-flex items-center gap-1.5 hover:text-[#0d5c9f] transition-colors group">
                                     <span>Nama Lengkap &amp; NIK</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'name' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'name' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'name' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'name' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
 
                             <th class="py-3.5 px-4 font-bold whitespace-nowrap">
-                                <a href="{{ $sortUrl('rt') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('rt') }}" class="inline-flex items-center gap-1.5 hover:text-[#0d5c9f] transition-colors group">
                                     <span>RT / RW</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'rt' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'rt' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'rt' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'rt' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
@@ -146,7 +146,7 @@
                                     <p class="font-mono text-[11px] text-slate-500 mt-0.5">{{ $w->nik ?? '-' }}</p>
                                 </td>
 
-                                <td class="py-3.5 px-4 whitespace-nowrap font-mono font-semibold text-[#0a2647]">
+                                <td class="py-3.5 px-4 whitespace-nowrap font-mono font-semibold text-slate-900">
                                     RT {{ str_pad($w->rt ?? '001', 3, '0', STR_PAD_LEFT) }} / RW {{ str_pad($w->rw ?? $nomorRw, 3, '0', STR_PAD_LEFT) }}
                                 </td>
 
@@ -160,7 +160,7 @@
                                         @if($cleanHpWarga)
                                             <a href="https://wa.me/{{ $cleanHpWarga }}" target="_blank" rel="noopener"
                                                title="Hubungi via WhatsApp"
-                                               class="text-[11px] font-semibold text-emerald-700 hover:underline">
+                                               class="text-[11px] font-semibold text-[#0d5c9f] hover:underline">
                                                 WA
                                             </a>
                                         @endif
@@ -168,7 +168,7 @@
                                 </td>
 
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                    <span class="font-semibold text-[#0a2647]">{{ $w->permohonan_layanan_count }} Surat</span>
+                                    <span class="font-semibold text-slate-900">{{ $w->permohonan_layanan_count }} Surat</span>
                                     <span class="text-slate-300 mx-1">&middot;</span>
                                     <span class="font-semibold text-slate-600">{{ $w->pengaduan_masyarakat_count }} Aduan</span>
                                 </td>

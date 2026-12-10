@@ -119,6 +119,7 @@ class UserController extends Controller
         $validated['rt'] = Wilayah::format($validated['rt'] ?? null);
 
         $user = User::create($validated);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         AuditLog::catat('Tambah Pengguna', 'Manajemen Pengguna', "Akun {$user->email} ({$user->role->nama_role}) dibuat oleh " . auth()->user()->name);
 

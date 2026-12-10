@@ -37,13 +37,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('petugas.peminjaman.index') }}" class="hover:text-[#0a2647] transition-colors">Peminjaman Fasilitas</a>
+                <a href="{{ route('petugas.peminjaman.index') }}" class="hover:text-[#0d5c9f] transition-colors">Peminjaman Fasilitas</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Master Inventaris</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Master Fasilitas &amp; Inventaris</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Master Fasilitas &amp; Inventaris</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Kelola daftar sarana prasarana kelurahan, stok unit, kondisi fisik, dan status ketersediaan katalog.
             </p>
@@ -56,8 +56,8 @@
             </a>
             <button type="button"
                     onclick="openInventarisModal('modalTambahBarang')"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-[#e2b86b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>Tambah Inventaris</span>
@@ -71,14 +71,14 @@
         {{-- Tab Aset Aktif vs Arsip Terhapus --}}
         <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-slate-100">
             <a href="{{ route('petugas.peminjaman.inventaris', ['tab' => 'aktif']) }}"
-               class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $tab !== 'arsip' ? 'bg-[#0a2647] text-white border-[#0a2647]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
+               class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $tab !== 'arsip' ? 'bg-[#0d5c9f] text-white border-[#0d5c9f]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
                 <span>Aset Aktif</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold leading-none {{ $tab !== 'arsip' ? 'bg-white/15 text-[#e2b86b]' : 'bg-slate-100 text-slate-600' }}">{{ $countAktif }}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold leading-none {{ $tab !== 'arsip' ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $countAktif }}</span>
             </a>
             <a href="{{ route('petugas.peminjaman.inventaris', ['tab' => 'arsip']) }}"
-               class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $tab === 'arsip' ? 'bg-[#0a2647] text-white border-[#0a2647]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
+               class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $tab === 'arsip' ? 'bg-[#0d5c9f] text-white border-[#0d5c9f]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50' }}">
                 <span>Arsip Terhapus</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold leading-none {{ $tab === 'arsip' ? 'bg-white/15 text-[#e2b86b]' : 'bg-slate-100 text-slate-600' }}">{{ $countArsip }}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold leading-none {{ $tab === 'arsip' ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $countArsip }}</span>
             </a>
         </div>
 
@@ -92,7 +92,7 @@
             <div class="flex flex-wrap items-center gap-2.5">
                 <div class="relative">
                     <select name="kategori" onchange="this.form.submit()" aria-label="Filter kategori inventaris"
-                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition cursor-pointer">
                         <option value="">Semua Kategori</option>
                         @foreach($kategoriList as $k)
                             <option value="{{ $k }}" @selected($kategori === $k)>{{ $k }}</option>
@@ -105,7 +105,7 @@
 
                 <div class="relative">
                     <select name="kondisi" onchange="this.form.submit()" aria-label="Filter kondisi fisik"
-                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition cursor-pointer">
                         <option value="">Semua Kondisi</option>
                         <option value="Baik" @selected($kondisi === 'Baik')>Baik</option>
                         <option value="Rusak Ringan" @selected($kondisi === 'Rusak Ringan')>Rusak Ringan</option>
@@ -128,13 +128,13 @@
                 <div class="relative flex-1 xl:w-72">
                     <input type="text" name="q" value="{{ $search }}"
                            placeholder="Cari kode, nama barang, lokasi..."
-                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
                 <button type="submit"
-                        class="px-4 py-2 bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
+                        class="px-4 py-2 bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
                     Cari
                 </button>
             </div>
@@ -149,31 +149,31 @@
                             <th class="py-3.5 px-4 font-bold text-center w-12">#</th>
 
                             <th class="py-3.5 px-4 font-bold whitespace-nowrap">
-                                <a href="{{ $sortUrl('kode_barang') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('kode_barang') }}" class="inline-flex items-center gap-1.5 hover:text-[#0d5c9f] transition-colors group">
                                     <span>Kode</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'kode_barang' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'kode_barang' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'kode_barang' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'kode_barang' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
 
                             <th class="py-3.5 px-4 font-bold">
-                                <a href="{{ $sortUrl('nama_barang') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('nama_barang') }}" class="inline-flex items-center gap-1.5 hover:text-[#0d5c9f] transition-colors group">
                                     <span>Nama Fasilitas &amp; Kategori</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'nama_barang' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'nama_barang' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'nama_barang' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'nama_barang' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
 
                             <th class="py-3.5 px-4 font-bold text-center whitespace-nowrap">
-                                <a href="{{ $sortUrl('jumlah_total') }}" class="inline-flex items-center justify-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('jumlah_total') }}" class="inline-flex items-center justify-center gap-1.5 hover:text-[#0d5c9f] transition-colors group">
                                     <span>Stok</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'jumlah_total' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'jumlah_total' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'jumlah_total' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'jumlah_total' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
@@ -191,7 +191,7 @@
                                     {{ $barangList->firstItem() + $loop->index }}
                                 </td>
 
-                                <td class="py-3.5 px-4 font-mono font-bold text-[#0a2647] whitespace-nowrap">
+                                <td class="py-3.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                                     {{ $b->kode_barang }}
                                 </td>
 
@@ -237,8 +237,8 @@
                                     @else
                                         <div class="inline-flex items-center justify-center gap-1.5">
                                             <button type="button"
-                                                    onclick='bukaModalEdit(@json($b))'
-                                                    class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-xs transition-colors cursor-pointer">
+                                                    data-barang="{{ json_encode($b) }}"
+                                                    class="js-edit-inventaris inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-xs transition-colors cursor-pointer">
                                                 Edit
                                             </button>
                                             <form action="{{ route('petugas.peminjaman.inventaris.destroy', $b->id) }}" method="POST" class="inline"
@@ -291,8 +291,8 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Inventaris</p>
-                <h3 class="text-base font-extrabold text-[#0a2647] mt-0.5">Tambah Inventaris Baru</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Inventaris</p>
+                <h3 class="text-base font-bold text-slate-900 mt-0.5">Tambah Inventaris Baru</h3>
             </div>
             <button type="button" onclick="closeInventarisModal('modalTambahBarang')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -306,30 +306,30 @@
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Kode Barang <span class="text-rose-600">*</span></label>
                     <input type="text" name="kode_barang" required placeholder="Contoh: INV-TND-005"
-                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] font-mono">
+                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] font-mono">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Kategori <span class="text-rose-600">*</span></label>
                     <input type="text" name="kategori" list="daftar-kategori-inventaris" required placeholder="Tenda / Mebel / Audio..."
-                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                 </div>
             </div>
 
             <div>
                 <label class="block font-bold text-slate-800 mb-1">Nama Fasilitas / Barang <span class="text-rose-600">*</span></label>
                 <input type="text" name="nama_barang" required placeholder="Contoh: Tenda Sarnafil 3x3 Meter"
-                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Jumlah Total Unit <span class="text-rose-600">*</span></label>
                     <input type="number" name="jumlah_total" min="1" value="1" required
-                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Kondisi Fisik <span class="text-rose-600">*</span></label>
-                    <select name="kondisi" required class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                    <select name="kondisi" required class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                         <option value="Baik">Baik</option>
                         <option value="Rusak Ringan">Rusak Ringan</option>
                         <option value="Rusak Berat">Rusak Berat</option>
@@ -340,17 +340,17 @@
             <div>
                 <label class="block font-bold text-slate-800 mb-1">Lokasi Penyimpanan <span class="text-rose-600">*</span></label>
                 <input type="text" name="lokasi_penyimpanan" required placeholder="Contoh: Gudang Bawah Aula Kelurahan"
-                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
             </div>
 
             <div>
                 <label class="block font-bold text-slate-800 mb-1">Deskripsi &amp; Kelengkapan</label>
                 <textarea name="deskripsi" rows="2" placeholder="Keterangan dimensi atau kelengkapan aksesoris..."
-                          class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]"></textarea>
+                          class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]"></textarea>
             </div>
 
             <label class="flex items-center gap-2 pt-1 cursor-pointer">
-                <input type="checkbox" name="dapat_dipinjam" value="1" checked class="rounded accent-[#0a2647] w-4 h-4">
+                <input type="checkbox" name="dapat_dipinjam" value="1" checked class="rounded accent-[#0d5c9f] w-4 h-4">
                 <span class="font-semibold text-slate-700">Aktifkan untuk dapat dipinjam warga di katalog</span>
             </label>
 
@@ -360,7 +360,7 @@
                     Batal
                 </button>
                 <button type="submit"
-                        class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold transition-colors cursor-pointer">
+                        class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold transition-colors cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -376,8 +376,8 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Inventaris</p>
-                <h3 class="text-base font-extrabold text-[#0a2647] mt-0.5">Edit Data Inventaris</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Inventaris</p>
+                <h3 class="text-base font-bold text-slate-900 mt-0.5">Edit Data Inventaris</h3>
             </div>
             <button type="button" onclick="closeInventarisModal('modalEditBarang')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -391,32 +391,32 @@
             <div>
                 <label class="block font-bold text-slate-800 mb-1">Nama Fasilitas / Barang <span class="text-rose-600">*</span></label>
                 <input type="text" id="edit_nama_barang" name="nama_barang" required
-                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
             </div>
 
             <div>
                 <label class="block font-bold text-slate-800 mb-1">Kategori <span class="text-rose-600">*</span></label>
                 <input type="text" id="edit_kategori" name="kategori" list="daftar-kategori-inventaris" required
-                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                       class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Jumlah Total <span class="text-rose-600">*</span></label>
                     <input type="number" id="edit_jumlah_total" name="jumlah_total" min="1" required
-                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Jumlah Tersedia <span class="text-rose-600">*</span></label>
                     <input type="number" id="edit_jumlah_tersedia" name="jumlah_tersedia" min="0" required
-                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Kondisi Fisik <span class="text-rose-600">*</span></label>
-                    <select id="edit_kondisi" name="kondisi" required class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                    <select id="edit_kondisi" name="kondisi" required class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                         <option value="Baik">Baik</option>
                         <option value="Rusak Ringan">Rusak Ringan</option>
                         <option value="Rusak Berat">Rusak Berat</option>
@@ -425,18 +425,18 @@
                 <div>
                     <label class="block font-bold text-slate-800 mb-1">Lokasi Penyimpanan <span class="text-rose-600">*</span></label>
                     <input type="text" id="edit_lokasi_penyimpanan" name="lokasi_penyimpanan" required
-                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]">
+                           class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]">
                 </div>
             </div>
 
             <div>
                 <label class="block font-bold text-slate-800 mb-1">Deskripsi</label>
                 <textarea id="edit_deskripsi" name="deskripsi" rows="2"
-                          class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647]"></textarea>
+                          class="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f]"></textarea>
             </div>
 
             <label class="flex items-center gap-2 pt-1 cursor-pointer">
-                <input type="checkbox" id="edit_dapat_dipinjam" name="dapat_dipinjam" value="1" class="rounded accent-[#0a2647] w-4 h-4">
+                <input type="checkbox" id="edit_dapat_dipinjam" name="dapat_dipinjam" value="1" class="rounded accent-[#0d5c9f] w-4 h-4">
                 <span class="font-semibold text-slate-700">Dapat dipinjam warga di katalog</span>
             </label>
 
@@ -446,7 +446,7 @@
                     Batal
                 </button>
                 <button type="submit"
-                        class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold transition-colors cursor-pointer">
+                        class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold transition-colors cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -460,7 +460,6 @@
         if (!el) return;
         el.classList.remove('hidden');
         el.classList.add('flex');
-        document.body.classList.add('overflow-hidden');
     }
 
     function closeInventarisModal(id) {
@@ -468,7 +467,6 @@
         if (!el) return;
         el.classList.add('hidden');
         el.classList.remove('flex');
-        document.body.classList.remove('overflow-hidden');
     }
 
     function bukaModalEdit(barang) {
@@ -488,6 +486,14 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.js-edit-inventaris').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                try {
+                    const barang = JSON.parse(this.getAttribute('data-barang') || '{}');
+                    bukaModalEdit(barang);
+                } catch (e) {}
+            });
+        });
         ['modalTambahBarang', 'modalEditBarang'].forEach(function (id) {
             const modal = document.getElementById(id);
             modal?.addEventListener('click', function (e) {

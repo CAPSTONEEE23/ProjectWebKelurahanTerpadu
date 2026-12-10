@@ -64,6 +64,12 @@ class DashboardController extends Controller implements HasMiddleware
             return 'Layanan ini tidak memerlukan surat pengantar RT/RW.';
         }
 
+        if ($permohonan->status === 'Ditolak') {
+            return $permohonan->dibatalkanPemohon()
+                ? 'Permohonan ini telah dibatalkan oleh pemohon, sehingga pengantar tidak dapat diproses lagi.'
+                : 'Permohonan ini telah ditolak, sehingga pengantar tidak dapat diproses lagi.';
+        }
+
         if ($permohonan->status !== 'Diajukan') {
             return 'Permohonan ini sudah diproses petugas kelurahan atau telah selesai, sehingga pengantar tidak dapat diubah lagi.';
         }
@@ -145,9 +151,10 @@ class DashboardController extends Controller implements HasMiddleware
                 $this->applyWargaScope($q, $wilayahRw);
             });
 
-        // Antrean menunggu sesuai level jabatan (RT vs RW)
+        // Antrean menunggu sesuai level jabatan (RT vs RW) — hanya tiket aktif berstatus Diajukan
         if ($nomorRt !== null) {
             $menungguCount = (clone $permohonanScopeQuery)
+                ->where('status', 'Diajukan')
                 ->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT'])
                 ->count();
             $selesaiCount = (clone $permohonanScopeQuery)
@@ -156,6 +163,7 @@ class DashboardController extends Controller implements HasMiddleware
         } else {
             // Ketua RW hanya mengesahkan pengantar yang sudah lolos Ketua RT
             $menungguCount = (clone $permohonanScopeQuery)
+                ->where('status', 'Diajukan')
                 ->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW')
                 ->count();
             $selesaiCount = (clone $permohonanScopeQuery)
@@ -229,18 +237,25 @@ class DashboardController extends Controller implements HasMiddleware
 
         $counts = [
             'semua'       => (clone $baseQuery)->count(),
-            'menunggu_rt' => (clone $baseQuery)->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT'])->count(),
-            'menunggu_rw' => (clone $baseQuery)->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW')->count(),
+            'menunggu_rt' => (clone $baseQuery)->where('status', 'Diajukan')->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT'])->count(),
+            'menunggu_rw' => (clone $baseQuery)->where('status', 'Diajukan')->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW')->count(),
             'selesai'     => (clone $baseQuery)->whereIn('rekomendasi_rt_rw', ['Disetujui', 'Disetujui RT & RW'])->count(),
             'langsung'    => (clone $baseQuery)->where('rekomendasi_rt_rw', 'Tidak Diperlukan')->count(),
         ];
 
         $query = clone $baseQuery;
 
-        if ($filter === 'menunggu' || $filter === 'menunggu_rt') {
-            $query->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT']);
+        if ($filter === 'menunggu') {
+            $query->where('status', 'Diajukan');
+            if ($nomorRt !== null) {
+                $query->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT']);
+            } else {
+                $query->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW');
+            }
+        } elseif ($filter === 'menunggu_rt') {
+            $query->where('status', 'Diajukan')->whereIn('rekomendasi_rt_rw', ['Menunggu', 'Menunggu Verifikasi RT']);
         } elseif ($filter === 'menunggu_rw') {
-            $query->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW');
+            $query->where('status', 'Diajukan')->where('rekomendasi_rt_rw', 'Menunggu Verifikasi RW');
         } elseif ($filter === 'selesai') {
             $query->whereIn('rekomendasi_rt_rw', ['Disetujui', 'Disetujui RT & RW']);
         } elseif ($filter === 'langsung') {
@@ -377,11 +392,39 @@ class DashboardController extends Controller implements HasMiddleware
 
             Notifikasi::kirim(
                 $terkini->user_id,
-                "Update Pengantar {$jabatan} — Tiket {$terkini->nomor_tiket}",
+                "Pembaruan Pengantar {$jabatan} — Tiket {$terkini->nomor_tiket}",
                 "{$jabatan} ({$user->name}): {$labelTahap}. Catatan: \"{$validated['catatan_rt_rw']}\"",
                 route('warga.permohonan.show', $terkini->nomor_tiket),
                 $validated['keputusan'] === 'setuju' ? 'info' : 'warning'
             );
+
+            // Rantai notifikasi berjenjang ke tahap berikutnya saat disetujui
+            if ($validated['keputusan'] === 'setuju') {
+                $terkini->loadMissing('pemohon', 'jenisLayanan');
+                $namaLayanan = $terkini->jenisLayanan->nama_layanan ?? 'surat';
+                $namaPemohon = $terkini->pemohon->name ?? 'Warga';
+
+                if ($user->isKetuaRt() && $terkini->pemohon) {
+                    // Ketua RT menyetujui -> beri tahu Ketua RW wilayah tersebut
+                    Notifikasi::kirimKePengurusWilayah(
+                        $terkini->pemohon,
+                        'rw',
+                        "Pengesahan Pengantar RW #{$terkini->nomor_tiket}",
+                        "Pengantar {$namaLayanan} milik {$namaPemohon} telah disetujui {$jabatan} dan menunggu pengesahan Ketua RW.",
+                        route('rtrw.permohonan.show', $terkini->nomor_tiket),
+                        'pelayanan'
+                    );
+                } elseif (!$user->isKetuaRt()) {
+                    // Ketua RW mengesahkan -> beri tahu Petugas Kelurahan bahwa berkas siap diperiksa
+                    Notifikasi::kirimKePeran(
+                        'petugas',
+                        "Pengantar RT/RW Selesai #{$terkini->nomor_tiket}",
+                        "Permohonan {$namaLayanan} dari {$namaPemohon} telah disahkan {$jabatan} dan siap diverifikasi di loket.",
+                        route('petugas.permohonan.show', $terkini->nomor_tiket),
+                        'pelayanan'
+                    );
+                }
+            }
 
             return null;
         });

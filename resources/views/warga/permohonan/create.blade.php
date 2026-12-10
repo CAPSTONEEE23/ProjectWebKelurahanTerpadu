@@ -73,11 +73,11 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Ajukan Surat Baru</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Pilih Jenis Surat</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Pilih Jenis Surat</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Pilih layanan surat yang Anda butuhkan, siapkan dokumen persyaratan (PDF, JPG, atau PNG), lalu isi formulir.
             </p>
@@ -92,13 +92,13 @@
     {{-- Bar Pencarian Layanan --}}
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p class="text-xs text-slate-600">
-            Menampilkan <strong class="text-[#0a2647]">{{ $layananList->count() }}</strong> layanan administrasi surat yang tersedia.
+            Menampilkan <strong class="text-slate-900">{{ $layananList->count() }}</strong> layanan administrasi surat yang tersedia.
         </p>
 
         <div class="relative w-full sm:w-80 shrink-0">
             <input type="text" id="search-layanan-input" value="{{ $search ?? '' }}"
                    placeholder="Cari nama atau jenis surat..."
-                   class="w-full pl-9 pr-8 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                   class="w-full pl-9 pr-8 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
@@ -122,7 +122,7 @@
                     $syaratCount = $item->syarat->count();
                     $visibleLimit = 4;
                 @endphp
-                <div class="layanan-card-item group relative bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-[#0a2647]/30 transition-all flex flex-col justify-between overflow-hidden"
+                <div class="layanan-card-item group relative bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-[#0d5c9f]/30 transition-all flex flex-col justify-between overflow-hidden"
                      data-search="{{ $searchIndex }}">
 
                     {{-- Aksen lengkung lembut di pojok kanan atas --}}
@@ -143,7 +143,7 @@
 
                         {{-- Nama & Deskripsi Surat --}}
                         <div>
-                            <h2 class="text-[15px] font-extrabold text-[#0a2647] leading-snug">
+                            <h2 class="text-[15px] font-bold text-slate-900 leading-snug">
                                 {{ $item->nama_layanan }}
                             </h2>
                             <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
@@ -164,7 +164,7 @@
                                             <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 {{ $syarat->is_wajib ? $tema['dot'] : 'bg-slate-300' }}"></span>
                                             <span class="flex-1">
                                                 {{ $syarat->nama_syarat }}
-                                                @if(!$syarat->is_wajib)
+                                                @if(!$syarat->is_wajib && !str_contains(strtolower($syarat->nama_syarat), '(opsional)'))
                                                     <span class="text-[11px] text-slate-400">(Opsional)</span>
                                                 @endif
                                             </span>
@@ -190,7 +190,7 @@
                                     <button type="button"
                                             data-toggle-syarat="extra-syarat-{{ $item->id }}"
                                             data-total-count="{{ $syaratCount }}"
-                                            class="text-[11px] font-semibold text-[#0a2647] hover:text-[#b58942] hover:underline inline-flex items-center gap-1 pt-0.5 cursor-pointer">
+                                            class="text-[11px] font-semibold text-slate-900 hover:text-[#0d5c9f] hover:underline inline-flex items-center gap-1 pt-0.5 cursor-pointer">
                                         <span>Lihat Semua Persyaratan ({{ $syaratCount }})</span>
                                     </button>
                                 @endif
@@ -209,7 +209,7 @@
                             <span>Estimasi <strong class="text-slate-800">{{ $item->estimasi_hari }} hari kerja</strong></span>
                         </span>
                         <a href="{{ route('warga.permohonan.form', $item->slug) }}"
-                           class="inline-flex items-center justify-center py-2 px-4 rounded-lg bg-white border border-slate-300 text-[#0a2647] group-hover:bg-[#0a2647] group-hover:text-white group-hover:border-[#0a2647] font-bold text-xs shadow-2xs transition-colors shrink-0">
+                           class="inline-flex items-center justify-center py-2 px-4 rounded-lg bg-white border border-slate-300 text-slate-900 group-hover:bg-[#0d5c9f] group-hover:text-white group-hover:border-[#0d5c9f] font-bold text-xs shadow-2xs transition-colors shrink-0">
                             Ajukan Surat
                         </a>
                     </div>
@@ -219,12 +219,12 @@
 
         {{-- Empty State Filter --}}
         <div id="layanan-empty-filter" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-xs p-12 text-center space-y-2">
-            <p class="text-sm font-bold text-[#0a2647]">Layanan surat tidak ditemukan</p>
+            <p class="text-sm font-bold text-slate-900">Layanan surat tidak ditemukan</p>
             <p class="text-xs text-slate-500">Coba gunakan kata kunci pencarian lainnya.</p>
         </div>
     @else
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-12 text-center space-y-2">
-            <p class="text-sm font-bold text-[#0a2647]">Belum ada layanan surat aktif saat ini</p>
+            <p class="text-sm font-bold text-slate-900">Belum ada layanan surat aktif saat ini</p>
             <p class="text-xs text-slate-500">Silakan hubungi loket pelayanan Kelurahan Poris Jaya untuk informasi lebih lanjut.</p>
         </div>
     @endif

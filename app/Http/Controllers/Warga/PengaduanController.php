@@ -39,7 +39,7 @@ class PengaduanController extends Controller
         }
 
         $statusDiproses = [
-            'Diverifikasi',
+            'Diterima',
             'Ditindaklanjuti',
             'Diteruskan ke Instansi Terkait',
         ];
@@ -214,6 +214,16 @@ class PengaduanController extends Controller
                 "Pengaduan Baru #{$nomorPengaduan}",
                 "Laporan '{$validated['judul_pengaduan']}' ({$validated['kategori']}) masuk dan menunggu verifikasi petugas.",
                 route('petugas.pengaduan.show', $nomorPengaduan),
+                'pengaduan'
+            );
+
+            // Notifikasi informasi untuk Ketua RT & Ketua RW wilayah pelapor
+            Notifikasi::kirimKePengurusWilayah(
+                Auth::user(),
+                'semua',
+                "Pengaduan Lingkungan #{$nomorPengaduan}",
+                "Warga wilayah Anda melaporkan '{$validated['judul_pengaduan']}' ({$validated['kategori']}) di {$validated['lokasi_kejadian']}.",
+                route('rtrw.pengaduan.index'),
                 'pengaduan'
             );
 

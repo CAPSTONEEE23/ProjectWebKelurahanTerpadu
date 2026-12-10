@@ -27,7 +27,7 @@ class JenisLayananSeeder extends Seeder
                 'deskripsi' => 'Surat pengantar dari Kelurahan untuk pengurusan Surat Keterangan Catatan Kepolisian (SKCK) di Polsek / Polres.',
                 'estimasi_hari' => 1,
                 'biaya' => 0,
-                'perlu_persetujuan_lurah' => false,
+                'perlu_persetujuan_lurah' => true,
                 'icon' => 'shield-check',
                 'syarat' => [
                     ['nama_syarat' => 'KTP Pemohon (Asli / Fotokopi)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
@@ -42,7 +42,7 @@ class JenisLayananSeeder extends Seeder
                 'deskripsi' => 'Surat keterangan resmi yang menyatakan bahwa pemohon bertempat tinggal/berdomisili di wilayah Kelurahan Poris Jaya.',
                 'estimasi_hari' => 1,
                 'biaya' => 0,
-                'perlu_persetujuan_lurah' => false,
+                'perlu_persetujuan_lurah' => true,
                 'icon' => 'home',
                 'syarat' => [
                     ['nama_syarat' => 'KTP Pemohon', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
@@ -83,22 +83,6 @@ class JenisLayananSeeder extends Seeder
                 ],
             ],
             [
-                'kode_layanan' => 'KEMATIAN',
-                'nama_layanan' => 'Surat Keterangan Kematian',
-                'slug' => 'surat-keterangan-kematian',
-                'deskripsi' => 'Penerbitan surat keterangan kematian warga untuk pengurusan akta kematian di Disdukcapil atau administrasi pemakaman.',
-                'estimasi_hari' => 1,
-                'biaya' => 0,
-                'perlu_persetujuan_lurah' => true,
-                'icon' => 'user-minus',
-                'syarat' => [
-                    ['nama_syarat' => 'KTP Almarhum / Almarhumah', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
-                    ['nama_syarat' => 'KTP Pelapor (Ahli Waris/Keluarga)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
-                    ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
-                    ['nama_syarat' => 'Surat Keterangan Kematian RS / Puskesmas atau Surat Pernyataan Keluarga', 'keterangan' => 'Dari RS/Puskesmas jika meninggal di fasilitas kesehatan, atau surat pernyataan keluarga jika meninggal di rumah', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 4],
-                ],
-            ],
-            [
                 'kode_layanan' => 'BELUM_NIKAH',
                 'nama_layanan' => 'Surat Keterangan Belum Menikah',
                 'slug' => 'surat-keterangan-belum-menikah',
@@ -133,8 +117,9 @@ class JenisLayananSeeder extends Seeder
             unset($item['syarat']);
 
             // Sesuai ketentuan umum pelayanan kelurahan di Kota Tangerang (pola PANGKAS -> PATEN),
-            // seluruh 6 layanan surat keterangan kelurahan melewati verifikasi pengantar digital RT -> RW.
+            // seluruh layanan surat keterangan kelurahan melewati verifikasi pengantar digital RT -> RW.
             $item['perlu_pengantar_rt_rw'] = true;
+            $item['is_aktif'] = true;
 
             $layanan = JenisLayanan::updateOrCreate(
                 ['kode_layanan' => $item['kode_layanan']],
@@ -152,5 +137,8 @@ class JenisLayananSeeder extends Seeder
                 );
             }
         }
+
+        // Nonaktifkan layanan KEMATIAN agar tidak tampil di katalog warga/publik
+        JenisLayanan::where('kode_layanan', 'KEMATIAN')->update(['is_aktif' => false]);
     }
 }

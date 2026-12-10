@@ -9,13 +9,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('warga.permohonan.create') }}" class="hover:text-[#0a2647] transition-colors">Ajukan Surat Baru</a>
+                <a href="{{ route('warga.permohonan.create') }}" class="hover:text-[#0d5c9f] transition-colors">Ajukan Surat Baru</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Formulir</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">{{ $layanan->nama_layanan }}</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">{{ $layanan->nama_layanan }}</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Lengkapi formulir di bawah ini dengan benar. Kolom bertanda <span class="text-rose-600 font-bold">*</span> wajib diisi.
             </p>
@@ -38,7 +38,7 @@
 
         {{-- ========== 1. DESKRIPSI LAYANAN ========== --}}
         <section class="space-y-3">
-            <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Deskripsi Layanan</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Deskripsi Layanan</h2>
             <div class="rounded-xl bg-[#fff3cd] border border-[#f0d37b] p-4 sm:p-5 text-xs sm:text-[13px] text-slate-900 space-y-1.5 leading-relaxed">
                 @if($layanan->deskripsi)
                     <p>{{ $layanan->deskripsi }}</p>
@@ -56,11 +56,11 @@
         <section class="space-y-4 pt-6 border-t border-slate-200">
             <div class="flex items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Data Pemohon</h2>
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Data Pemohon</h2>
                     <p class="text-[11px] text-slate-500 mt-0.5">Terisi otomatis dari profil akun Anda.</p>
                 </div>
                 <a href="{{ route('profile') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] hover:underline transition-colors shrink-0">
+                   class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] hover:underline transition-colors shrink-0">
                     Perbarui Profil
                 </a>
             </div>
@@ -68,9 +68,8 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-800 mb-1.5">Nomor Induk Kependudukan (NIK) <span class="text-rose-600">*</span></label>
-                    <input type="text" value="{{ $user->masked_nik }}" disabled
-                           class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-mono font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed select-none focus:outline-none">
-                    <p class="text-[11px] text-slate-500 mt-1">Sebagian digit NIK disamarkan pada tampilan demi keamanan privasi Anda.</p>
+                    <input type="text" value="{{ $user->nik }}" disabled
+                           class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 disabled:opacity-100 cursor-not-allowed select-none focus:outline-none">
                 </div>
 
                 <div>
@@ -99,9 +98,57 @@
             </div>
         </section>
 
+        {{-- ========== 2B. DATA USAHA (KHUSUS SKU) ========== --}}
+        @if(strtoupper((string) $layanan->kode_layanan) === 'SKU')
+            <section class="space-y-4 pt-6 border-t border-slate-200">
+                <div>
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Data Usaha</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Informasi usaha yang akan dicantumkan pada Surat Keterangan Usaha (SKU).</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="nama_usaha" class="block text-xs font-bold text-slate-800">
+                            Nama Usaha <span class="text-rose-600">*</span>
+                        </label>
+                        <input type="text" id="nama_usaha" name="nama_usaha" value="{{ old('nama_usaha') }}" required
+                               placeholder="Contoh: Warung Sembako Berkah Jaya"
+                               class="w-full px-3.5 py-2.5 bg-white border @error('nama_usaha') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
+                        @error('nama_usaha')
+                            <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="jenis_usaha" class="block text-xs font-bold text-slate-800">
+                            Jenis / Bidang Usaha <span class="text-rose-600">*</span>
+                        </label>
+                        <input type="text" id="jenis_usaha" name="jenis_usaha" value="{{ old('jenis_usaha') }}" required
+                               placeholder="Contoh: Perdagangan Sembako / Kuliner"
+                               class="w-full px-3.5 py-2.5 bg-white border @error('jenis_usaha') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
+                        @error('jenis_usaha')
+                            <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="sm:col-span-2 space-y-1.5">
+                        <label for="alamat_usaha" class="block text-xs font-bold text-slate-800">
+                            Alamat Lokasi Usaha <span class="text-rose-600">*</span>
+                        </label>
+                        <input type="text" id="alamat_usaha" name="alamat_usaha" value="{{ old('alamat_usaha', $user->alamat) }}" required
+                               placeholder="Contoh: Jl. Poris Jaya Raya No. 12, RT 004/RW 005, Kel. Poris Jaya"
+                               class="w-full px-3.5 py-2.5 bg-white border @error('alamat_usaha') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
+                        @error('alamat_usaha')
+                            <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </section>
+        @endif
+
         {{-- ========== 3. KEPERLUAN PENGAJUAN ========== --}}
         <section class="space-y-4 pt-6 border-t border-slate-200">
-            <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Keperluan Pengajuan</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Keperluan Pengajuan</h2>
 
             <div class="space-y-1.5">
                 <label for="catatan_pemohon" class="block text-xs font-bold text-slate-800">
@@ -109,7 +156,7 @@
                 </label>
                 <textarea id="catatan_pemohon" name="catatan_pemohon" rows="3" required
                           placeholder="Contoh: Persyaratan administrasi melamar pekerjaan di PT ..., pengajuan beasiswa pendidikan anak, atau pengurusan usaha mikro."
-                          class="w-full px-3.5 py-2.5 bg-white border @error('catatan_pemohon') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">{{ old('catatan_pemohon') }}</textarea>
+                          class="w-full px-3.5 py-2.5 bg-white border @error('catatan_pemohon') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">{{ old('catatan_pemohon') }}</textarea>
                 @error('catatan_pemohon')
                     <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
                 @enderror
@@ -119,9 +166,9 @@
             </div>
         </section>
 
-        {{-- ========== 4. UPLOAD FILE PERSYARATAN ========== --}}
+        {{-- ========== 4. UNGGAH FILE PERSYARATAN ========== --}}
         <section class="space-y-4 pt-6 border-t border-slate-200">
-            <h2 class="text-sm font-extrabold uppercase tracking-wide text-[#0a2647]">Upload Berkas Persyaratan</h2>
+            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-900">Unggah Berkas Persyaratan</h2>
 
             {{-- Kotak Panduan Foto/Scan Berkas (Kuning Solid Jelas) --}}
             <div class="rounded-xl bg-[#fff3cd] border border-[#f0d37b] p-4 sm:p-5 text-xs text-slate-900 leading-relaxed">
@@ -145,14 +192,14 @@
                             {{ $syarat->nama_syarat }}
                             @if($syarat->is_wajib)
                                 <span class="text-rose-600">*</span>
-                            @else
+                            @elseif(!str_contains(strtolower($syarat->nama_syarat), '(opsional)'))
                                 <span class="text-[11px] font-normal text-slate-500">(Opsional)</span>
                             @endif
                         </label>
 
                         <div class="flex items-center gap-3.5">
                             {{-- Ikon Dokumen Upload --}}
-                            <div id="icon-{{ $fieldName }}" class="w-12 h-14 shrink-0 text-[#0a2647] transition-colors">
+                            <div id="icon-{{ $fieldName }}" class="w-12 h-14 shrink-0 text-slate-900 transition-colors">
                                 <svg class="w-full h-full" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                     <path d="M12 2H40C43.3137 2 46 4.68629 46 8V48C46 51.3137 43.3137 54 40 54H8C4.68629 54 2 51.3137 2 48V14L12 2Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
                                     <path d="M2 14L12 2H40C43.3137 2 46 4.68629 46 8V20H2V14Z" fill="currentColor"/>
@@ -171,8 +218,8 @@
                                     <span class="font-normal text-slate-500">Maks. {{ $maxMb }} MB</span>
                                 </p>
 
-                                <label class="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg bg-white border @error($fieldName) border-rose-400 @else border-slate-300 hover:border-[#0a2647]/60 @enderror transition-colors cursor-pointer">
-                                    <span class="px-3 py-1 rounded bg-slate-200 hover:bg-[#0a2647] hover:text-white text-slate-800 text-xs font-semibold transition-colors shrink-0">
+                                <label class="relative flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg bg-white border @error($fieldName) border-rose-400 @else border-slate-300 hover:border-[#0d5c9f]/60 @enderror transition-colors cursor-pointer">
+                                    <span class="px-3 py-1 rounded bg-slate-200 hover:bg-[#0d5c9f] hover:text-white text-slate-800 text-xs font-semibold transition-colors shrink-0">
                                         Pilih Berkas
                                     </span>
                                     <span id="label-{{ $fieldName }}" class="text-xs text-slate-500 truncate">
@@ -180,7 +227,7 @@
                                     </span>
                                     <input type="file" name="{{ $fieldName }}" id="{{ $fieldName }}"
                                            accept=".pdf,.jpg,.jpeg,.png"
-                                           class="hidden file-input-trigger"
+                                           class="sr-only file-input-trigger"
                                            data-target="label-{{ $fieldName }}"
                                            data-meta="meta-{{ $fieldName }}"
                                            data-icon="icon-{{ $fieldName }}"
@@ -207,7 +254,7 @@
         <section class="pt-6 border-t border-slate-200 space-y-5">
             <label class="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" name="pernyataan" value="1" required
-                       class="w-4 h-4 rounded text-[#0a2647] border-slate-300 focus:ring-[#0a2647] mt-0.5 shrink-0">
+                       class="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-[#0d5c9f] mt-0.5 shrink-0">
                 <span class="text-xs text-slate-700 leading-relaxed">
                     Saya menyatakan bahwa seluruh data dan berkas persyaratan yang saya unggah adalah benar, sah, dan sesuai dengan dokumen asli. <span class="text-rose-600 font-bold">*</span>
                 </span>
@@ -229,7 +276,7 @@
                 </div>
 
                 <button type="submit"
-                        class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
+                        class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
                     Kirim Permohonan
                 </button>
             </div>
@@ -270,14 +317,10 @@
         if (label) {
             label.textContent = 'Belum ada berkas';
             label.classList.add('text-slate-500');
-            label.classList.remove('text-emerald-700', 'font-semibold');
+            label.classList.remove('text-slate-800', 'font-semibold');
         }
         if (meta) {
             meta.innerHTML = `Ukuran : <span class="font-normal text-slate-500">-</span> <span class="mx-1 text-slate-300">|</span> Tipe : <span class="font-normal text-slate-500">-</span> <span class="mx-1 text-slate-300">|</span> <span class="font-normal text-slate-500">Maks. ${maxMb} MB</span>`;
-        }
-        if (icon) {
-            icon.classList.remove('text-emerald-600');
-            icon.classList.add('text-[#0a2647]');
         }
     }
 
@@ -299,14 +342,10 @@
                 if (label) {
                     label.textContent = file.name;
                     label.classList.remove('text-slate-500');
-                    label.classList.add('text-emerald-700', 'font-semibold');
+                    label.classList.add('text-slate-800', 'font-semibold');
                 }
                 if (meta) {
                     meta.innerHTML = `Ukuran : <span class="text-slate-800">${sizeText}</span> <span class="mx-1 text-slate-300">|</span> Tipe : <span class="text-slate-800">${ext}</span> <span class="mx-1 text-slate-300">|</span> <span class="font-normal text-slate-500">Maks. ${maxMb} MB</span>`;
-                }
-                if (icon) {
-                    icon.classList.remove('text-[#0a2647]');
-                    icon.classList.add('text-emerald-600');
                 }
             } else {
                 resetFileDisplay(this);
@@ -322,9 +361,12 @@
         document.querySelectorAll('.file-input-trigger').forEach(resetFileDisplay);
     });
 
-    form?.addEventListener('submit', function() {
+    function clearDraft() {
         try { localStorage.removeItem(draftKey); } catch (e) {}
-    });
+    }
+
+    form?.addEventListener('submit', clearDraft);
+    form?.addEventListener('kelurahan:confirmed-submit', clearDraft);
 })();
 </script>
 @endpush

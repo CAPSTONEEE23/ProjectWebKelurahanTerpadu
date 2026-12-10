@@ -32,7 +32,7 @@ class DashboardController extends Controller
         $permohonanDitolak  = PermohonanLayanan::where('status', 'Ditolak')->count();
 
         $totalPengaduan   = PengaduanMasyarakat::count();
-        $pengaduanMasuk   = PengaduanMasyarakat::whereIn('status', ['Diajukan', 'Diverifikasi'])->count();
+        $pengaduanMasuk   = PengaduanMasyarakat::whereIn('status', ['Diajukan', 'Diterima'])->count();
         $pengaduanSelesai = PengaduanMasyarakat::where('status', 'Selesai')->count();
 
         $totalInventaris   = BarangInventaris::count();

@@ -160,7 +160,24 @@ class PermohonanController extends Controller
             $messages["{$fieldName}.max"]   = "Ukuran berkas '{$syarat->nama_syarat}' maksimal " . round($maxKb / 1024, 1) . " MB.";
         }
 
+        $isSku = strtoupper((string) $layanan->kode_layanan) === 'SKU';
+        if ($isSku) {
+            $rules['nama_usaha']   = 'required|string|min:3|max:150';
+            $rules['jenis_usaha']  = 'required|string|min:3|max:150';
+            $rules['alamat_usaha'] = 'required|string|min:5|max:255';
+
+            $messages['nama_usaha.required']   = 'Nama usaha wajib diisi untuk pengajuan SKU.';
+            $messages['jenis_usaha.required']  = 'Jenis / bidang usaha wajib diisi untuk pengajuan SKU.';
+            $messages['alamat_usaha.required'] = 'Alamat lokasi usaha wajib diisi untuk pengajuan SKU.';
+        }
+
         $validated = $request->validate($rules, $messages);
+
+        $dataTambahan = $isSku ? [
+            'nama_usaha'   => trim($validated['nama_usaha']),
+            'jenis_usaha'  => trim($validated['jenis_usaha']),
+            'alamat_usaha' => trim($validated['alamat_usaha']),
+        ] : null;
 
         $berkasTersimpan = [];
 
@@ -186,6 +203,7 @@ class PermohonanController extends Controller
                 'user_id'           => Auth::id(),
                 'jenis_layanan_id'  => $layanan->id,
                 'catatan_pemohon'   => $validated['catatan_pemohon'],
+                'data_tambahan'     => $dataTambahan,
                 'status'            => 'Diajukan',
                 'rekomendasi_rt_rw' => $layanan->perlu_pengantar_rt_rw ? 'Menunggu Verifikasi RT' : 'Tidak Diperlukan',
             ]);
@@ -219,12 +237,16 @@ class PermohonanController extends Controller
             }
 
             // 6. Buat Log Riwayat Status Pertama
+            $keteranganAwal = $layanan->perlu_pengantar_rt_rw
+                ? 'Permohonan berhasil dikirim oleh pemohon. Menunggu verifikasi pengantar oleh Ketua RT setempat.'
+                : 'Permohonan berhasil dikirim oleh pemohon. Menunggu pemeriksaan berkas oleh petugas kelurahan.';
+
             RiwayatStatusPermohonan::create([
                 'permohonan_layanan_id' => $permohonan->id,
                 'user_id'               => Auth::id(),
                 'status_sebelumnya'     => null,
                 'status_baru'           => 'Diajukan',
-                'keterangan'            => 'Permohonan berhasil dikirim oleh pemohon. Menunggu pemeriksaan berkas oleh petugas kelurahan.',
+                'keterangan'            => $keteranganAwal,
             ]);
 
             DB::commit();
@@ -237,25 +259,46 @@ class PermohonanController extends Controller
             );
 
             // Notifikasi untuk Pemohon
+            $pemohon = Auth::user();
+            $pesanPemohon = $layanan->perlu_pengantar_rt_rw
+                ? "Permohonan {$layanan->nama_layanan} berhasil dikirim dan menunggu verifikasi Ketua RT."
+                : "Permohonan {$layanan->nama_layanan} berhasil dikirim dan menunggu pemeriksaan petugas.";
+
             Notifikasi::kirim(
-                Auth::id(),
+                $pemohon->id,
                 "Permohonan Surat #{$permohonan->nomor_tiket} Terkirim",
-                "Permohonan {$layanan->nama_layanan} berhasil dikirim dan menunggu pemeriksaan petugas.",
+                $pesanPemohon,
                 route('warga.permohonan.show', $permohonan->nomor_tiket),
                 'pelayanan'
             );
 
-            // Notifikasi untuk Petugas
-            Notifikasi::kirimKePeran(
-                'petugas',
-                "Permohonan Surat Baru #{$permohonan->nomor_tiket}",
-                "Permohonan {$layanan->nama_layanan} baru dari " . Auth::user()->name . " menunggu verifikasi.",
-                route('petugas.permohonan.show', $permohonan->nomor_tiket),
-                'pelayanan'
-            );
+            // Notifikasi berjenjang: jika perlu pengantar RT/RW, kirim ke Ketua RT wilayah warga;
+            // jika langsung loket, kirim ke Petugas Kelurahan.
+            if ($layanan->perlu_pengantar_rt_rw) {
+                Notifikasi::kirimKePengurusWilayah(
+                    $pemohon,
+                    'rt',
+                    "Verifikasi Pengantar RT #{$permohonan->nomor_tiket}",
+                    "Permohonan {$layanan->nama_layanan} dari {$pemohon->name} (RT {$pemohon->rt}/RW {$pemohon->rw}) menunggu verifikasi Ketua RT.",
+                    route('rtrw.permohonan.show', $permohonan->nomor_tiket),
+                    'pelayanan'
+                );
+            } else {
+                Notifikasi::kirimKePeran(
+                    'petugas',
+                    "Permohonan Surat Baru #{$permohonan->nomor_tiket}",
+                    "Permohonan {$layanan->nama_layanan} baru dari {$pemohon->name} menunggu verifikasi.",
+                    route('petugas.permohonan.show', $permohonan->nomor_tiket),
+                    'pelayanan'
+                );
+            }
+
+            $pesanFlash = $layanan->perlu_pengantar_rt_rw
+                ? "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Pengajuan Anda menunggu verifikasi pengantar Ketua RT setempat."
+                : "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Petugas kami akan segera memverifikasi berkas Anda.";
 
             return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)
-                ->with('success', "Permohonan berhasil diajukan dengan Nomor Tiket: {$nomorTiket}. Petugas kami akan segera memverifikasi berkas Anda.");
+                ->with('success', $pesanFlash);
 
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -380,19 +423,102 @@ class PermohonanController extends Controller
 
         AuditLog::catat("Perbaikan Berkas #{$permohonan->nomor_tiket}", 'Pelayanan', 'Pemohon mengirim perbaikan berkas permohonan.');
 
-        Notifikasi::kirimKePeran(
-            'petugas',
-            "Perbaikan Berkas #{$permohonan->nomor_tiket}",
-            'Pemohon telah mengirim perbaikan berkas dan permohonan kembali menunggu pemeriksaan.',
-            route('petugas.permohonan.show', $permohonan->nomor_tiket),
-            'pelayanan'
-        );
+        if ($ulangDariRt) {
+            Notifikasi::kirimKePengurusWilayah(
+                Auth::user(),
+                'rt',
+                "Perbaikan Berkas Pengantar #{$permohonan->nomor_tiket}",
+                'Pemohon (' . Auth::user()->name . ') telah mengirim perbaikan berkas dan menunggu verifikasi ulang Ketua RT.',
+                route('rtrw.permohonan.show', $permohonan->nomor_tiket),
+                'pelayanan'
+            );
+        } else {
+            Notifikasi::kirimKePeran(
+                'petugas',
+                "Perbaikan Berkas #{$permohonan->nomor_tiket}",
+                'Pemohon telah mengirim perbaikan berkas dan permohonan kembali menunggu pemeriksaan.',
+                route('petugas.permohonan.show', $permohonan->nomor_tiket),
+                'pelayanan'
+            );
+        }
 
         $pesan = $ulangDariRt
             ? 'Perbaikan berhasil dikirim. Permohonan Anda akan diperiksa kembali oleh Ketua RT, lalu Ketua RW.'
             : 'Perbaikan berhasil dikirim. Petugas kelurahan akan memeriksa kembali berkas Anda.';
 
         return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)->with('success', $pesan);
+    }
+
+    /**
+     * Warga membatalkan permohonan surat secara mandiri selama belum diverifikasi petugas
+     * (status masih 'Diajukan' atau 'Perlu Perbaikan').
+     */
+    public function batal(string $nomorTiket)
+    {
+        $permohonan = PermohonanLayanan::with(['jenisLayanan', 'pemohon'])
+            ->where('nomor_tiket', $nomorTiket)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        if (!in_array($permohonan->status, ['Diajukan', 'Perlu Perbaikan'], true)) {
+            return back()->with('error', 'Permohonan surat hanya dapat dibatalkan selama masih berstatus Diajukan atau Perlu Perbaikan (sebelum diverifikasi petugas).');
+        }
+
+        $statusLama = $permohonan->status;
+
+        $gagal = DB::transaction(function () use ($permohonan, $statusLama) {
+            $terkini = PermohonanLayanan::whereKey($permohonan->id)->lockForUpdate()->first();
+            if (!$terkini || !in_array($terkini->status, ['Diajukan', 'Perlu Perbaikan'], true)) {
+                return 'Permohonan sudah diproses sehingga tidak dapat dibatalkan lagi.';
+            }
+
+            $terkini->update([
+                'status'          => 'Ditolak',
+                'catatan_petugas' => 'Dibatalkan oleh pemohon secara mandiri.',
+            ]);
+
+            RiwayatStatusPermohonan::create([
+                'permohonan_layanan_id' => $terkini->id,
+                'user_id'               => Auth::id(),
+                'status_sebelumnya'     => $statusLama,
+                'status_baru'           => 'Dibatalkan',
+                'keterangan'            => 'Permohonan surat dibatalkan secara mandiri oleh pemohon.',
+            ]);
+
+            return null;
+        });
+
+        if ($gagal) {
+            return back()->with('error', $gagal);
+        }
+
+        AuditLog::catat(
+            "Pembatalan Surat #{$permohonan->nomor_tiket}",
+            'Pelayanan',
+            'Pemohon membatalkan permohonan ' . ($permohonan->jenisLayanan->nama_layanan ?? 'surat') . " secara mandiri (sebelumnya: {$statusLama})."
+        );
+
+        if ($permohonan->jenisLayanan?->perlu_pengantar_rt_rw && !$permohonan->pengantarRtRwSelesai()) {
+            Notifikasi::kirimKePengurusWilayah(
+                Auth::user(),
+                'semua',
+                "Permohonan Surat #{$permohonan->nomor_tiket} Dibatalkan",
+                'Pemohon membatalkan permohonan ' . ($permohonan->jenisLayanan->nama_layanan ?? 'surat') . ' secara mandiri.',
+                route('rtrw.permohonan.show', $permohonan->nomor_tiket),
+                'info'
+            );
+        } else {
+            Notifikasi::kirimKePeran(
+                'petugas',
+                "Permohonan Surat #{$permohonan->nomor_tiket} Dibatalkan",
+                'Pemohon membatalkan permohonan ' . ($permohonan->jenisLayanan->nama_layanan ?? 'surat') . ' secara mandiri.',
+                route('petugas.permohonan.show', $permohonan->nomor_tiket),
+                'info'
+            );
+        }
+
+        return redirect()->route('warga.permohonan.index')
+            ->with('success', "Permohonan surat {$nomorTiket} berhasil dibatalkan.");
     }
 
     /**

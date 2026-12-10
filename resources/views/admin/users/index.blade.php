@@ -12,15 +12,15 @@
     };
 
     $roleBadge = fn (?string $role) => match ($role) {
-        'admin'   => 'bg-[#0a2647] text-white',
-        'lurah'   => 'bg-[#b58942] text-white',
+        'admin'   => 'bg-[#0d5c9f] text-white',
+        'lurah'   => 'bg-[#0d5c9f] text-white',
         'petugas' => 'bg-blue-600 text-white',
         'rt_rw', 'rt', 'rw' => 'bg-indigo-600 text-white',
         'warga'   => 'bg-slate-600 text-white',
         default   => 'bg-slate-500 text-white',
     };
 
-    $roleLabel = fn (?object $roleObj) => $roleObj?->label_role ?: match ($roleObj?->nama_role) {
+    $roleLabel = fn (?object $roleObj) => $roleObj?->display_name ?: match ($roleObj?->nama_role) {
         'admin'   => 'Administrator',
         'lurah'   => 'Lurah',
         'petugas' => 'Petugas',
@@ -38,18 +38,18 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Manajemen Pengguna</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Manajemen Pengguna & Petugas</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Manajemen Pengguna & Petugas</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Kelola hak akses pengguna, daftarkan aparatur kelurahan baru, atur ulang kata sandi, dan pantau keaktifan akun.
             </p>
         </div>
 
         <a href="{{ route('admin.users.create') }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors shrink-0 self-start sm:self-auto">
+           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors shrink-0 self-start sm:self-auto">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -61,19 +61,19 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Total Akun</p>
-            <p class="text-2xl font-extrabold text-[#0a2647] mt-1">{{ $stats['total'] }}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $stats['total'] }}</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Warga Terdaftar</p>
-            <p class="text-2xl font-extrabold text-[#0a2647] mt-1">{{ $stats['warga'] }}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $stats['warga'] }}</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Staf Petugas</p>
-            <p class="text-2xl font-extrabold text-blue-700 mt-1">{{ $stats['petugas'] }}</p>
+            <p class="text-2xl font-bold text-blue-700 mt-1">{{ $stats['petugas'] }}</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Administrator</p>
-            <p class="text-2xl font-extrabold text-[#b58942] mt-1">{{ $stats['admin'] }}</p>
+            <p class="text-2xl font-bold text-[#0d5c9f] mt-1">{{ $stats['admin'] }}</p>
         </div>
     </div>
 
@@ -84,7 +84,7 @@
             <div class="sm:w-52">
                 <select name="role_id"
                         onchange="this.form.submit()"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Peran</option>
                     @foreach($roles as $r)
                         <option value="{{ $r->id }}" {{ (string) request('role_id') === (string) $r->id ? 'selected' : '' }}>
@@ -97,7 +97,7 @@
             <div class="flex-1 relative">
                 <input type="text" name="search" value="{{ request('search') }}"
                        placeholder="Cari nama, NIK, email, atau nomor HP..."
-                       class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
@@ -105,7 +105,7 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 <button type="submit"
-                        class="h-9 px-4 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                        class="h-9 px-4 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                     Cari
                 </button>
                 @if(request()->hasAny(['search', 'role_id']))
@@ -124,39 +124,39 @@
                     <tr class="bg-[#f3f5f8] text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/90">
                         <th class="py-3 px-4 font-bold text-center w-12">#</th>
                         <th class="py-3 px-4 font-bold">
-                            <a href="{{ $sortUrl('name') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('name') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Nama & NIK</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'name' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'name' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'name' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'name' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold">
-                            <a href="{{ $sortUrl('email') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('email') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Kontak</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'email' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'email' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'email' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'email' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('role_id') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('role_id') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Peran</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'role_id' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'role_id' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'role_id' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'role_id' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold">Wilayah</th>
                         <th class="py-3 px-4 font-bold text-center whitespace-nowrap">
-                            <a href="{{ $sortUrl('is_aktif') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('is_aktif') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Status</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'is_aktif' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'is_aktif' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'is_aktif' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'is_aktif' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
@@ -205,7 +205,7 @@
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center justify-center gap-1.5">
                                     <a href="{{ route('admin.users.edit', $u) }}"
-                                       class="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors">
+                                       class="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors">
                                         Ubah
                                     </a>
 
@@ -264,8 +264,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Keamanan Akun</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Reset Kata Sandi Pengguna</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Keamanan Akun</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Reset Kata Sandi Pengguna</h3>
             </div>
             <button type="button" id="btnCloseResetModal"
                     class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
@@ -277,7 +277,7 @@
         </div>
 
         <p class="text-xs text-slate-600 leading-relaxed">
-            Masukkan kata sandi baru untuk akun <strong id="resetUserName" class="text-[#0a2647]"></strong>. Minimal 8 karakter serta mengandung huruf dan angka.
+            Masukkan kata sandi baru untuk akun <strong id="resetUserName" class="text-slate-900"></strong>. Minimal 8 karakter serta mengandung huruf dan angka.
         </p>
 
         <form id="resetForm" method="POST" action="" class="space-y-4">
@@ -286,7 +286,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi Baru</label>
                 <input type="password" name="new_password" required minlength="8" placeholder="Minimal 8 karakter (huruf & angka)"
-                       class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" id="btnCancelResetModal"
@@ -294,7 +294,7 @@
                     Batal
                 </button>
                 <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                        class="px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                     Simpan
                 </button>
             </div>

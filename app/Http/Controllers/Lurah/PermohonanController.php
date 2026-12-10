@@ -59,8 +59,8 @@ class PermohonanController extends Controller
         }
 
         if ($sort === 'pemohon') {
-            $query->leftJoin('users', 't_permohonan_layanan.user_id', '=', 'users.id')
-                ->orderBy('users.name', $dir);
+            $query->leftJoin('m_users', 't_permohonan_layanan.user_id', '=', 'm_users.id')
+                ->orderBy('m_users.name', $dir);
         } elseif ($sort === 'jenis_layanan') {
             $query->leftJoin('m_jenis_layanan', 't_permohonan_layanan.jenis_layanan_id', '=', 'm_jenis_layanan.id')
                 ->orderBy('m_jenis_layanan.nama_layanan', $dir);

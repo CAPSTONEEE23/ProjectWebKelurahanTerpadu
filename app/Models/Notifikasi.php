@@ -71,6 +71,36 @@ class Notifikasi extends Model
     }
 
     /**
+     * Kirim notifikasi ke pengurus kewilayahan aktif (Ketua RT, Ketua RW, atau keduanya)
+     * yang berwenang atas warga tertentu.
+     *
+     * @param  string  $tingkat  'rt' | 'rw' | 'semua'
+     */
+    public static function kirimKePengurusWilayah(User $warga, string $tingkat, string $judul, string $pesan, ?string $linkUrl = null, string $tipe = 'info'): int
+    {
+        $pengurusAktif = User::with('role')
+            ->where('is_aktif', true)
+            ->whereHas('role', fn ($r) => $r->where('nama_role', 'rt_rw'))
+            ->get();
+
+        $ids = $pengurusAktif
+            ->filter(function (User $pengurus) use ($warga, $tingkat) {
+                if (!$pengurus->berwenangAtasWarga($warga)) {
+                    return false;
+                }
+
+                return match ($tingkat) {
+                    'rt'    => $pengurus->isKetuaRt(),
+                    'rw'    => !$pengurus->isKetuaRt(),
+                    default => true,
+                };
+            })
+            ->pluck('id');
+
+        return self::kirimKeBanyak($ids, $judul, $pesan, $linkUrl, $tipe);
+    }
+
+    /**
      * Helper cepat untuk mengirim notifikasi ke user
      */
     public static function kirim(int $userId, string $judul, string $pesan, ?string $linkUrl = null, string $tipe = 'info'): self

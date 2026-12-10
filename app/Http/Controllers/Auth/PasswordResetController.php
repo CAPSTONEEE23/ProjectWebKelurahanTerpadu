@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as AturanSandi;
@@ -49,15 +50,22 @@ class PasswordResetController extends Controller
         $user = $this->cariAkunAktif($email);
 
         if ($user) {
-            // Hasilnya (termasuk "terlalu sering diminta") sengaja tidak ditampilkan.
-            Password::broker()->sendResetLink(['email' => $user->email]);
+            try {
+                // Hasilnya (termasuk "terlalu sering diminta") sengaja tidak ditampilkan.
+                Password::broker()->sendResetLink(['email' => $user->email]);
 
-            AuditLog::catat(
-                'Permintaan Pemulihan Kata Sandi',
-                'Autentikasi',
-                "Tautan pemulihan kata sandi dikirim ke {$email}.",
-                $user->id
-            );
+                AuditLog::catat(
+                    'Permintaan Pemulihan Kata Sandi',
+                    'Autentikasi',
+                    "Tautan pemulihan kata sandi dikirim ke {$email}.",
+                    $user->id
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email pemulihan kata sandi: ' . $e->getMessage(), [
+                    'user_id' => $user->id,
+                    'email' => $email,
+                ]);
+            }
         }
 
         return redirect()->route('password.sent')->with('email_pemulihan', $this->samarkan($email));

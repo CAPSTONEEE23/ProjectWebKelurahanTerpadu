@@ -28,7 +28,7 @@ class StatistikStatusTest extends TestCase
             $this->buatPermohonan($warga, ['status' => $status], $layanan);
         }
 
-        foreach (['Diajukan', 'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Selesai', 'Ditolak'] as $i => $status) {
+        foreach (['Diajukan', 'Diterima', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Selesai', 'Ditolak'] as $i => $status) {
             PengaduanMasyarakat::create([
                 'nomor_pengaduan' => "PJ-ADU-UJI-{$i}", 'user_id' => $warga->id, 'judul_pengaduan' => 'Pengaduan uji ' . $i,
                 'kategori' => 'Lainnya', 'isi_laporan' => 'Isi laporan pengujian statistik.', 'lokasi_kejadian' => 'RT 004 RW 005',
@@ -54,7 +54,7 @@ class StatistikStatusTest extends TestCase
         $stats = $this->actingAs($this->buatUser('admin'))->get(route('admin.laporan.index'))->assertOk()->viewData('stats');
 
         $this->assertSame(4, $stats['surat_proses']);     // Diverifikasi, Menunggu Lurah, Disetujui, Diproses
-        $this->assertSame(3, $stats['pengaduan_proses']); // Diverifikasi, Ditindaklanjuti, Diteruskan
+        $this->assertSame(3, $stats['pengaduan_proses']); // Diterima, Ditindaklanjuti, Diteruskan
         $this->assertSame(3, $stats['peminjaman_aktif']); // Diajukan, Disetujui, Sedang Dipinjam
     }
 

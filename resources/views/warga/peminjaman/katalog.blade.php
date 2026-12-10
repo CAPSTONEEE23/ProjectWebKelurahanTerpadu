@@ -28,13 +28,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('warga.peminjaman.index') }}" class="hover:text-[#0a2647] transition-colors">Peminjaman Fasilitas</a>
+                <a href="{{ route('warga.peminjaman.index') }}" class="hover:text-[#0d5c9f] transition-colors">Peminjaman Fasilitas</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Katalog &amp; Jadwal</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Katalog &amp; Jadwal Fasilitas</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Katalog &amp; Jadwal Fasilitas</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Periksa ketersediaan unit sarana prasarana kelurahan serta kalender jadwal pemakaian sebelum mengajukan.
             </p>
@@ -46,8 +46,8 @@
                 Riwayat Peminjaman
             </a>
             <a href="{{ route('warga.peminjaman.create') }}"
-               class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors">
-                <svg class="w-3.5 h-3.5 text-[#e2b86b] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs shadow-2xs transition-colors">
+                <svg class="w-3.5 h-3.5 text-[#fde047] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>Ajukan Peminjaman</span>
@@ -58,11 +58,11 @@
     {{-- Navigasi Pembeda --}}
     <div class="border-b border-slate-200 flex items-center gap-6 text-xs font-bold">
         <a href="{{ route('warga.peminjaman.index') }}"
-           class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-[#0a2647] transition-colors">
+           class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-[#0d5c9f] transition-colors">
             Riwayat Peminjaman Saya
         </a>
         <a href="{{ route('warga.peminjaman.katalog') }}"
-           class="pb-3 border-b-2 border-[#0a2647] text-[#0a2647]">
+           class="pb-3 border-b-2 border-[#0d5c9f] text-slate-900">
             Katalog &amp; Jadwal Fasilitas
         </a>
     </div>
@@ -75,7 +75,7 @@
             <div class="lg:col-span-5 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-sm font-extrabold text-[#0a2647]">Kalender Pemakaian</h2>
+                        <h2 class="text-sm font-bold text-slate-900">Kalender Pemakaian</h2>
                         <p class="text-[11px] font-medium text-slate-500">{{ $kalenderBulan->translatedFormat('F Y') }}</p>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -123,7 +123,7 @@
                                 $isToday = $dateKey === $todayStr;
                             @endphp
                             <div class="h-8 rounded-md flex items-center justify-center text-[11px] transition-colors
-                                {{ $bookedCount > 0 ? 'bg-amber-500 text-white font-bold shadow-2xs' . ($isToday ? ' ring-2 ring-[#0a2647]' : '') : ($isToday ? 'bg-white text-[#0a2647] border-2 border-[#0a2647] font-extrabold' : 'text-slate-700') }}"
+                                {{ $bookedCount > 0 ? 'bg-amber-500 text-white font-bold shadow-2xs' . ($isToday ? ' ring-2 ring-[#0d5c9f]' : '') : ($isToday ? 'bg-white text-slate-900 border-2 border-[#0d5c9f] font-bold' : 'text-slate-700') }}"
                                  @if($bookedCount > 0) title="{{ $bookedCount }} jadwal peminjaman pada tanggal ini" @endif>
                                 <span>{{ $day }}</span>
                             </div>
@@ -137,7 +137,7 @@
                         <span>Tanggal terjadwal</span>
                     </span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded bg-white border-2 border-[#0a2647] inline-block"></span>
+                        <span class="w-3 h-3 rounded bg-white border-2 border-[#0d5c9f] inline-block"></span>
                         <span>Hari ini</span>
                     </span>
                 </div>
@@ -148,7 +148,7 @@
                 <div class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm font-extrabold text-[#0a2647]">Jadwal Peminjaman Terdaftar</h3>
+                            <h3 class="text-sm font-bold text-slate-900">Jadwal Peminjaman Terdaftar</h3>
                             <p class="text-[11px] text-slate-500">Pemakaian sarana yang aktif pada {{ $kalenderBulan->translatedFormat('F Y') }}</p>
                         </div>
                         <span class="text-[11px] font-semibold text-slate-500 shrink-0">{{ $jadwalBulanIni->count() }} jadwal</span>
@@ -173,7 +173,7 @@
                                         </p>
                                     </div>
                                     <span class="inline-flex items-center self-start sm:self-center px-2.5 py-1 rounded text-[10px] font-bold leading-none shadow-2xs shrink-0 {{ $badgeStatusSolid($jadwal->status) }}">
-                                        {{ $jadwal->status }}
+                                        {{ $jadwal->label_status }}
                                     </span>
                                 </div>
                             @endforeach
@@ -201,7 +201,7 @@
                 <label for="filter-kategori" class="text-xs font-semibold text-slate-700">Kategori</label>
                 <div class="relative">
                     <select id="filter-kategori" name="kategori" onchange="this.form.submit()"
-                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition cursor-pointer">
                         <option value="">Semua Kategori</option>
                         @foreach($kategoriList as $kat)
                             <option value="{{ $kat }}" @selected($kategori === $kat)>{{ $kat }}</option>
@@ -224,13 +224,13 @@
                 <div class="relative flex-1 md:w-72">
                     <input type="text" name="q" value="{{ $search }}"
                            placeholder="Cari nama fasilitas, kode inventaris..."
-                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
                 <button type="submit"
-                        class="px-4 py-2 bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
+                        class="px-4 py-2 bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
                     Cari
                 </button>
             </div>
@@ -240,7 +240,7 @@
     {{-- Grid Kartu Fasilitas --}}
     @if($barangList->isEmpty())
         <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-2 shadow-xs">
-            <h3 class="text-sm font-bold text-[#0a2647]">Fasilitas tidak ditemukan</h3>
+            <h3 class="text-sm font-bold text-slate-900">Fasilitas tidak ditemukan</h3>
             <p class="text-xs text-slate-500 max-w-sm mx-auto">
                 Tidak ada sarana atau barang inventaris yang sesuai dengan kategori atau kata kunci pencarian Anda.
             </p>
@@ -248,7 +248,7 @@
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach($barangList as $item)
-                <div class="group bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-[#0a2647]/40 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
+                <div class="group bg-white rounded-2xl border border-slate-200 shadow-xs hover:border-[#0d5c9f]/40 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
                     <div>
                         @if($item->foto_barang)
                             <div class="relative h-40 bg-slate-100 border-b border-slate-200 overflow-hidden">
@@ -256,7 +256,7 @@
                                      alt="{{ $item->nama_barang }}"
                                      class="w-full h-full object-cover">
                                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                                    <span class="px-2.5 py-1 rounded-md bg-white text-[#0a2647] border border-slate-200 text-[10px] font-bold shadow-2xs">
+                                    <span class="px-2.5 py-1 rounded-md bg-white text-slate-900 border border-slate-200 text-[10px] font-bold shadow-2xs">
                                         {{ $item->kategori }}
                                     </span>
                                     @if($item->is_tersedia)
@@ -273,7 +273,7 @@
                         @else
                             <div class="p-5 pb-0 flex items-start justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-10 h-10 rounded-xl bg-[#0a2647] text-[#e2b86b] flex items-center justify-center shrink-0">
+                                    <div class="w-10 h-10 rounded-xl bg-[#0d5c9f] text-[#fde047] flex items-center justify-center shrink-0">
                                         @if(str_contains(strtolower($item->kategori), 'tenda'))
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11"/></svg>
                                         @elseif(str_contains(strtolower($item->kategori), 'kursi') || str_contains(strtolower($item->kategori), 'mebel'))
@@ -287,7 +287,7 @@
                                         @endif
                                     </div>
                                     <div class="min-w-0">
-                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#b58942] block truncate">{{ $item->kategori }}</span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-900 block truncate">{{ $item->kategori }}</span>
                                         <span class="text-[11px] font-mono text-slate-500 block">{{ $item->kode_barang }}</span>
                                     </div>
                                 </div>
@@ -307,7 +307,7 @@
                         {{-- Isi Kartu Fasilitas --}}
                         <div class="p-5 space-y-4">
                             <div class="space-y-1">
-                                <h3 class="text-sm font-extrabold text-[#0a2647] leading-snug" title="{{ $item->nama_barang }}">
+                                <h3 class="text-sm font-bold text-slate-900 leading-snug" title="{{ $item->nama_barang }}">
                                     {{ $item->nama_barang }}
                                 </h3>
                                 <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -322,7 +322,7 @@
                                 </div>
                                 <div>
                                     <span class="text-slate-500 block text-[11px]">Unit Tersedia</span>
-                                    <p class="font-bold mt-0.5 {{ $item->jumlah_tersedia > 0 ? 'text-emerald-700' : 'text-rose-600' }}">
+                                    <p class="font-bold mt-0.5 {{ $item->jumlah_tersedia > 0 ? 'text-slate-900' : 'text-rose-600' }}">
                                         {{ $item->jumlah_tersedia }} Unit
                                     </p>
                                 </div>
@@ -352,7 +352,7 @@
                     <div class="px-5 pb-5">
                         @if($item->is_tersedia)
                             <a href="{{ route('warga.peminjaman.create', ['barang_id' => $item->id]) }}"
-                               class="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white group-hover:bg-[#0a2647] group-hover:text-white group-hover:border-[#0a2647] text-slate-800 font-bold text-xs transition-colors inline-flex items-center justify-center">
+                               class="w-full py-2.5 px-4 rounded-lg border border-slate-300 bg-white group-hover:bg-[#0d5c9f] group-hover:text-white group-hover:border-[#0d5c9f] text-slate-800 font-bold text-xs transition-colors inline-flex items-center justify-center">
                                 Ajukan Peminjaman
                             </a>
                         @else

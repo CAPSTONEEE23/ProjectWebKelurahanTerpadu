@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Support\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
@@ -18,10 +20,11 @@ class ProfileController extends Controller
      */
     public function show()
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('penduduk');
         $roleName = $user->role->nama_role ?? 'warga';
+        $penduduk = $user->penduduk;
 
-        return view('auth.profile', compact('user', 'roleName'));
+        return view('auth.profile', compact('user', 'roleName', 'penduduk'));
     }
 
     /**
@@ -31,6 +34,10 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $isWarga = $user->isWarga();
+
+        if ($request->filled('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        }
 
         $aturan = [
             'name' => ['required', 'string', 'max:255'],
@@ -95,8 +102,33 @@ class ProfileController extends Controller
         });
 
         $validated = collect($validator->validate())->except(['rt', 'rw'])->all();
+        $emailLama = strtolower((string) $user->email);
+        $emailBerubah = isset($validated['email']) && $validated['email'] !== $emailLama;
 
         $user->update(array_merge($validated, $wilayahBaru));
+
+        if ($emailBerubah) {
+            $user->forceFill(['email_verified_at' => null])->save();
+
+            AuditLog::catat(
+                'Perubahan Alamat Email',
+                'Autentikasi',
+                "Pengguna {$user->name} mengubah alamat email dari {$emailLama} menjadi {$user->email} dan diminta verifikasi ulang."
+            );
+
+            $pesan = 'Profil diperbarui. Karena alamat email diubah, kami telah mengirim tautan verifikasi ke email baru Anda.';
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email verifikasi perubahan alamat email: ' . $e->getMessage(), [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                ]);
+                $pesan = 'Profil diperbarui. Silakan verifikasi alamat email baru Anda melalui tombol kirim ulang di bawah ini.';
+            }
+
+            return redirect()->route('verification.notice')->with('success', $pesan);
+        }
 
         return back()->with('success', 'Profil Anda berhasil diperbarui.');
     }
@@ -155,12 +187,15 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::min(8)->letters()->numbers()],
         ], [
             'current_password.required' => 'Kata sandi saat ini wajib diisi.',
             'password.required' => 'Kata sandi baru wajib diisi.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak sesuai.',
+            'password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.letters' => 'Kata sandi baru harus mengandung huruf.',
+            'password.numbers' => 'Kata sandi baru harus mengandung angka.',
         ]);
 
         if (!Hash::check($validated['current_password'], $user->password)) {
@@ -170,6 +205,14 @@ class ProfileController extends Controller
         $user->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        $request->session()->regenerate();
+
+        AuditLog::catat(
+            'Ubah Kata Sandi',
+            'Autentikasi',
+            "Pengguna {$user->name} ({$user->email}) berhasil memperbarui kata sandi akunnya."
+        );
 
         return back()->with('success', 'Kata sandi Anda berhasil diperbarui.');
     }

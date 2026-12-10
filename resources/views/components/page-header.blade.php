@@ -15,7 +15,7 @@
                 @endif
 
                 @if(!empty($item['url']) && $index < count($breadcrumbs) - 1)
-                    <a href="{{ $item['url'] }}" class="hover:text-[#0a2647] hover:underline transition-colors">
+                    <a href="{{ $item['url'] }}" class="hover:text-[#0d5c9f] hover:underline transition-colors">
                         {{ $item['label'] }}
                     </a>
                 @else

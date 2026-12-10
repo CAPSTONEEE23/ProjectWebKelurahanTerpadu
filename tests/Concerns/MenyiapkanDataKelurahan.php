@@ -21,13 +21,24 @@ trait MenyiapkanDataKelurahan
 
     protected function buatUser(string $peran, array $atribut = []): User
     {
-        return User::create(array_merge([
+        $terverifikasiPada = array_key_exists('email_verified_at', $atribut)
+            ? $atribut['email_verified_at']
+            : now();
+        unset($atribut['email_verified_at']);
+
+        $user = User::create(array_merge([
             'name'     => 'Uji ' . ucfirst($peran) . ' ' . Str::random(4),
             'email'    => Str::random(10) . '@uji.test',
             'password' => 'KataSandiUji123',
             'role_id'  => $this->peran($peran)->id,
             'is_aktif' => true,
         ], $atribut));
+
+        if ($terverifikasiPada !== null) {
+            $user->forceFill(['email_verified_at' => $terverifikasiPada])->save();
+        }
+
+        return $user->fresh();
     }
 
     protected function buatWarga(string $rw = '005', string $rt = '004', array $atribut = []): User

@@ -106,6 +106,10 @@ class LoginController extends Controller
      */
     protected function redirectBasedOnRole($user)
     {
+        if (!$user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         return match ($user->role->nama_role ?? 'warga') {
             'admin'   => redirect()->route('admin.dashboard'),
             'petugas' => redirect()->route('petugas.dashboard'),

@@ -10,13 +10,13 @@
              class="w-11 h-11 object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-2xs">
         <div class="leading-tight">
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pemerintah Kota Tangerang</p>
-            <p class="text-base font-extrabold text-[#0a2647] tracking-tight">Kelurahan Poris Jaya</p>
+            <p class="text-base font-bold text-slate-900">Kelurahan Poris Jaya</p>
         </div>
     </a>
 
     {{-- Judul --}}
     <div class="space-y-2.5">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Buat Kata Sandi Baru</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Buat Kata Sandi Baru</h1>
         <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
             @if($email)
                 Atur kata sandi baru untuk akun <strong class="text-slate-700">{{ $email }}</strong>.
@@ -57,7 +57,7 @@
                        autocomplete="new-password"
                        placeholder="Buat kata sandi baru"
                        @if ($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif
-                       class="w-full pl-3.5 pr-11 py-2.5 bg-white border {{ $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#b58942] focus:ring-[#b58942]/20' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
+                       class="w-full pl-3.5 pr-11 py-2.5 bg-white border {{ $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#0d5c9f] focus:ring-[#0d5c9f]/15' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
                 <button type="button"
                         data-toggle-sandi
                         class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 flex items-center cursor-pointer"
@@ -85,7 +85,7 @@
                    required
                    autocomplete="new-password"
                    placeholder="Ketik ulang kata sandi baru"
-                   class="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-[#b58942] focus:ring-[#b58942]/20 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
+                   class="w-full px-3.5 py-2.5 bg-white border border-slate-300 focus:border-[#0d5c9f] focus:ring-[#0d5c9f]/15 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
         </div>
 
         {{-- Syarat kata sandi (terisi otomatis saat mengetik) --}}
@@ -106,13 +106,13 @@
         </ul>
 
         <button type="submit"
-                class="w-full py-2.5 sm:py-3 rounded-lg bg-[#b58942] hover:bg-[#a07736] active:bg-[#8f692b] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer tracking-wide">
+                class="w-full py-2.5 sm:py-3 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] active:bg-[#093e6e] text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer">
             Simpan Kata Sandi Baru
         </button>
     </form>
 
     <div class="text-center">
-        <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0a2647] hover:underline">
+        <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0d5c9f] hover:underline">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali ke halaman masuk
         </a>

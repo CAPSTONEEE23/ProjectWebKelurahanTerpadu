@@ -1,205 +1,377 @@
+@php
+    $pengaturan = $pengaturan ?? \App\Models\PengaturanKelurahan::getAktif();
+    $userAktif = auth()->user();
+    $kembaliUrl = match (true) {
+        $userAktif && $userAktif->isPetugas() => route('petugas.permohonan.show', $permohonan->nomor_tiket),
+        $userAktif && $userAktif->isLurah()   => route('lurah.permohonan.show', $permohonan->nomor_tiket),
+        $userAktif && $userAktif->isRtRw()    => route('rtrw.permohonan.show', $permohonan->nomor_tiket),
+        $userAktif && $userAktif->isAdmin()   => route('admin.laporan.permohonan'),
+        default                               => route('warga.permohonan.show', $permohonan->nomor_tiket),
+    };
+    $namaKelurahan = $pengaturan->nama_kelurahan ?? 'Kelurahan Poris Jaya';
+    $namaKecamatan = preg_replace('/^kecamatan\s+/i', '', (string) ($pengaturan->kecamatan ?? 'Batuceper'));
+    $namaKota = preg_replace('/^pemerintah\s+/i', '', (string) ($pengaturan->kota ?? 'Kota Tangerang'));
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tanda Terima {{ $permohonan->nomor_tiket }} — Kelurahan Poris Jaya</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+    <title>Tanda Terima {{ $permohonan->nomor_tiket }} — {{ $namaKelurahan }}</title>
 
     @vite(['resources/css/app.css'])
 
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 16mm 18mm;
+        }
+        body {
+            background: #f1f5f9;
+            color: #000000;
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .toolbar-cetak {
+            max-width: 210mm;
+            margin: 0 auto 20px auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+        .sheet-a4 {
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #94a3b8;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            padding: 18mm 22mm;
+            font-family: 'Times New Roman', Times, Georgia, serif;
+            font-size: 11.5pt;
+            line-height: 1.5;
+            color: #000000;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .kop-surat {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 10px;
+            border-bottom: 3px double #000000;
+            margin-bottom: 18px;
+        }
+        .kop-logo {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .kop-teks {
+            flex: 1;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .kop-spacer {
+            width: 66px;
+            flex-shrink: 0;
+        }
+        .judul-dokumen {
+            text-align: center;
+            margin: 4px 0 18px 0;
+        }
+        .judul-dokumen h2 {
+            margin: 0;
+            font-size: 13pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            letter-spacing: 0.4px;
+        }
+        .judul-dokumen p {
+            margin: 4px 0 0 0;
+            font-size: 11pt;
+        }
+        .seksi-judul {
+            font-size: 11.5pt;
+            font-weight: 700;
+            margin: 14px 0 6px 0;
+            padding-bottom: 3px;
+            border-bottom: 1px solid #000000;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        .data-table td {
+            vertical-align: top;
+            padding: 2.5px 0;
+        }
+        .berkas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+            font-size: 10.5pt;
+        }
+        .berkas-table th,
+        .berkas-table td {
+            border: 1px solid #000000;
+            padding: 5px 8px;
+            vertical-align: top;
+        }
+        .berkas-table th {
+            background: #f3f4f6;
+            font-weight: 700;
+            text-align: left;
+        }
+        .ketentuan-box {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border: 1px solid #000000;
+            font-size: 10pt;
+            line-height: 1.45;
+        }
+        .ketentuan-box ol {
+            margin: 4px 0 0 18px;
+            padding: 0;
+        }
+        .ketentuan-box li {
+            margin-bottom: 2px;
+        }
+        .ttd-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-top: 26px;
+            text-align: center;
+        }
+        .ttd-space {
+            height: 68px;
+        }
+        .arsip-footer {
+            margin-top: 20px;
+            padding-top: 8px;
+            border-top: 1px solid #999999;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 8.5pt;
+            color: #444444;
+        }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; padding: 0 !important; }
-            .print-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+            body { background: #ffffff !important; padding: 0 !important; }
+            .sheet-a4 {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                min-height: 262mm !important;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 p-4 sm:p-8 font-sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+<body>
 
-    {{-- Navigasi Cetak (Disembunyikan saat print) --}}
-    <div class="max-w-3xl mx-auto mb-6 flex items-center justify-between gap-3 no-print">
-        <a href="{{ route('warga.permohonan.show', $permohonan->nomor_tiket) }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-            <span>Kembali</span>
-        </a>
-        <button onclick="window.print()"
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-semibold text-xs transition-colors cursor-pointer">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-            </svg>
-            <span>Cetak Tanda Terima</span>
-        </button>
+    {{-- Toolbar Aksi Cetak (Disembunyikan saat Print / Save PDF) --}}
+    <div class="toolbar-cetak no-print">
+        <div style="min-width: 0;">
+            <p style="margin: 0; font-size: 12px; font-weight: 700; color: #0f172a;">
+                Bukti Tanda Terima Pengajuan Surat
+                <span style="font-family: monospace; font-weight: 600; color: #64748b; margin-left: 4px;">({{ $permohonan->nomor_tiket }})</span>
+            </p>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: #64748b;">
+                Format standar dokumen A4. Gunakan tombol Cetak / Simpan PDF untuk menyimpan bukti registrasi.
+            </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <a href="{{ $kembaliUrl }}"
+               class="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+                Kembali
+            </a>
+            <button type="button"
+                    onclick="window.print()"
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                </svg>
+                <span>Cetak / Simpan PDF</span>
+            </button>
+        </div>
     </div>
 
-    {{-- Lembar Bukti Tanda Terima Resmi --}}
-    <div class="max-w-3xl mx-auto bg-white rounded-xl border border-slate-300 p-8 sm:p-12 shadow-2xs print-card space-y-6">
+    {{-- ========== LEMBAR A4 TANDA TERIMA PENGAJUAN SURAT ========== --}}
+    <article class="sheet-a4">
 
-        {{-- KOP SURAT KELURAHAN PORIS JAYA --}}
-        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4 gap-4">
-            <img src="{{ asset('images/logo-kota-tangerang.png') }}" alt="Logo Kota Tangerang" class="w-16 sm:w-20 h-16 sm:h-20 object-contain shrink-0">
-            <div class="text-center flex-1 leading-snug">
-                <p class="text-xs font-bold uppercase tracking-widest text-slate-700">Pemerintah Kota Tangerang</p>
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Kecamatan Batuceper</p>
-                <h1 class="text-xl font-extrabold text-slate-950 uppercase tracking-tight">Kelurahan Poris Jaya</h1>
-                <p class="text-[11px] text-slate-600 mt-1">
-                    Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang, Banten 15122
-                </p>
-                <p class="text-[11px] text-slate-500">
-                    Telepon: (021) 557-9876 &bull; Email: kelurahan@porisjaya.go.id
-                </p>
+        <div>
+            {{-- KOP SURAT RESMI KELURAHAN --}}
+            <div class="kop-surat">
+                <img src="{{ asset('images/logo-kota-tangerang.png') }}" alt="Logo Kota Tangerang" class="kop-logo">
+                <div class="kop-teks">
+                    <p style="margin: 0; font-size: 11.5pt; font-weight: 700; text-transform: uppercase;">Pemerintah {{ $namaKota }}</p>
+                    <p style="margin: 0; font-size: 11pt; font-weight: 700; text-transform: uppercase;">Kecamatan {{ $namaKecamatan }}</p>
+                    <p style="margin: 1px 0 0 0; font-size: 14.5pt; font-weight: 700; text-transform: uppercase;">{{ $namaKelurahan }}</p>
+                    <p style="margin: 3px 0 0 0; font-size: 9pt;">
+                        {{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang, Banten 15122' }}
+                    </p>
+                    <p style="margin: 0; font-size: 9pt;">
+                        Telepon: {{ $pengaturan->no_telepon ?? '(021) 5579-2810' }} &middot; Email: {{ $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id' }}
+                    </p>
+                </div>
+                <div class="kop-spacer"></div>
             </div>
-            <div class="w-16 sm:w-20 hidden sm:block"></div>
-        </div>
 
-        {{-- Judul & Nomor Tiket --}}
-        <div class="text-center space-y-1 pt-2">
-            <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-950 underline underline-offset-4">
-                Bukti Tanda Terima Pengajuan Layanan Surat
-            </h2>
-            <p class="text-xs text-slate-500">Nomor Registrasi Sistem Pelayanan Terpadu</p>
-            <div class="pt-2">
-                <span class="inline-block px-4 py-1.5 rounded-lg bg-slate-100 border border-slate-300 font-mono text-base font-extrabold text-slate-900 tracking-wider" style="font-family: 'Courier Prime', monospace;">
-                    {{ $permohonan->nomor_tiket }}
-                </span>
+            {{-- Judul & Nomor Tiket --}}
+            <div class="judul-dokumen">
+                <h2>Tanda Terima Pengajuan Layanan Surat</h2>
+                <p>Nomor Registrasi : <strong>{{ $permohonan->nomor_tiket }}</strong></p>
             </div>
-        </div>
 
-        {{-- I. Identitas Pemohon --}}
-        <div class="space-y-2 pt-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
-                I. Identitas Pemohon
-            </h3>
-            <table class="w-full text-xs">
-                <tbody class="divide-y divide-slate-100">
+            {{-- I. Identitas Pemohon --}}
+            <p class="seksi-judul">I. Identitas Pemohon</p>
+            <table class="data-table">
+                <tbody>
                     <tr>
-                        <td class="py-1.5 w-48 text-slate-500 font-medium">Nomor Induk Kependudukan (NIK)</td>
-                        <td class="py-1.5 w-4 text-slate-400">:</td>
-                        <td class="py-1.5 font-mono font-bold text-slate-900">{{ $permohonan->pemohon->masked_nik ?? '-' }}</td>
+                        <td style="width: 195px;">Nomor Induk Kependudukan</td>
+                        <td style="width: 14px;">:</td>
+                        <td style="font-weight: 700;">{{ $permohonan->pemohon->nik ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Nama Lengkap Pemohon</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 font-bold text-slate-900">{{ $permohonan->pemohon->name ?? '-' }}</td>
+                        <td>Nama Lengkap</td>
+                        <td>:</td>
+                        <td style="font-weight: 700;">{{ $permohonan->pemohon->name ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Nomor HP / WhatsApp</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800">{{ $permohonan->pemohon->no_hp ?? '-' }}</td>
+                        <td>Nomor HP / WhatsApp</td>
+                        <td>:</td>
+                        <td>{{ $permohonan->pemohon->no_hp ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Wilayah Domisili</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800">RT {{ $permohonan->pemohon->rt ?? '001' }} / RW {{ $permohonan->pemohon->rw ?? '001' }}, Kel. Poris Jaya</td>
-                    </tr>
-                    <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Alamat Domisili</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800">{{ $permohonan->pemohon->alamat ?? '-' }}</td>
+                        <td>Alamat Domisili</td>
+                        <td>:</td>
+                        <td>
+                            {{ $permohonan->pemohon->alamat ?? '-' }},
+                            RT {{ $permohonan->pemohon->rt ?? '001' }} / RW {{ $permohonan->pemohon->rw ?? '001' }},
+                            {{ $namaKelurahan }}
+                        </td>
                     </tr>
                 </tbody>
             </table>
-        </div>
 
-        {{-- II. Rincian Permohonan Surat --}}
-        <div class="space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
-                II. Rincian Permohonan Surat
-            </h3>
-            <table class="w-full text-xs">
-                <tbody class="divide-y divide-slate-100">
+            {{-- II. Rincian Permohonan Surat --}}
+            <p class="seksi-judul">II. Rincian Permohonan Layanan</p>
+            <table class="data-table">
+                <tbody>
                     <tr>
-                        <td class="py-1.5 w-48 text-slate-500 font-medium">Jenis Layanan Surat</td>
-                        <td class="py-1.5 w-4 text-slate-400">:</td>
-                        <td class="py-1.5 font-bold text-slate-900">{{ $permohonan->jenisLayanan->nama_layanan ?? '-' }} ({{ $permohonan->jenisLayanan->kode_layanan ?? '' }})</td>
+                        <td style="width: 195px;">Jenis Layanan Surat</td>
+                        <td style="width: 14px;">:</td>
+                        <td style="font-weight: 700;">
+                            {{ $permohonan->jenisLayanan->nama_layanan ?? '-' }}
+                            @if($permohonan->jenisLayanan?->kode_layanan)
+                                ({{ $permohonan->jenisLayanan->kode_layanan }})
+                            @endif
+                        </td>
                     </tr>
                     <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Tanggal Pengajuan</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800">{{ $permohonan->created_at->translatedFormat('l, d F Y — H:i') }} WIB</td>
+                        <td>Tanggal Pengajuan</td>
+                        <td>:</td>
+                        <td>{{ $permohonan->created_at->translatedFormat('l, d F Y, H:i') }} WIB</td>
                     </tr>
                     <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Estimasi Waktu Pengerjaan</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800 font-semibold">{{ $permohonan->jenisLayanan->estimasi_hari ?? 1 }} hari kerja (setelah dokumen persyaratan dinyatakan lengkap)</td>
+                        <td>Estimasi Penyelesaian</td>
+                        <td>:</td>
+                        <td>{{ $permohonan->jenisLayanan->estimasi_hari ?? 1 }} hari kerja (setelah berkas dinyatakan lengkap)</td>
                     </tr>
                     <tr>
-                        <td class="py-1.5 text-slate-500 font-medium">Keperluan Pengajuan</td>
-                        <td class="py-1.5 text-slate-400">:</td>
-                        <td class="py-1.5 text-slate-800">{{ $permohonan->catatan_pemohon }}</td>
+                        <td>Keperluan Pengajuan</td>
+                        <td>:</td>
+                        <td>{{ $permohonan->catatan_pemohon ?: '-' }}</td>
                     </tr>
                 </tbody>
             </table>
-        </div>
 
-        {{-- III. Dokumen Persyaratan --}}
-        <div class="space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
-                III. Dokumen Persyaratan
-            </h3>
-            <table class="w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
-                <thead class="bg-slate-50 text-slate-700">
+            {{-- III. Daftar Berkas Persyaratan --}}
+            <p class="seksi-judul">III. Daftar Berkas Persyaratan Terunggah</p>
+            <table class="berkas-table">
+                <thead>
                     <tr>
-                        <th class="py-2 px-3 border-b text-left w-10">No</th>
-                        <th class="py-2 px-3 border-b text-left">Nama Persyaratan</th>
-                        <th class="py-2 px-3 border-b text-left">Nama Berkas</th>
-                        <th class="py-2 px-3 border-b text-center w-28">Status</th>
+                        <th style="width: 34px; text-align: center;">No</th>
+                        <th>Nama Persyaratan</th>
+                        <th>Nama Berkas</th>
+                        <th style="width: 96px; text-align: center;">Status</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @forelse($permohonan->dokumen as $idx => $dok)
                         <tr>
-                            <td class="py-2 px-3 text-slate-500">{{ $idx + 1 }}</td>
-                            <td class="py-2 px-3 font-semibold text-slate-800">{{ $dok->syarat->nama_syarat ?? '-' }}</td>
-                            <td class="py-2 px-3 text-slate-600 truncate max-w-xs">{{ $dok->nama_file_asli }}</td>
-                            <td class="py-2 px-3 text-center font-semibold text-[11px] text-slate-700">
+                            <td style="text-align: center;">{{ $idx + 1 }}</td>
+                            <td style="font-weight: 700;">{{ $dok->syarat->nama_syarat ?? '-' }}</td>
+                            <td style="word-break: break-word;">{{ $dok->nama_file_asli }}</td>
+                            <td style="text-align: center;">
                                 {{ $dok->status_validasi === 'Tidak Valid' ? 'Perlu Revisi' : $dok->status_validasi }}
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-3 px-3 text-center text-slate-500">Dokumen belum diunggah</td>
+                            <td colspan="4" style="text-align: center;">Belum terdapat berkas persyaratan yang diunggah.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
-        </div>
 
-        {{-- Ketentuan Pengambilan --}}
-        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed space-y-1">
-            <p class="font-bold text-slate-800">Ketentuan Pelayanan:</p>
-            <ol class="list-decimal list-inside space-y-0.5 text-slate-600">
-                <li>Tanda terima ini merupakan bukti bahwa permohonan surat Anda telah tercatat pada sistem Kelurahan Poris Jaya.</li>
-                <li>Setelah status dinyatakan <strong>Selesai</strong>, surat resmi ber-QR Code dapat diunduh melalui akun warga atau diambil di loket kelurahan.</li>
-                <li>Bawa identitas asli (KTP/KK) apabila mengambil dokumen fisik di kantor kelurahan.</li>
-            </ol>
-        </div>
-
-        {{-- Kolom Tanda Tangan --}}
-        <div class="pt-6 grid grid-cols-2 text-center text-xs">
-            <div class="space-y-16">
-                <p class="text-slate-600">Pemohon,</p>
-                <p class="font-bold text-slate-900 uppercase">({{ $permohonan->pemohon->name ?? '-' }})</p>
+            {{-- Ketentuan Pelayanan --}}
+            <div class="ketentuan-box">
+                <strong>Ketentuan Pelayanan:</strong>
+                <ol>
+                    <li>Tanda terima ini merupakan bukti resmi bahwa permohonan surat telah tercatat pada sistem {{ $namaKelurahan }}.</li>
+                    <li>Setelah status dinyatakan <strong>Selesai</strong>, surat resmi ber-QR Code dapat diunduh melalui akun warga atau diambil di loket kelurahan.</li>
+                    <li>Harap membawa identitas asli (KTP-el / KK) apabila mengambil salinan fisik surat di kantor kelurahan.</li>
+                </ol>
             </div>
-            <div class="space-y-16">
+
+            {{-- Kolom Tanda Tangan --}}
+            <div class="ttd-grid">
                 <div>
-                    <p class="text-slate-500">Kota Tangerang, {{ date('d F Y') }}</p>
-                    <p class="text-slate-600 font-medium">Petugas Pelayanan,</p>
-                </div>
-                <div>
-                    <p class="font-bold text-slate-900 uppercase">
-                        ( {{ $permohonan->petugas->name ?? 'Petugas Kelurahan' }} )
+                    <p style="margin: 0;">Pemohon,</p>
+                    <div class="ttd-space"></div>
+                    <p style="margin: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;">
+                        {{ $permohonan->pemohon->name ?? '-' }}
                     </p>
-                    <p class="text-[10px] text-slate-400">Kelurahan Poris Jaya</p>
+                </div>
+                <div>
+                    <p style="margin: 0;">
+                        Tangerang, {{ $permohonan->created_at->translatedFormat('d F Y') }}<br>
+                        Petugas Loket Pelayanan,
+                    </p>
+                    <div class="ttd-space"></div>
+                    <p style="margin: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;">
+                        {{ $permohonan->petugas->name ?? 'Petugas Loket Kelurahan' }}
+                    </p>
                 </div>
             </div>
         </div>
 
-    </div>
+        {{-- Footer Arsip Digital --}}
+        <div class="arsip-footer">
+            <span>Sistem Pelayanan Terpadu {{ $namaKelurahan }} &middot; Tiket: {{ $permohonan->nomor_tiket }}</span>
+            <span>Dicetak pada {{ now()->translatedFormat('d F Y, H:i') }} WIB</span>
+        </div>
+
+    </article>
 
 </body>
 </html>

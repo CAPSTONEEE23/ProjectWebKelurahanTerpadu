@@ -11,13 +11,13 @@
              class="w-11 h-11 object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-2xs">
         <div class="leading-tight">
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pemerintah Kota Tangerang</p>
-            <p class="text-base font-extrabold text-[#0a2647] tracking-tight">Kelurahan Poris Jaya</p>
+            <p class="text-base font-bold text-slate-900">Kelurahan Poris Jaya</p>
         </div>
     </a>
 
     {{-- Judul --}}
     <div class="space-y-2.5">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Lupa Kata Sandi</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Lupa Kata Sandi</h1>
         <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
             Masukkan email yang terdaftar pada akun Anda. Kami akan mengirimkan tautan aman untuk membuat kata sandi baru.
         </p>
@@ -48,7 +48,7 @@
                    autocomplete="email"
                    placeholder="Masukkan email terdaftar Anda"
                    @if ($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif
-                   class="w-full px-3.5 py-2.5 bg-white border {{ $errors->has('email') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#b58942] focus:ring-[#b58942]/20' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
+                   class="w-full px-3.5 py-2.5 bg-white border {{ $errors->has('email') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#0d5c9f] focus:ring-[#0d5c9f]/15' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
             @error('email')
                 <p id="email-error" class="mt-1.5 text-xs font-medium text-rose-600" role="alert">{{ $message }}</p>
             @enderror
@@ -57,12 +57,12 @@
         {{-- Cara pemulihan --}}
         <div>
             <p class="text-xs font-bold text-slate-700 mb-1.5">Cara Atur Ulang Kata Sandi</p>
-            <div class="flex items-start gap-3 rounded-xl border-2 border-[#b58942] bg-[#b58942]/5 p-3.5">
-                <svg class="w-5 h-5 text-[#b58942] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <div class="flex items-start gap-3 rounded-xl border border-slate-200 border-l-3 border-l-[#0d5c9f] bg-white p-3.5">
+                <svg class="w-5 h-5 text-[#0d5c9f] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
                 </svg>
                 <div class="min-w-0">
-                    <p class="text-sm font-bold text-[#0a2647]">Kirim tautan ke email</p>
+                    <p class="text-sm font-semibold text-slate-900">Kirim tautan ke email</p>
                     <p class="text-xs text-slate-600 leading-relaxed mt-0.5">
                         Kami mengirim tautan aman ke kotak masuk Anda. Tautan berlaku {{ $menit }} menit.
                     </p>
@@ -81,14 +81,14 @@
         @endif
 
         <button type="submit"
-                class="w-full py-2.5 sm:py-3 rounded-lg bg-[#b58942] hover:bg-[#a07736] active:bg-[#8f692b] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer tracking-wide">
+                class="w-full py-2.5 sm:py-3 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] active:bg-[#093e6e] text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer">
             Kirim Tautan ke Email
         </button>
     </form>
 
     <p class="text-center">
-        <a href="{{ route('login') }}" class="text-xs font-medium text-slate-500 hover:text-[#0a2647] hover:underline">
-            Kembali ke halaman login
+        <a href="{{ route('login') }}" class="text-xs font-medium text-slate-500 hover:text-[#0d5c9f] hover:underline">
+            Kembali ke halaman masuk
         </a>
     </p>
 

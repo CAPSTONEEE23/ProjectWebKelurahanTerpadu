@@ -55,7 +55,7 @@
         ],
     ];
 @endphp
-@extends($roleLayout, ['title' => 'Rekap Peminjaman Aset'])
+@extends($roleLayout, ['title' => 'Rekap Peminjaman Fasilitas'])
 
 @section('content')
 <div class="max-w-7xl mx-auto space-y-5">
@@ -66,13 +66,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ $dashboardRoute }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ $dashboardRoute }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('admin.laporan.index') }}" class="hover:text-[#0a2647] transition-colors">Laporan Rekapitulasi</a>
+                <a href="{{ route('admin.laporan.index') }}" class="hover:text-[#0d5c9f] transition-colors">Laporan Rekapitulasi</a>
                 <span>/</span>
-                <span class="text-slate-700 font-semibold">Peminjaman Aset</span>
+                <span class="text-slate-700 font-semibold">Peminjaman Fasilitas</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Rekapitulasi Peminjaman Fasilitas & Inventaris</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Rekapitulasi Peminjaman Fasilitas & Inventaris</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Laporan pemanfaatan aula, tenda, kursi, dan perangkat inventaris kelurahan oleh masyarakat.
             </p>
@@ -84,14 +84,14 @@
                 Kembali
             </a>
             <a href="{{ route('admin.laporan.peminjaman.ekspor', request()->query()) }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0a2647] text-xs font-bold transition-colors">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-xs font-bold transition-colors">
                 <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
                 <span>Ekspor CSV</span>
             </a>
             <a href="{{ route('admin.laporan.peminjaman.cetak', request()->query()) }}" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#b58942] hover:bg-[#9f7535] text-white text-xs font-bold shadow-2xs transition-colors">
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                 </svg>
@@ -116,7 +116,7 @@
                         ]));
                     @endphp
                     <a href="{{ $presetUrl }}"
-                       class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors {{ $isPresetActive ? 'bg-[#0a2647] text-white border-[#0a2647]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0a2647] hover:text-[#0a2647]' }}">
+                       class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors {{ $isPresetActive ? 'bg-[#0d5c9f] text-white border-[#0d5c9f]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0d5c9f] hover:text-[#0d5c9f]' }}">
                         {{ $preset['label'] }}
                     </a>
                 @endforeach
@@ -128,7 +128,7 @@
                 @endif
             </div>
             <span class="text-[11px] font-semibold text-slate-500">
-                Total hasil: <strong class="text-[#0a2647]">{{ $peminjaman->total() }}</strong> data
+                Total hasil: <strong class="text-slate-900">{{ $peminjaman->total() }}</strong> data
             </span>
         </div>
 
@@ -137,17 +137,17 @@
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Pinjam</label>
                 <input type="date" name="start_date" value="{{ request('start_date') }}"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
                 <input type="date" name="end_date" value="{{ request('end_date') }}"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fasilitas / Barang</label>
                 <select name="barang_id"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Fasilitas</option>
                     @foreach($barangList as $b)
                         <option value="{{ $b->id }}" {{ request('barang_id') == $b->id ? 'selected' : '' }}>
@@ -159,16 +159,23 @@
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
                 <select name="status"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Status</option>
-                    @foreach(['Diajukan', 'Disetujui', 'Sedang Dipinjam', 'Dikembalikan', 'Ditolak', 'Dibatalkan'] as $st)
-                        <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                    @foreach([
+                        'Diajukan' => 'Menunggu Persetujuan',
+                        'Disetujui' => 'Disetujui',
+                        'Sedang Dipinjam' => 'Sedang Digunakan',
+                        'Dikembalikan' => 'Selesai',
+                        'Ditolak' => 'Ditolak',
+                        'Dibatalkan' => 'Dibatalkan',
+                    ] as $stVal => $stLabel)
+                        <option value="{{ $stVal }}" {{ request('status') === $stVal ? 'selected' : '' }}>{{ $stLabel }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="flex items-end gap-2">
                 <button type="submit"
-                        class="flex-1 h-9 px-4 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                        class="flex-1 h-9 px-4 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                     Terapkan
                 </button>
                 @if($hasFilter)
@@ -187,40 +194,40 @@
                     <tr class="bg-[#f3f5f8] text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/90">
                         <th class="py-3 px-4 font-bold text-center w-12">#</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('nomor_peminjaman') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('nomor_peminjaman') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>No. Peminjaman</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'nomor_peminjaman' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'nomor_peminjaman' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'nomor_peminjaman' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'nomor_peminjaman' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold">Peminjam</th>
                         <th class="py-3 px-4 font-bold">Fasilitas / Aset</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('jumlah_pinjam') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('jumlah_pinjam') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Jumlah</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'jumlah_pinjam' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'jumlah_pinjam' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'jumlah_pinjam' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'jumlah_pinjam' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('tanggal_mulai') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('tanggal_mulai') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Periode Pakai</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'tanggal_mulai' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'tanggal_mulai' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'tanggal_mulai' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'tanggal_mulai' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold text-center whitespace-nowrap">
-                            <a href="{{ $sortUrl('status') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('status') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Status</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'status' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'status' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'status' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'status' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
@@ -235,7 +242,7 @@
                             <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">
                                 {{ ($peminjaman->firstItem() ?? 1) + $idx }}
                             </td>
-                            <td class="py-3.5 px-4 font-mono font-bold text-[#0a2647] whitespace-nowrap">
+                            <td class="py-3.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                                 {{ $pm->nomor_peminjaman }}
                             </td>
                             <td class="py-3.5 px-4 min-w-[150px]">
@@ -254,7 +261,7 @@
                             </td>
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold {{ $badgeClass($pm->status) }}">
-                                    {{ $pm->status }}
+                                    {{ $pm->label_status }}
                                 </span>
                             </td>
                         </tr>

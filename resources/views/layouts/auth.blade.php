@@ -14,7 +14,7 @@
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     @php
         $berkasIlustrasi = public_path('images/login-illustration.jpg');
@@ -53,7 +53,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="h-full bg-white text-slate-800 antialiased" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+<body class="h-full bg-white text-slate-800 antialiased" style="font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;">
 
     <div class="min-h-screen flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden">
 
@@ -75,8 +75,8 @@
 
                 {{-- Teks di area lengkungan putih bawah ilustrasi --}}
                 <div class="absolute z-10 pointer-events-none w-[52%] max-w-[480px]" style="top: 83%; left: 4%;">
-                    <div class="w-10 h-1 bg-[#b58942] rounded-full mb-2 xl:mb-3"></div>
-                    <h2 class="text-xl xl:text-[1.75rem] font-extrabold text-[#0a2647] tracking-tight leading-tight">
+                    <div class="w-10 h-1 bg-[#0d5c9f] rounded-full mb-2 xl:mb-3"></div>
+                    <h2 class="text-xl xl:text-[1.7rem] font-bold text-slate-900 leading-tight">
                         Melayani Sepenuh Hati,<br>Dekat dengan Warga
                     </h2>
                     <p class="text-xs xl:text-sm text-slate-600 leading-relaxed mt-2 xl:mt-2.5">

@@ -10,18 +10,18 @@
              class="w-11 h-11 object-contain shrink-0 group-hover:scale-105 transition-transform drop-shadow-2xs">
         <div class="leading-tight">
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pemerintah Kota Tangerang</p>
-            <p class="text-base font-extrabold text-[#0a2647] tracking-tight">Kelurahan Poris Jaya</p>
+            <p class="text-base font-bold text-slate-900">Kelurahan Poris Jaya</p>
         </div>
     </a>
 
     {{-- Judul, Keterangan & Navigasi Beranda --}}
     <div class="space-y-2.5">
         <div>
-            <span class="inline-block px-2.5 py-1 rounded bg-[#008f5d] text-white text-[10px] font-bold uppercase tracking-wider shadow-2xs">
-                Portal Warga
+            <span class="inline-block px-2.5 py-1 rounded bg-[#0d5c9f] text-white text-[10px] font-semibold uppercase tracking-wider">
+                Portal Layanan
             </span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Masuk Akun</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Masuk Akun</h1>
         <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
             Silakan gunakan alamat email dan kata sandi terdaftar Anda untuk mengakses portal.
         </p>
@@ -77,7 +77,7 @@
                    {{ session('registered_email') ? '' : 'autofocus' }}
                    autocomplete="email"
                    placeholder="Masukkan email terdaftar"
-                   class="w-full px-3.5 py-2.5 bg-white border {{ $errors->has('email') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#b58942] focus:ring-[#b58942]/20' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
+                   class="w-full px-3.5 py-2.5 bg-white border {{ $errors->has('email') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#0d5c9f] focus:ring-[#0d5c9f]/15' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
         </div>
 
         {{-- Kata Sandi --}}
@@ -91,7 +91,7 @@
                        {{ session('registered_email') ? 'autofocus' : '' }}
                        autocomplete="current-password"
                        placeholder="Masukkan kata sandi"
-                       class="w-full pl-3.5 pr-11 py-2.5 bg-white border {{ $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#b58942] focus:ring-[#b58942]/20' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
+                       class="w-full pl-3.5 pr-11 py-2.5 bg-white border {{ $errors->has('password') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-[#0d5c9f] focus:ring-[#0d5c9f]/15' }} rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 transition shadow-2xs">
                 <button type="button"
                         onclick="toggleLoginPassword()"
                         class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 flex items-center cursor-pointer"
@@ -111,11 +111,11 @@
         <div class="flex items-center justify-between gap-2 text-xs pt-0.5">
             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
                 <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}
-                       class="w-4 h-4 rounded border-slate-300 text-[#b58942] focus:ring-[#b58942]">
+                       class="w-4 h-4 rounded border-slate-300 text-[#0d5c9f] focus:ring-[#0d5c9f]">
                 <span>Ingat Saya</span>
             </label>
             <a href="{{ route('password.request') }}"
-               class="font-semibold text-[#b58942] hover:underline">
+               class="font-semibold text-[#0d5c9f] hover:underline">
                 Lupa kata sandi?
             </a>
         </div>
@@ -132,7 +132,7 @@
 
         {{-- Tombol Masuk Sekarang --}}
         <button type="submit"
-                class="w-full py-2.5 sm:py-3 rounded-lg bg-[#b58942] hover:bg-[#a07736] active:bg-[#8f692b] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer tracking-wide">
+                class="w-full py-2.5 sm:py-3 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] active:bg-[#093e6e] text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer">
             Masuk Sekarang
         </button>
     </form>
@@ -141,7 +141,7 @@
     <div class="pt-2 text-center">
         <p class="text-xs text-slate-600">
             Belum punya akun?
-            <a href="{{ route('register') }}" class="font-bold text-[#0a2647] hover:underline">
+            <a href="{{ route('register') }}" class="font-semibold text-[#0d5c9f] hover:underline">
                 Daftar Sekarang
             </a>
         </p>

@@ -71,8 +71,8 @@ class PeminjamanController extends Controller
         }
 
         if ($sort === 'peminjam') {
-            $query->leftJoin('users', 't_peminjaman_inventaris.user_id', '=', 'users.id')
-                ->orderBy('users.name', $dir);
+            $query->leftJoin('m_users', 't_peminjaman_inventaris.user_id', '=', 'm_users.id')
+                ->orderBy('m_users.name', $dir);
         } elseif ($sort === 'barang') {
             $query->leftJoin('m_barang_inventaris', 't_peminjaman_inventaris.barang_inventaris_id', '=', 'm_barang_inventaris.id')
                 ->orderBy('m_barang_inventaris.nama_barang', $dir);
@@ -111,6 +111,18 @@ class PeminjamanController extends Controller
         $statusTujuan = self::ALUR_STATUS[$peminjaman->status] ?? [];
 
         return view('petugas.peminjaman.show', compact('peminjaman', 'statusTujuan'));
+    }
+
+    /**
+     * Cetak / lihat Surat Permohonan Peminjaman otomatis dari data form untuk audit & arsip petugas.
+     */
+    public function suratPermohonan(string $nomorPeminjaman)
+    {
+        $peminjaman = PeminjamanInventaris::with(['barang', 'petugas', 'peminjam'])
+            ->where('nomor_peminjaman', $nomorPeminjaman)
+            ->firstOrFail();
+
+        return view('warga.peminjaman.surat-permohonan', compact('peminjaman'));
     }
 
     /**
@@ -176,9 +188,10 @@ class PeminjamanController extends Controller
                 $barang->decrement('jumlah_tersedia', $peminjaman->jumlah_pinjam);
             }
 
-            // Stok fisik kembali saat barang dikembalikan ke kelurahan.
+            // Stok fisik kembali saat barang dikembalikan ke kelurahan (dibatasi tidak melebihi jumlah_total).
             if ($statusBaru === 'Dikembalikan' && $statusLama === 'Sedang Dipinjam') {
-                $barang->increment('jumlah_tersedia', $peminjaman->jumlah_pinjam);
+                $barang->jumlah_tersedia = min($barang->jumlah_total, $barang->jumlah_tersedia + $peminjaman->jumlah_pinjam);
+                $barang->save();
                 $peminjaman->tanggal_kembali_aktual = now()->toDateString();
             }
 
@@ -188,11 +201,11 @@ class PeminjamanController extends Controller
                 'catatan_petugas' => $validated['catatan_petugas'] ?? $peminjaman->catatan_petugas,
             ];
 
-            if (!empty($validated['kondisi_sebelum'])) {
+            if ($statusBaru === 'Sedang Dipinjam' && !empty($validated['kondisi_sebelum'])) {
                 $updateData['kondisi_sebelum'] = $validated['kondisi_sebelum'];
             }
 
-            if (!empty($validated['kondisi_sesudah'])) {
+            if ($statusBaru === 'Dikembalikan' && !empty($validated['kondisi_sesudah'])) {
                 $updateData['kondisi_sesudah'] = $validated['kondisi_sesudah'];
             }
 
@@ -377,7 +390,7 @@ class PeminjamanController extends Controller
         );
 
         return redirect()->route('petugas.peminjaman.inventaris')
-            ->with('success', "Fasilitas \"{$namaBarang}\" berhasil diarsipkan (soft delete). Data riwayat peminjaman tetap aman tersimpan.");
+            ->with('success', "Fasilitas \"{$namaBarang}\" berhasil diarsipkan. Data riwayat peminjaman tetap aman tersimpan.");
     }
 
     /**

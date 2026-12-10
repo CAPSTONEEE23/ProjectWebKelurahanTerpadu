@@ -22,8 +22,8 @@ class PengaduanController extends Controller
      * Alur status pengaduan yang diizinkan.
      */
     public const ALUR_STATUS = [
-        'Diajukan'                       => ['Diverifikasi', 'Ditolak'],
-        'Diverifikasi'                   => ['Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Ditolak'],
+        'Diajukan'                       => ['Diterima', 'Ditolak'],
+        'Diterima'                       => ['Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Selesai'],
         'Ditindaklanjuti'                => ['Selesai', 'Diteruskan ke Instansi Terkait'],
         'Diteruskan ke Instansi Terkait' => ['Selesai'],
         'Selesai'                        => [],
@@ -109,26 +109,45 @@ class PengaduanController extends Controller
 
         $statusLama   = $pengaduan->status;
         $statusTujuan = self::ALUR_STATUS[$statusLama] ?? [];
+        $statusDipilih = (string) $request->input('status');
+        $butuhTindakan = in_array($statusDipilih, ['Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Selesai'], true);
+        $butuhKeterangan = $statusDipilih !== 'Diterima';
 
         $validated = $request->validate([
             'status'                    => 'required|in:' . implode(',', $statusTujuan ?: ['-']),
-            'tindakan'                  => 'required|string|min:5|max:200',
-            'keterangan'                => 'required|string|min:10|max:2000',
-            'foto_bukti_tindak_lanjut'  => 'nullable|image|mimes:jpg,jpeg,png|max:3072',
+            'tindakan'                  => $butuhTindakan ? 'required|string|min:5|max:200' : 'nullable|string|max:200',
+            'keterangan'                => $butuhKeterangan ? 'required|string|min:10|max:2000' : 'nullable|string|max:2000',
+            'foto_bukti_tindak_lanjut'  => $butuhTindakan ? 'nullable|image|mimes:jpg,jpeg,png|max:3072' : 'nullable',
         ], [
             'status.in'            => "Status tidak dapat diubah dari \"{$statusLama}\" ke status tersebut.",
             'tindakan.required'    => 'Ringkasan tindakan wajib diisi (contoh: Pengecekan Lapangan, Perbaikan Jalan, dll.)',
             'tindakan.min'         => 'Ringkasan tindakan minimal 5 karakter.',
-            'keterangan.required'  => 'Keterangan penanganan wajib diisi secara rinci.',
-            'keterangan.min'       => 'Keterangan penanganan minimal 10 karakter.',
+            'keterangan.required'  => $statusDipilih === 'Ditolak'
+                ? 'Alasan penolakan wajib diisi agar pelapor mengetahui pertimbangannya.'
+                : 'Keterangan penanganan wajib diisi secara rinci.',
+            'keterangan.min'       => $statusDipilih === 'Ditolak'
+                ? 'Alasan penolakan minimal 10 karakter.'
+                : 'Keterangan penanganan minimal 10 karakter.',
             'foto_bukti_tindak_lanjut.image' => 'Bukti foto harus berupa gambar (JPG, JPEG, PNG).',
             'foto_bukti_tindak_lanjut.max'   => 'Ukuran bukti foto maksimal 3 MB.',
         ]);
 
-        // Upload bukti tindak lanjut jika ada
+        $tindakanText = trim((string) ($validated['tindakan'] ?? ''));
+        $keteranganText = trim((string) ($validated['keterangan'] ?? ''));
+
+        if ($validated['status'] === 'Diterima') {
+            $tindakanText = $tindakanText !== '' ? $tindakanText : 'Laporan Diterima';
+            $keteranganText = $keteranganText !== ''
+                ? $keteranganText
+                : 'Laporan pengaduan telah diterima oleh petugas kelurahan dan masuk dalam agenda penanganan.';
+        } elseif ($validated['status'] === 'Ditolak') {
+            $tindakanText = $tindakanText !== '' ? $tindakanText : 'Laporan Ditolak';
+        }
+
+        // Upload bukti tindak lanjut hanya untuk tahap penanganan lapangan / koordinasi / selesai
         $fotoBuktiPath = null;
         $fileMeta = null;
-        if ($request->hasFile('foto_bukti_tindak_lanjut')) {
+        if ($butuhTindakan && $request->hasFile('foto_bukti_tindak_lanjut')) {
             $file = $request->file('foto_bukti_tindak_lanjut');
             $originalName = $file->getClientOriginalName();
             $fileSize = $file->getSize();
@@ -143,7 +162,7 @@ class PengaduanController extends Controller
             ];
         }
 
-        DB::transaction(function () use ($pengaduan, $validated, $fotoBuktiPath, $fileMeta) {
+        DB::transaction(function () use ($pengaduan, $validated, $tindakanText, $keteranganText, $fotoBuktiPath, $fileMeta) {
             $pengaduan->update([
                 'status' => $validated['status'],
             ]);
@@ -152,8 +171,8 @@ class PengaduanController extends Controller
                 'pengaduan_masyarakat_id'   => $pengaduan->id,
                 'petugas_id'                => Auth::id(),
                 'status_pengaduan'          => $validated['status'],
-                'tindakan'                  => $validated['tindakan'],
-                'keterangan'                => $validated['keterangan'],
+                'tindakan'                  => $tindakanText,
+                'keterangan'                => $keteranganText,
                 'foto_bukti_tindak_lanjut'  => $fotoBuktiPath,
             ]);
 
@@ -166,7 +185,7 @@ class PengaduanController extends Controller
                     'path_file'               => $fileMeta['path_file'],
                     'ukuran_file'             => $fileMeta['ukuran_file'],
                     'tipe_mime'               => $fileMeta['tipe_mime'],
-                    'keterangan'              => "Bukti penanganan: {$validated['tindakan']}",
+                    'keterangan'              => "Bukti penanganan: {$tindakanText}",
                 ]);
             }
         });
@@ -175,20 +194,24 @@ class PengaduanController extends Controller
         AuditLog::catat(
             "Update Pengaduan #{$pengaduan->nomor_pengaduan}",
             'Pengaduan',
-            "Status diperbarui menjadi {$validated['status']}. Tindakan: {$validated['tindakan']}"
+            "Status diperbarui menjadi {$validated['status']}. Tindakan: {$tindakanText}"
         );
 
         // Notifikasi In-App untuk Warga
+        $pesanNotif = $validated['status'] === 'Diterima'
+            ? "Pengaduan {$pengaduan->nomor_pengaduan} telah diterima oleh petugas kelurahan dan masuk agenda penanganan."
+            : "Status pengaduan Anda saat ini: {$validated['status']}. {$tindakanText}.";
+
         Notifikasi::kirim(
             $pengaduan->user_id,
             "Pengaduan {$pengaduan->nomor_pengaduan} Diperbarui",
-            "Status pengaduan Anda saat ini: {$validated['status']}. Tindakan petugas: {$validated['tindakan']}.",
+            $pesanNotif,
             route('warga.pengaduan.show', $pengaduan->nomor_pengaduan),
             'pengaduan'
         );
 
         return redirect()->route('petugas.pengaduan.show', $pengaduan->nomor_pengaduan)
-            ->with('success', "Tindak lanjut berhasil dicatat. Status pengaduan {$pengaduan->nomor_pengaduan} diubah menjadi \"{$validated['status']}\".");
+            ->with('success', "Status pengaduan {$pengaduan->nomor_pengaduan} berhasil diperbarui menjadi \"{$validated['status']}\".");
     }
 
     /**
@@ -258,7 +281,7 @@ class PengaduanController extends Controller
 
         $statusList = [
             'Diajukan',
-            'Diverifikasi',
+            'Diterima',
             'Ditindaklanjuti',
             'Diteruskan ke Instansi Terkait',
             'Selesai',

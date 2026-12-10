@@ -16,13 +16,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="min-w-0">
             <nav class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('warga.kegiatan.index') }}" class="hover:text-[#0a2647] transition-colors">Kegiatan Masyarakat</a>
+                <a href="{{ route('warga.kegiatan.index') }}" class="hover:text-[#0d5c9f] transition-colors">Kegiatan Masyarakat</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Detail</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">
                 {{ $kegiatan->nama_kegiatan }}
             </h1>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -49,8 +49,8 @@
         <div class="p-5 sm:p-6 space-y-6">
             <div class="pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Informasi Pelaksanaan</p>
-                    <h2 class="text-base sm:text-lg font-extrabold text-[#0a2647] leading-snug mt-0.5">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-900">Informasi Pelaksanaan</p>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mt-0.5">
                         {{ $kegiatan->nama_kegiatan }}
                     </h2>
                 </div>
@@ -86,7 +86,7 @@
                         <span class="font-semibold text-slate-800">{{ $kegiatan->lokasi }}</span>
                         <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($kegiatan->lokasi . ', Poris Jaya, Tangerang') }}"
                            target="_blank" rel="noopener"
-                           class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                           class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                             <span>Google Maps</span>
                             <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -113,10 +113,10 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
             <div class="pb-3.5 border-b border-slate-200/80 flex items-center justify-between">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Informasi Lainnya</p>
-                    <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Agenda Kegiatan Lainnya</h3>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-900">Informasi Lainnya</p>
+                    <h3 class="text-sm font-bold text-slate-900 mt-0.5">Agenda Kegiatan Lainnya</h3>
                 </div>
-                <a href="{{ route('warga.kegiatan.index') }}" class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                <a href="{{ route('warga.kegiatan.index') }}" class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                     Lihat Semua
                 </a>
             </div>
@@ -124,11 +124,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 @foreach($kegiatanTerkait as $terkait)
                     <a href="{{ route('warga.kegiatan.show', $terkait->slug) }}"
-                       class="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#0a2647]/40 hover:shadow-xs transition-all space-y-1.5 block">
-                        <span class="text-[11px] text-[#b58942] font-bold block">
+                       class="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#0d5c9f]/40 hover:shadow-xs transition-all space-y-1.5 block">
+                        <span class="text-[11px] text-slate-900 font-bold block">
                             {{ $terkait->tanggal_kegiatan->translatedFormat('d M Y') }}
                         </span>
-                        <h4 class="text-xs font-extrabold text-[#0a2647] line-clamp-2 leading-snug">
+                        <h4 class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">
                             {{ $terkait->nama_kegiatan }}
                         </h4>
                         <p class="text-[11px] text-slate-500 truncate">{{ $terkait->lokasi }}</p>

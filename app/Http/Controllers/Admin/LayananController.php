@@ -63,7 +63,7 @@ class LayananController extends Controller
         $request->merge(['kode_layanan' => $kodeNormal]);
 
         $validated = $request->validate([
-            'kode_layanan'            => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9 _-]+$/', 'unique:m_jenis_layanan,kode_layanan'],
+            'kode_layanan'            => ['required', 'string', 'max:20', 'regex:/^[A-Z0-9 _-]+$/', 'unique:m_jenis_layanan,kode_layanan'],
             'nama_layanan'            => ['required', 'string', 'max:150'],
             'deskripsi'               => ['nullable', 'string'],
             'estimasi_hari'           => ['required', 'integer', 'min:1', 'max:30'],
@@ -118,6 +118,12 @@ class LayananController extends Controller
         $layanan->save();
 
         $statusText = $layanan->is_aktif ? 'diaktifkan' : 'dinonaktifkan';
+        AuditLog::catat(
+            "Ubah Status Layanan '{$layanan->nama_layanan}'",
+            'Master Data',
+            "Layanan {$layanan->nama_layanan} ({$layanan->kode_layanan}) {$statusText}."
+        );
+
         return back()->with('success', "Layanan {$layanan->nama_layanan} berhasil {$statusText}.");
     }
 
@@ -196,13 +202,20 @@ class LayananController extends Controller
             'keterangan'       => ['nullable', 'string'],
             'is_wajib'         => ['nullable', 'boolean'],
             'tipe_file'        => ['required', 'string', 'max:100'],
-            'max_size_kb'      => ['required', 'integer', 'min:500', 'max:10240'],
+            'max_size_kb'      => ['required', 'integer', 'min:100', 'max:10240'],
         ]);
 
+        $validated['max_size_kb'] = (int) $validated['max_size_kb'];
         $validated['is_wajib'] = $request->has('is_wajib');
         $validated['urutan'] = $layanan->syarat()->count() + 1;
 
-        $layanan->syarat()->create($validated);
+        $syaratBaru = $layanan->syarat()->create($validated);
+
+        AuditLog::catat(
+            "Tambah Syarat Layanan '{$layanan->nama_layanan}'",
+            'Master Data',
+            "Menambahkan persyaratan dokumen '{$syaratBaru->nama_syarat}'."
+        );
 
         return back()->with('success', 'Persyaratan dokumen baru berhasil ditambahkan.');
     }
@@ -212,6 +225,10 @@ class LayananController extends Controller
      */
     public function destroySyarat(SyaratLayanan $syarat)
     {
+        if ($syarat->dokumen()->exists()) {
+            return back()->with('error', "Persyaratan '{$syarat->nama_syarat}' tidak dapat dihapus karena sudah terhubung dengan berkas yang pernah diunggah warga.");
+        }
+
         $nama = $syarat->nama_syarat;
         $syarat->delete();
 

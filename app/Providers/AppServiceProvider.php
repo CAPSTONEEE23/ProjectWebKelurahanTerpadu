@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\PengaturanKelurahan;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -24,6 +26,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->aturPembatasanPermintaan();
+
+        View::composer('layouts.guest', function ($view) {
+            if (!array_key_exists('pengaturan', $view->getData()) || !$view->getData()['pengaturan']) {
+                try {
+                    $view->with('pengaturan', PengaturanKelurahan::getAktif());
+                } catch (\Throwable $e) {
+                    // Abaikan bila tabel belum dimigrasikan
+                }
+            }
+        });
     }
 
     /**

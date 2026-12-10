@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Penduduk;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\WilayahRw;
+use App\Rules\NikPorisJaya;
 use App\Rules\Turnstile;
 use App\Support\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -42,12 +45,58 @@ class RegisterController extends Controller
     }
 
     /**
+     * Pengecekan NIK real-time sebelum warga menyelesaikan pendaftaran akun.
+     * Menjaga privasi (UU PDP) dengan hanya mengembalikan nama tersamar dan RT/RW.
+     */
+    public function cekNik(Request $request)
+    {
+        $nik = trim((string) $request->query('nik', ''));
+
+        if (!preg_match('/^[0-9]{16}$/', $nik)) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'NIK harus terdiri dari tepat 16 digit angka sesuai KTP-el.',
+            ], 422);
+        }
+
+        if (User::where('nik', $nik)->exists()) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'NIK ini sudah terdaftar sebagai akun warga. Silakan masuk ke akun Anda.',
+            ], 422);
+        }
+
+        $hasil = NikPorisJaya::evaluasiRegistrasi($nik);
+
+        if (!$hasil['valid'] || !$hasil['penduduk']) {
+            return response()->json([
+                'valid' => false,
+                'message' => $hasil['message'],
+            ], 422);
+        }
+
+        /** @var Penduduk $penduduk */
+        $penduduk = $hasil['penduduk'];
+
+        return response()->json([
+            'valid' => true,
+            'message' => "NIK terverifikasi sebagai warga Kelurahan Poris Jaya (RT {$penduduk->rt} / RW {$penduduk->rw}).",
+            'data' => [
+                'nama_tersamar' => $penduduk->nama_tersamar,
+                'rt' => $penduduk->rt,
+                'rw' => $penduduk->rw,
+                'status_domisili' => $penduduk->status_domisili,
+            ],
+        ]);
+    }
+
+    /**
      * Proses registrasi akun warga baru
      */
     public function register(Request $request)
     {
         $rules = [
-            'nik' => ['required', 'string', 'digits:16', 'unique:m_users,nik'],
+            'nik' => ['required', 'string', 'digits:16', 'unique:m_users,nik', new NikPorisJaya()],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:m_users,email'],
             'no_hp' => ['required', 'string', 'min:10', 'max:16', 'regex:/^[0-9+\-\s]{10,16}$/'],
@@ -102,6 +151,22 @@ class RegisterController extends Controller
             $rt = Wilayah::cariRt($rw, $request->input('rt'));
             if (!$rt || !$rt->is_aktif) {
                 $v->errors()->add('rt', 'RT yang Anda pilih tidak terdaftar pada RW tersebut.');
+                return;
+            }
+
+            // Cocokkan wilayah RT/RW yang dipilih dengan data kependudukan Kelurahan Poris Jaya
+            if (!$v->errors()->has('nik')) {
+                $penduduk = Penduduk::aktif()->where('nik', trim((string) $request->input('nik')))->first();
+                if ($penduduk) {
+                    $inputRw = Wilayah::format($request->input('rw'));
+                    $inputRt = Wilayah::format($request->input('rt'));
+                    if ($inputRw !== $penduduk->rw || $inputRt !== $penduduk->rt) {
+                        $v->errors()->add(
+                            'rw',
+                            "Wilayah RT/RW tidak sesuai dengan data kependudukan Anda di Kelurahan Poris Jaya (tercatat RT {$penduduk->rt} / RW {$penduduk->rw})."
+                        );
+                    }
+                }
             }
         });
 
@@ -131,8 +196,20 @@ class RegisterController extends Controller
             $user->id
         );
 
+        $pesanSukses = 'Pendaftaran akun berhasil! Kami telah mengirimkan tautan verifikasi ke email Anda. Silakan cek kotak masuk (atau folder Spam) dan klik tombol verifikasi sebelum masuk.';
+
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email verifikasi registrasi warga: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+            $pesanSukses = 'Pendaftaran akun berhasil! Email verifikasi belum dapat dikirim saat ini, silakan masuk untuk meminta pengiriman ulang tautan verifikasi.';
+        }
+
         return redirect()->route('login')
-            ->with('success', 'Pendaftaran akun berhasil! Silakan masuk menggunakan alamat email dan kata sandi yang baru Anda buat.')
+            ->with('success', $pesanSukses)
             ->with('registered_email', $user->email);
     }
 }

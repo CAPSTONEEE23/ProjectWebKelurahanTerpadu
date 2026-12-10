@@ -11,7 +11,7 @@
         </div>
 
         {{-- Title --}}
-        <h3 id="global-confirm-title" class="text-lg sm:text-xl font-extrabold text-[#0a2647] tracking-tight">
+        <h3 id="global-confirm-title" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
             Konfirmasi
         </h3>
 
@@ -28,7 +28,7 @@
             </button>
 
             <button type="button" id="global-confirm-ok"
-                    class="min-w-[104px] px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
+                    class="min-w-[104px] px-5 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
                 <span id="global-confirm-ok-text">Ya</span>
             </button>
         </div>
@@ -293,7 +293,7 @@
         } else {
             iconSymbol.textContent = '?';
             iconWrap.className = 'w-16 h-16 rounded-full border-[3px] border-[#87adbd] text-[#87adbd] flex items-center justify-center mx-auto select-none';
-            okBtn.className = 'min-w-[104px] px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer';
+            okBtn.className = 'min-w-[104px] px-5 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer';
         }
     }
 
@@ -347,6 +347,7 @@
             formToSubmit.appendChild(hiddenInput);
         }
 
+        formToSubmit.dispatchEvent(new CustomEvent('kelurahan:confirmed-submit', { bubbles: false }));
         formToSubmit.submit();
     });
 
@@ -366,6 +367,10 @@
         const action = (form.getAttribute('action') || '').toLowerCase();
         if (
             action.endsWith('/login') ||
+            action.endsWith('/register') ||
+            action.endsWith('/lupa-sandi') ||
+            action.endsWith('/atur-ulang-sandi') ||
+            action.includes('/verifikasi-email/kirim-ulang') ||
             action.includes('/notifikasi/baca-semua')
         ) {
             return;

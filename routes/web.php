@@ -50,6 +50,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [Auth\LoginController::class, 'login'])->middleware('throttle:login');
 
     Route::get('/register', [Auth\RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::get('/register/cek-nik', [Auth\RegisterController::class, 'cekNik'])->middleware('throttle:30,1')->name('register.cek-nik');
     Route::post('/register', [Auth\RegisterController::class, 'register'])->middleware('throttle:register');
 
     // Pemulihan kata sandi lewat tautan email
@@ -60,8 +61,22 @@ Route::middleware('guest')->group(function () {
     Route::post('/atur-ulang-sandi', [Auth\PasswordResetController::class, 'reset'])->middleware('throttle:lupa-sandi')->name('password.update');
 });
 
+// Tautan verifikasi email bertanda tangan (berfungsi baik saat sudah login maupun dibuka dari perangkat lain)
+Route::get('/verifikasi-email/{id}/{hash}', [Auth\EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [Auth\LoginController::class, 'logout'])->name('logout');
+
+    // Pemberitahuan & kirim ulang tautan verifikasi email
+    Route::get('/verifikasi-email', [Auth\EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::post('/verifikasi-email/kirim-ulang', [Auth\EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [Auth\ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [Auth\ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/foto', [Auth\ProfileController::class, 'updatePhoto'])->name('profile.foto.update');
@@ -74,8 +89,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/notifikasi/bersihkan-dibaca', [NotifikasiController::class, 'bersihkanDibaca'])->name('notifikasi.bersihkan-dibaca');
     Route::delete('/notifikasi/{id}', [NotifikasiController::class, 'hapus'])->name('notifikasi.hapus');
 
-    // Cetak Dokumen Surat Resmi Ber-QR Code & Tanda Terima Lintas Peran
+    // Cetak Dokumen Surat Resmi Ber-QR Code, Surat Pengantar RT/RW, & Tanda Terima Lintas Peran
     Route::get('/surat-resmi/{nomor_tiket}/cetak', [SuratResmiController::class, 'cetakSuratResmi'])->name('surat.cetak-resmi');
+    Route::get('/surat-resmi/{nomor_tiket}/pengantar-rtrw', [SuratResmiController::class, 'pengantarRtRw'])->name('surat.pengantar-rtrw');
     Route::get('/surat-resmi/{nomor_tiket}/tanda-terima', [SuratResmiController::class, 'tandaTerima'])->name('surat.tanda-terima');
 
     // Berkas pribadi (KTP/KK, foto pengaduan, surat peminjaman): privat, diunduh lewat rute terotorisasi
@@ -90,7 +106,7 @@ Route::middleware('auth')->group(function () {
 | Pusat Rekapitulasi & Laporan Eksekutif (Admin, Lurah, & Petugas)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:admin,lurah,petugas'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin,lurah,petugas'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/laporan', [Admin\LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/permohonan', [Admin\LaporanController::class, 'permohonan'])->name('laporan.permohonan');
     Route::get('/laporan/permohonan/cetak', [Admin\LaporanController::class, 'cetakPermohonan'])->name('laporan.permohonan.cetak');
@@ -108,7 +124,7 @@ Route::middleware(['auth', 'role:admin,lurah,petugas'])->prefix('admin')->name('
 | Area Administrator
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Manajemen Pengguna & Petugas
@@ -119,6 +135,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/users/{user}', [Admin\UserController::class, 'update'])->name('users.update');
     Route::put('/users/{user}/reset-password', [Admin\UserController::class, 'resetPassword'])->name('users.reset-password');
     Route::delete('/users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
+
+    // Master Data Penduduk Kelurahan Poris Jaya (validasi NIK registrasi)
+    Route::get('/penduduk', [Admin\PendudukController::class, 'index'])->name('penduduk.index');
+    Route::post('/penduduk', [Admin\PendudukController::class, 'store'])->name('penduduk.store');
+    Route::put('/penduduk/{penduduk}', [Admin\PendudukController::class, 'update'])->name('penduduk.update');
+    Route::delete('/penduduk/{penduduk}', [Admin\PendudukController::class, 'destroy'])->name('penduduk.destroy');
 
     // Master Jenis Layanan & Syarat
     Route::get('/layanan', [Admin\LayananController::class, 'index'])->name('layanan.index');
@@ -183,7 +205,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 | Area Pejabat Lurah
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:lurah'])->prefix('lurah')->name('lurah.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:lurah'])->prefix('lurah')->name('lurah.')->group(function () {
     Route::get('/dashboard', [Lurah\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/permohonan', [Lurah\PermohonanController::class, 'index'])->name('permohonan.index');
     Route::get('/permohonan/{nomor_tiket}', [Lurah\PermohonanController::class, 'show'])->name('permohonan.show');
@@ -195,7 +217,7 @@ Route::middleware(['auth', 'role:lurah'])->prefix('lurah')->name('lurah.')->grou
 | Area Mitra Kewilayahan Pengurus RT / RW
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:rt_rw'])->prefix('rt-rw')->name('rtrw.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:rt_rw'])->prefix('rt-rw')->name('rtrw.')->group(function () {
     Route::get('/dashboard', [RtRw\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/permohonan', [RtRw\DashboardController::class, 'permohonanIndex'])->name('permohonan.index');
     Route::get('/permohonan/{nomor_tiket}', [RtRw\DashboardController::class, 'permohonanShow'])->name('permohonan.show');
@@ -209,7 +231,7 @@ Route::middleware(['auth', 'role:rt_rw'])->prefix('rt-rw')->name('rtrw.')->group
 | Area Petugas Kelurahan
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
     Route::get('/dashboard', [Petugas\DashboardController::class, 'index'])->name('dashboard');
 
     // Verifikasi Permohonan Surat Warga
@@ -227,6 +249,7 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
     // Peminjaman Fasilitas & Inventaris
     Route::get('/peminjaman', [Petugas\PeminjamanController::class, 'index'])->name('peminjaman.index');
     Route::get('/peminjaman/{nomor_peminjaman}', [Petugas\PeminjamanController::class, 'show'])->name('peminjaman.show');
+    Route::get('/peminjaman/{nomor_peminjaman}/surat-permohonan', [Petugas\PeminjamanController::class, 'suratPermohonan'])->name('peminjaman.surat-permohonan');
     Route::get('/peminjaman/{nomor_peminjaman}/tanda-terima', [Petugas\PeminjamanController::class, 'tandaTerima'])->name('peminjaman.tanda-terima');
     Route::put('/peminjaman/{nomor_peminjaman}/status', [Petugas\PeminjamanController::class, 'updateStatus'])->name('peminjaman.status.update');
     Route::get('/inventaris', [Petugas\PeminjamanController::class, 'inventarisIndex'])->name('peminjaman.inventaris');
@@ -249,7 +272,7 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
 | Area Warga
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
     Route::get('/dashboard', [Warga\DashboardController::class, 'index'])->name('dashboard');
 
     // Pelayanan Surat
@@ -260,6 +283,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::get('/permohonan/{nomor_tiket}', [Warga\PermohonanController::class, 'show'])->name('permohonan.show');
     Route::get('/permohonan/{nomor_tiket}/tanda-terima', [Warga\PermohonanController::class, 'tandaTerima'])->name('permohonan.tanda-terima');
     Route::put('/permohonan/{nomor_tiket}/perbaikan', [Warga\PermohonanController::class, 'perbaikan'])->name('permohonan.perbaikan');
+    Route::put('/permohonan/{nomor_tiket}/batal', [Warga\PermohonanController::class, 'batal'])->name('permohonan.batal');
 
     // Pengaduan Masyarakat
     Route::get('/pengaduan', [Warga\PengaduanController::class, 'index'])->name('pengaduan.index');
@@ -273,6 +297,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::get('/peminjaman/buat', [Warga\PeminjamanController::class, 'create'])->name('peminjaman.create');
     Route::post('/peminjaman', [Warga\PeminjamanController::class, 'store'])->name('peminjaman.store');
     Route::get('/peminjaman/{nomor_peminjaman}', [Warga\PeminjamanController::class, 'show'])->name('peminjaman.show');
+    Route::get('/peminjaman/{nomor_peminjaman}/surat-permohonan', [Warga\PeminjamanController::class, 'suratPermohonan'])->name('peminjaman.surat-permohonan');
     Route::put('/peminjaman/{nomor_peminjaman}/batal', [Warga\PeminjamanController::class, 'batal'])->name('peminjaman.batal');
     Route::get('/peminjaman/{nomor_peminjaman}/tanda-terima', [Warga\PeminjamanController::class, 'tandaTerima'])->name('peminjaman.tanda-terima');
 

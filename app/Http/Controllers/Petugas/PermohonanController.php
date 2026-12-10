@@ -32,9 +32,9 @@ class PermohonanController extends Controller
 
         if ($perluLurah) {
             $alur = [
-                'Diajukan'                   => ['Diverifikasi', 'Perlu Perbaikan', 'Ditolak'],
-                'Perlu Perbaikan'            => ['Diverifikasi', 'Ditolak'],
-                'Diverifikasi'               => ['Menunggu Persetujuan Lurah', 'Perlu Perbaikan'],
+                'Diajukan'                   => ['Menunggu Persetujuan Lurah', 'Perlu Perbaikan', 'Ditolak'],
+                'Perlu Perbaikan'            => ['Menunggu Persetujuan Lurah', 'Ditolak'],
+                'Diverifikasi'               => ['Menunggu Persetujuan Lurah'],
                 'Menunggu Persetujuan Lurah' => [], // Kewenangan Lurah untuk Setujui / Tolak
                 'Disetujui'                  => ['Diproses', 'Selesai'],
                 'Diproses'                   => ['Selesai'],
@@ -45,7 +45,7 @@ class PermohonanController extends Controller
             $alur = [
                 'Diajukan'        => ['Diverifikasi', 'Perlu Perbaikan', 'Ditolak'],
                 'Perlu Perbaikan' => ['Diverifikasi', 'Ditolak'],
-                'Diverifikasi'    => ['Disetujui', 'Diproses', 'Perlu Perbaikan'],
+                'Diverifikasi'    => ['Disetujui', 'Diproses'],
                 'Disetujui'       => ['Diproses', 'Selesai'],
                 'Diproses'        => ['Selesai'],
                 'Selesai'         => [],
@@ -110,8 +110,8 @@ class PermohonanController extends Controller
             $query->leftJoin('m_jenis_layanan', 't_permohonan_layanan.jenis_layanan_id', '=', 'm_jenis_layanan.id')
                 ->orderBy('m_jenis_layanan.nama_layanan', $dir);
         } elseif ($sort === 'pemohon') {
-            $query->leftJoin('users', 't_permohonan_layanan.user_id', '=', 'users.id')
-                ->orderBy('users.name', $dir);
+            $query->leftJoin('m_users', 't_permohonan_layanan.user_id', '=', 'm_users.id')
+                ->orderBy('m_users.name', $dir);
         } else {
             $query->orderBy("t_permohonan_layanan.{$sort}", $dir);
         }
@@ -135,7 +135,7 @@ class PermohonanController extends Controller
     public function show(string $nomorTiket)
     {
         $permohonan = PermohonanLayanan::with([
-            'pemohon',
+            'pemohon.penduduk',
             'petugas',
             'jenisLayanan.syarat',
             'dokumen.syarat',
@@ -177,7 +177,7 @@ class PermohonanController extends Controller
             "Dokumen \"{$dokumen->syarat->nama_syarat}\" ditandai {$validated['status_validasi']} oleh " . Auth::user()->name
         );
 
-        return back()->with('success', "Dokumen \"{$dokumen->syarat->nama_syarat}\" ditandai {$validated['status_validasi']}.");
+        return back();
     }
 
     /**
@@ -208,8 +208,8 @@ class PermohonanController extends Controller
 
         $statusBaru = $validated['status'];
 
-        // Aturan bisnis: verifikasi hanya bila semua dokumen wajib sudah valid
-        if ($statusBaru === 'Diverifikasi') {
+        // Aturan bisnis: verifikasi / penerusan ke Lurah hanya bila semua dokumen wajib sudah valid
+        if (in_array($statusBaru, ['Diverifikasi', 'Menunggu Persetujuan Lurah'], true)) {
             $belumValid = $permohonan->dokumen->filter(fn ($d) => $d->status_validasi !== 'Valid');
             if ($belumValid->isNotEmpty()) {
                 return back()->with('error', 'Semua dokumen harus ditandai "Valid" sebelum permohonan dapat diverifikasi. Masih ada ' . $belumValid->count() . ' dokumen yang belum valid.');

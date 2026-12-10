@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             MasterReferensiSeeder::class,
             UserSeeder::class,
+            PendudukSeeder::class,
+            AkunPengurusUjiSeeder::class,
             JenisLayananSeeder::class,
             InventarisSeeder::class,
             PengaduanSeeder::class,

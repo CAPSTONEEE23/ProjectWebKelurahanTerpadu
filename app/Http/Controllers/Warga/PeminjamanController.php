@@ -177,13 +177,13 @@ class PeminjamanController extends Controller
         $today = now()->toDateString();
 
         $barangList = BarangInventaris::where('dapat_dipinjam', true)
-            ->where('jumlah_tersedia', '>', 0)
+            ->where('jumlah_total', '>', 0)
             ->orderBy('nama_barang')
             ->get();
 
         $barangTerpilih = null;
         if ($barangTerpilihId) {
-            $barangTerpilih = BarangInventaris::find($barangTerpilihId);
+            $barangTerpilih = BarangInventaris::where('dapat_dipinjam', true)->find($barangTerpilihId);
         }
 
         $jadwalAktif = PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
@@ -199,7 +199,7 @@ class PeminjamanController extends Controller
                 'mulai_label'   => $j->tanggal_mulai->translatedFormat('d M Y'),
                 'selesai_label' => $j->tanggal_selesai_rencana->translatedFormat('d M Y'),
                 'jumlah'        => (int) $j->jumlah_pinjam,
-                'status'        => $j->status,
+                'status'        => $j->label_status,
             ];
         }
 
@@ -217,20 +217,19 @@ class PeminjamanController extends Controller
             'tanggal_mulai'          => 'required|date|after_or_equal:today',
             'tanggal_selesai_rencana'=> 'required|date|after_or_equal:tanggal_mulai',
             'tujuan_peminjaman'      => 'required|string|min:10|max:1000',
-            'surat_permohonan'       => 'required|file|mimes:pdf,jpg,jpeg,png|max:3072',
+            'surat_permohonan'       => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:3072',
         ], [
             'barang_inventaris_id.required'   => 'Silakan pilih fasilitas atau inventaris yang ingin dipinjam.',
             'jumlah_pinjam.required'          => 'Jumlah barang yang dipinjam wajib diisi.',
             'jumlah_pinjam.min'               => 'Jumlah pinjam minimal 1 unit.',
             'tanggal_mulai.required'          => 'Tanggal mulai peminjaman wajib diisi.',
             'tanggal_mulai.after_or_equal'    => 'Tanggal mulai tidak boleh berupa tanggal lampau.',
-            'tanggal_selesai_rencana.required'=> 'Tanggal rencana pengembalian wajib diisi.',
-            'tanggal_selesai_rencana.after_or_equal' => 'Tanggal pengembalian harus sama atau setelah tanggal mulai.',
+            'tanggal_selesai_rencana.required'=> 'Tanggal selesai peminjaman wajib diisi.',
+            'tanggal_selesai_rencana.after_or_equal' => 'Tanggal selesai peminjaman harus sama atau setelah tanggal mulai.',
             'tujuan_peminjaman.required'      => 'Tujuan / keperluan peminjaman wajib diisi.',
             'tujuan_peminjaman.min'           => 'Tujuan peminjaman minimal 10 karakter.',
-            'surat_permohonan.required'       => 'Surat permohonan peminjaman / pengantar RT/RW wajib diunggah.',
-            'surat_permohonan.mimes'          => 'Surat permohonan harus berupa file PDF, JPG, JPEG, atau PNG.',
-            'surat_permohonan.max'            => 'Ukuran file surat permohonan maksimal 3 MB.',
+            'surat_permohonan.mimes'          => 'Dokumen pendukung harus berupa file PDF, JPG, JPEG, atau PNG.',
+            'surat_permohonan.max'            => 'Ukuran file dokumen pendukung maksimal 3 MB.',
         ]);
 
         $mulai = Carbon::parse($validated['tanggal_mulai'])->toDateString();
@@ -350,6 +349,19 @@ class PeminjamanController extends Controller
     }
 
     /**
+     * Cetak / lihat Surat Permohonan Peminjaman Fasilitas yang digenerate otomatis dari isian form.
+     */
+    public function suratPermohonan(string $nomorPeminjaman)
+    {
+        $peminjaman = PeminjamanInventaris::with(['barang', 'petugas', 'peminjam'])
+            ->where('nomor_peminjaman', $nomorPeminjaman)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        return view('warga.peminjaman.surat-permohonan', compact('peminjaman'));
+    }
+
+    /**
      * Batalkan peminjaman (hanya jika status masih 'Diajukan').
      */
     public function batal(string $nomorPeminjaman)
@@ -376,7 +388,7 @@ class PeminjamanController extends Controller
                 'peminjaman_inventaris_id' => $peminjaman->id,
                 'user_id'                  => Auth::id(),
                 'status_sebelumnya'        => $statusLama,
-                'status_baru'              => 'Ditolak',
+                'status_baru'              => 'Dibatalkan',
                 'kondisi_barang'           => $peminjaman->kondisi_sebelum,
                 'keterangan'               => 'Permohonan peminjaman dibatalkan secara mandiri oleh pemohon.',
             ]);

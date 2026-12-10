@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
@@ -78,6 +80,14 @@ class User extends Authenticatable
         return $this->belongsTo(WilayahRt::class, 'wilayah_rt_id');
     }
 
+    /**
+     * Biodata kependudukan lengkap dari master m_penduduk berdasarkan NIK.
+     */
+    public function penduduk(): HasOne
+    {
+        return $this->hasOne(Penduduk::class, 'nik', 'nik');
+    }
+
     protected static function booted(): void
     {
         static::saving(function (User $user) {
@@ -92,11 +102,17 @@ class User extends Authenticatable
                             $rtModel = WilayahRt::where('wilayah_rw_id', $rwModel->id)
                                 ->where('nomor_rt', $nomorRt)
                                 ->first();
-                            if ($rtModel) {
-                                $user->wilayah_rt_id = $rtModel->id;
-                            }
+                            $user->wilayah_rt_id = $rtModel?->id;
+                        } else {
+                            $user->wilayah_rt_id = null;
                         }
+                    } else {
+                        $user->wilayah_rw_id = null;
+                        $user->wilayah_rt_id = null;
                     }
+                } else {
+                    $user->wilayah_rw_id = null;
+                    $user->wilayah_rt_id = null;
                 }
             } catch (\Throwable $e) {
                 // Abaikan jika tabel belum dimigrasikan saat proses bootstrap awal
@@ -255,6 +271,14 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new \App\Notifications\ResetKataSandi($token));
+    }
+
+    /**
+     * Email verifikasi pendaftaran memakai templat berbahasa Indonesia.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new \App\Notifications\VerifikasiEmailWarga);
     }
 
     public function hasRole(string|array $roles): bool

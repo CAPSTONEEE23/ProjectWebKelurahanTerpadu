@@ -75,8 +75,8 @@ class PengaduanSeeder extends Seeder
             ],
             [
                 'petugas_id' => $petugas->id,
-                'status_pengaduan' => 'Diverifikasi',
-                'keterangan' => 'Petugas telah melakukan peninjauan lapangan bersama Ketua RW 05. Ditemukan penyumbatan pada gorong-gorong akibat material puing dan sedimentasi lumpur.',
+                'status_pengaduan' => 'Diterima',
+                'keterangan' => 'Petugas telah menerima laporan dan melakukan peninjauan lapangan bersama Ketua RW 05. Ditemukan penyumbatan pada gorong-gorong akibat material puing dan sedimentasi lumpur.',
                 'created_at' => now()->subDay(),
             ]
         );
@@ -148,7 +148,7 @@ class PengaduanSeeder extends Seeder
                 'kategori' => 'Ketertiban & Keamanan',
                 'isi_laporan' => 'Kendaraan truk sering parkir dan bongkar muat di badan jalan saat jam sibuk pagi hari sehingga memicu kemacetan parah di perempatan.',
                 'lokasi_kejadian' => 'Perempatan Pasar Poris Jaya',
-                'status' => 'Diverifikasi',
+                'status' => 'Diterima',
                 'is_anonim' => true,
                 'created_at' => now()->subHours(12),
             ]
@@ -161,8 +161,8 @@ class PengaduanSeeder extends Seeder
             ],
             [
                 'petugas_id' => $petugas->id,
-                'status_pengaduan' => 'Diverifikasi',
-                'keterangan' => 'Petugas trantib kelurahan telah memberikan surat himbauan tertulis kepada para pemilik ruko dan pengemudi truk agar jam bongkar muat dialihkan ke luar jam sibuk.',
+                'status_pengaduan' => 'Diterima',
+                'keterangan' => 'Laporan telah diterima dan petugas trantib kelurahan telah memberikan surat himbauan tertulis kepada para pemilik ruko dan pengemudi truk agar jam bongkar muat dialihkan ke luar jam sibuk.',
                 'created_at' => now()->subHours(4),
             ]
         );

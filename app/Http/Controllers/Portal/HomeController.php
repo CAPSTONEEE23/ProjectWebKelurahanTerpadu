@@ -209,14 +209,14 @@ class HomeController extends Controller
 
             if (!$hasilPermohonan) {
                 // 2. Cek apakah nomor pengaduan warga
-                $hasilPengaduan = PengaduanMasyarakat::with(['pelapor', 'tindakLanjut' => fn($q) => $q->latest()])
+                $hasilPengaduan = PengaduanMasyarakat::with(['tindakLanjut' => fn($q) => $q->latest()])
                     ->where('nomor_pengaduan', $query)
                     ->first();
             }
 
             if (!$hasilPermohonan && !$hasilPengaduan) {
                 // 3. Cek apakah nomor tiket peminjaman inventaris
-                $hasilPeminjaman = PeminjamanInventaris::with(['barang', 'warga'])
+                $hasilPeminjaman = PeminjamanInventaris::with('barang')
                     ->where('nomor_peminjaman', $query)
                     ->first();
             }

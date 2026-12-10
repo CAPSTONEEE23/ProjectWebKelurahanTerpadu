@@ -67,18 +67,18 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Kategori & Kamus Dokumen</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Master Kategori & Kamus Dokumen</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Master Kategori & Kamus Dokumen</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Kelola seluruh daftar kategori referensi (pengaduan, inventaris, kegiatan, berita) dan kamus standar dokumen persyaratan dalam satu tempat.
             </p>
         </div>
 
         <button type="button" id="btnOpenTambahRef"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0 self-start sm:self-auto">
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0 self-start sm:self-auto">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -94,13 +94,13 @@
             <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
                 @foreach($tabMeta as $key => $meta)
                     <a href="{{ route('admin.referensi.index', ['tab' => $key]) }}"
-                       class="px-3.5 py-2 rounded-lg text-xs transition-colors {{ $tab === $key ? 'bg-[#0a2647] text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-[#0a2647] font-semibold' }}">
+                       class="px-3.5 py-2 rounded-lg text-xs transition-colors {{ $tab === $key ? 'bg-[#0d5c9f] text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-[#0d5c9f] font-semibold' }}">
                         {{ $meta['label'] }} ({{ $meta['count'] }})
                     </a>
                 @endforeach
             </div>
 
-            <span class="text-xs font-bold text-[#0a2647] shrink-0">
+            <span class="text-xs font-bold text-slate-900 shrink-0">
                 {{ $aktif['judul'] }}
             </span>
         </div>
@@ -125,7 +125,7 @@
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                 <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-[#0a2647]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-slate-900">
                                         {{ $item->kode_kategori }}
                                     </span>
                                 </td>
@@ -149,7 +149,7 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
-                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $item->id }}"
                                                 data-kode="{{ $item->kode_kategori }}"
                                                 data-nama="{{ $item->nama_kategori }}"
@@ -200,7 +200,7 @@
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                 <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-[#0a2647]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-slate-900">
                                         {{ $item->kode_kategori }}
                                     </span>
                                 </td>
@@ -221,7 +221,7 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
-                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $item->id }}"
                                                 data-kode="{{ $item->kode_kategori }}"
                                                 data-nama="{{ $item->nama_kategori }}"
@@ -272,7 +272,7 @@
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                 <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-[#0a2647]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-slate-900">
                                         {{ $item->kode_kategori }}
                                     </span>
                                 </td>
@@ -280,8 +280,8 @@
                                     {{ $item->nama_kategori }}
                                 </td>
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                    <span class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 capitalize">
-                                        {{ $item->warna_badge ?: 'default' }}
+                                    <span class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">
+                                        {{ $warnaOptions[$item->warna_badge] ?? 'Standar' }}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-center font-semibold text-slate-700 whitespace-nowrap">
@@ -295,7 +295,7 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
-                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $item->id }}"
                                                 data-kode="{{ $item->kode_kategori }}"
                                                 data-nama="{{ $item->nama_kategori }}"
@@ -345,7 +345,7 @@
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                 <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-[#0a2647]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-slate-900">
                                         {{ $item->kode_kategori }}
                                     </span>
                                 </td>
@@ -363,7 +363,7 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
-                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $item->id }}"
                                                 data-kode="{{ $item->kode_kategori }}"
                                                 data-nama="{{ $item->nama_kategori }}"
@@ -413,7 +413,7 @@
                             <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                 <td class="py-3.5 px-4 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-[#0a2647]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-slate-900">
                                         {{ $item->kode_dokumen }}
                                     </span>
                                 </td>
@@ -438,7 +438,7 @@
                                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button"
-                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
+                                                class="btn-edit-ref inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors cursor-pointer"
                                                 data-id="{{ $item->id }}"
                                                 data-kode="{{ $item->kode_dokumen }}"
                                                 data-nama="{{ $item->nama_dokumen }}"
@@ -481,8 +481,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-md shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Referensi</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">{{ $aktif['tombol'] }}</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Referensi</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">{{ $aktif['tombol'] }}</h3>
             </div>
             <button type="button" data-close-modal="modalTambahRef" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -496,59 +496,59 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Kode Dokumen <span class="text-rose-500">*</span></label>
                     <input type="text" name="kode_dokumen" required maxlength="30" placeholder="Misal: DOK-KTP"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nama Dokumen <span class="text-rose-500">*</span></label>
                     <input type="text" name="nama_dokumen" required maxlength="150" placeholder="Misal: KTP Pemohon (Asli / Fotokopi)"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Deskripsi</label>
                     <input type="text" name="deskripsi" maxlength="255" placeholder="Keterangan singkat dokumen..."
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Format Default <span class="text-rose-500">*</span></label>
                         <input type="text" name="tipe_file_default" value="pdf,jpg,jpeg,png" required
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Ukuran Maks (KB) <span class="text-rose-500">*</span></label>
                         <input type="number" name="max_size_kb_default" value="2048" min="256" max="10240" required
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                 </div>
             @else
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Kode Kategori <span class="text-rose-500">*</span></label>
                     <input type="text" name="kode_kategori" required maxlength="30" placeholder="Misal: KAT-UMUM"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nama Kategori <span class="text-rose-500">*</span></label>
                     <input type="text" name="nama_kategori" required maxlength="100" placeholder="Nama kategori..."
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 @if(in_array($tab, ['pengaduan', 'inventaris'], true))
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Deskripsi</label>
                         <input type="text" name="deskripsi" maxlength="255" placeholder="Penjelasan singkat kategori..."
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                 @endif
                 @if($tab === 'pengaduan')
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Target Tindak Lanjut (Hari) <span class="text-rose-500">*</span></label>
                         <input type="number" name="estimasi_tl_hari" value="3" min="1" max="30" required
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                 @endif
                 @if($tab === 'kegiatan')
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Warna Label</label>
-                        <select name="warna_badge" class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        <select name="warna_badge" class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                             @foreach($warnaOptions as $val => $lbl)
                                 <option value="{{ $val }}">{{ $lbl }}</option>
                             @endforeach
@@ -559,12 +559,12 @@
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="is_aktif" value="1" checked class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647]">
+                    <input type="checkbox" name="is_aktif" value="1" checked class="w-4 h-4 rounded-sm border-slate-300 text-slate-900">
                     <span class="font-bold text-slate-700">Status Aktif</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button type="button" data-close-modal="modalTambahRef" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">Simpan</button>
                 </div>
             </div>
         </form>
@@ -576,8 +576,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-md shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Master Referensi</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Ubah {{ $aktif['judul'] }}</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Master Referensi</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Ubah {{ $aktif['judul'] }}</h3>
             </div>
             <button type="button" data-close-modal="modalEditRef" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Tutup">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -592,59 +592,59 @@
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Kode Dokumen <span class="text-rose-500">*</span></label>
                     <input type="text" id="editRefKode" name="kode_dokumen" required maxlength="30"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nama Dokumen <span class="text-rose-500">*</span></label>
                     <input type="text" id="editRefNama" name="nama_dokumen" required maxlength="150"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Deskripsi</label>
                     <input type="text" id="editRefDeskripsi" name="deskripsi" maxlength="255"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Format Default <span class="text-rose-500">*</span></label>
                         <input type="text" id="editRefTipe" name="tipe_file_default" required
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Ukuran Maks (KB) <span class="text-rose-500">*</span></label>
                         <input type="number" id="editRefSize" name="max_size_kb_default" min="256" max="10240" required
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                 </div>
             @else
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Kode Kategori <span class="text-rose-500">*</span></label>
                     <input type="text" id="editRefKode" name="kode_kategori" required maxlength="30"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono uppercase focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Nama Kategori <span class="text-rose-500">*</span></label>
                     <input type="text" id="editRefNama" name="nama_kategori" required maxlength="100"
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 @if(in_array($tab, ['pengaduan', 'inventaris'], true))
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Deskripsi</label>
                         <input type="text" id="editRefDeskripsi" name="deskripsi" maxlength="255"
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                 @endif
                 @if($tab === 'pengaduan')
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Target Tindak Lanjut (Hari) <span class="text-rose-500">*</span></label>
                         <input type="number" id="editRefEstimasi" name="estimasi_tl_hari" min="1" max="30" required
-                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                               class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     </div>
                 @endif
                 @if($tab === 'kegiatan')
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Warna Label</label>
-                        <select id="editRefWarna" name="warna_badge" class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        <select id="editRefWarna" name="warna_badge" class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                             @foreach($warnaOptions as $val => $lbl)
                                 <option value="{{ $val }}">{{ $lbl }}</option>
                             @endforeach
@@ -655,12 +655,12 @@
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="editRefAktif" name="is_aktif" value="1" class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647]">
+                    <input type="checkbox" id="editRefAktif" name="is_aktif" value="1" class="w-4 h-4 rounded-sm border-slate-300 text-slate-900">
                     <span class="font-bold text-slate-700">Status Aktif</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button type="button" data-close-modal="modalEditRef" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">Simpan</button>
                 </div>
             </div>
         </form>

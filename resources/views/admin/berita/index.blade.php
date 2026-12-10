@@ -20,18 +20,18 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Berita & Pengumuman</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Berita & Pengumuman Portal</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Berita & Pengumuman Portal</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Publikasikan artikel kegiatan kemasyarakatan, rilis berita resmi, dan pengumuman ke portal publik kelurahan.
             </p>
         </div>
 
         <a href="{{ route('admin.berita.create') }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors shrink-0 self-start sm:self-auto">
+           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors shrink-0 self-start sm:self-auto">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -43,15 +43,15 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Total Artikel</p>
-            <p class="text-2xl font-extrabold text-[#0a2647] mt-1">{{ $stats['total'] }}</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">{{ $stats['total'] }}</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Terpublikasi</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ $stats['publikasi'] }}</p>
+            <p class="text-2xl font-bold text-emerald-700 mt-1">{{ $stats['publikasi'] }}</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
             <p class="text-[11px] font-semibold text-slate-500">Draf / Diarsipkan</p>
-            <p class="text-2xl font-extrabold text-slate-600 mt-1">{{ $stats['draf'] }}</p>
+            <p class="text-2xl font-bold text-slate-600 mt-1">{{ $stats['draf'] }}</p>
         </div>
     </div>
 
@@ -62,7 +62,7 @@
             <div class="sm:w-52">
                 <select name="kategori"
                         onchange="this.form.submit()"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Semua Kategori</option>
                     @foreach($kategoriList as $kat)
                         <option value="{{ $kat }}" {{ request('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
@@ -73,7 +73,7 @@
             <div class="flex-1 relative">
                 <input type="text" name="search" value="{{ request('search') }}"
                        placeholder="Cari judul berita atau isi konten..."
-                       class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
@@ -81,7 +81,7 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 <button type="submit"
-                        class="h-9 px-4 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold transition-colors cursor-pointer">
+                        class="h-9 px-4 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold transition-colors cursor-pointer">
                     Cari
                 </button>
                 @if(request()->hasAny(['search', 'kategori']))
@@ -100,39 +100,39 @@
                     <tr class="bg-[#f3f5f8] text-slate-600 uppercase tracking-wider text-[10px] border-b border-slate-200/90">
                         <th class="py-3 px-4 font-bold text-center w-12">#</th>
                         <th class="py-3 px-4 font-bold">
-                            <a href="{{ $sortUrl('judul') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('judul') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Judul Artikel</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'judul' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'judul' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'judul' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'judul' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('kategori') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('kategori') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Kategori</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'kategori' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'kategori' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'kategori' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'kategori' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">Penulis</th>
                         <th class="py-3 px-4 font-bold whitespace-nowrap">
-                            <a href="{{ $sortUrl('published_at') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('published_at') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Terbit</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'published_at' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'published_at' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'published_at' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'published_at' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
                         <th class="py-3 px-4 font-bold text-center whitespace-nowrap">
-                            <a href="{{ $sortUrl('is_publikasi') }}" class="inline-flex items-center gap-1 hover:text-[#0a2647]">
+                            <a href="{{ $sortUrl('is_publikasi') }}" class="inline-flex items-center gap-1 hover:text-[#0d5c9f]">
                                 <span>Status</span>
                                 <span class="inline-flex text-[10px] leading-none">
-                                    <span class="{{ $sort === 'is_publikasi' && $dir === 'asc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↑</span>
-                                    <span class="{{ $sort === 'is_publikasi' && $dir === 'desc' ? 'text-[#0a2647]' : 'text-slate-300' }}">↓</span>
+                                    <span class="{{ $sort === 'is_publikasi' && $dir === 'asc' ? 'text-slate-900' : 'text-slate-300' }}">↑</span>
+                                    <span class="{{ $sort === 'is_publikasi' && $dir === 'desc' ? 'text-slate-900' : 'text-slate-300' }}">↓</span>
                                 </span>
                             </a>
                         </th>
@@ -152,7 +152,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-[#0a2647]">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-900">
                                     {{ $b->kategori }}
                                 </span>
                             </td>
@@ -176,15 +176,17 @@
                             </td>
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('berita.detail', $b->slug) }}" target="_blank" rel="noopener"
-                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-600 transition-colors"
-                                       title="Lihat di Portal" aria-label="Lihat di Portal">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                                        </svg>
-                                    </a>
+                                    @if($b->is_publikasi)
+                                        <a href="{{ route('berita.detail', $b->slug) }}" target="_blank" rel="noopener"
+                                           class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-600 transition-colors"
+                                           title="Lihat di Portal" aria-label="Lihat di Portal">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                        </a>
+                                    @endif
                                     <a href="{{ route('admin.berita.edit', $b) }}"
-                                       class="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors">
+                                       class="inline-flex items-center justify-center h-8 px-3 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors">
                                         Ubah
                                     </a>
                                     <form action="{{ route('admin.berita.destroy', $b) }}" method="POST" class="inline"

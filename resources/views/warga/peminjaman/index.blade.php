@@ -35,11 +35,11 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">Peminjaman Fasilitas</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Riwayat Peminjaman Fasilitas</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Riwayat Peminjaman Fasilitas</h1>
             <p class="text-xs text-slate-500 mt-0.5">
                 Pantau status persetujuan, jadwal pemakaian, dan pengembalian sarana prasarana kelurahan Anda.
             </p>
@@ -51,8 +51,8 @@
                 Katalog &amp; Jadwal
             </a>
             <a href="{{ route('warga.peminjaman.create') }}"
-               class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors">
-                <svg class="w-3.5 h-3.5 text-[#e2b86b] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs shadow-2xs transition-colors">
+                <svg class="w-3.5 h-3.5 text-[#fde047] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
                 <span>Ajukan Peminjaman</span>
@@ -63,11 +63,11 @@
     {{-- Navigasi Pembeda Riwayat Peminjaman vs Katalog Fasilitas --}}
     <div class="border-b border-slate-200 flex items-center gap-6 text-xs font-bold">
         <a href="{{ route('warga.peminjaman.index') }}"
-           class="pb-3 border-b-2 border-[#0a2647] text-[#0a2647]">
+           class="pb-3 border-b-2 border-[#0d5c9f] text-slate-900">
             Riwayat Peminjaman Saya
         </a>
         <a href="{{ route('warga.peminjaman.katalog') }}"
-           class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-[#0a2647] transition-colors">
+           class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-[#0d5c9f] transition-colors">
             Katalog &amp; Jadwal Fasilitas
         </a>
     </div>
@@ -86,13 +86,13 @@
                 <label for="filter-status" class="text-xs font-semibold text-slate-700">Status</label>
                 <div class="relative">
                     <select id="filter-status" name="status" onchange="this.form.submit()"
-                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition cursor-pointer">
+                            class="appearance-none bg-white border border-slate-300 hover:border-slate-400 rounded-lg pl-3.5 pr-9 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition cursor-pointer">
                         <option value="semua" @selected($status === 'semua')>Semua Status</option>
                         <option value="aktif" @selected($status === 'aktif')>Sedang Aktif</option>
-                        <option value="Diajukan" @selected($status === 'Diajukan')>Menunggu Verifikasi</option>
+                        <option value="Diajukan" @selected($status === 'Diajukan')>Menunggu Persetujuan</option>
                         <option value="Disetujui" @selected($status === 'Disetujui')>Disetujui</option>
-                        <option value="Sedang Dipinjam" @selected($status === 'Sedang Dipinjam')>Sedang Dipinjam</option>
-                        <option value="Dikembalikan" @selected($status === 'Dikembalikan')>Dikembalikan</option>
+                        <option value="Sedang Dipinjam" @selected($status === 'Sedang Dipinjam')>Sedang Digunakan</option>
+                        <option value="Dikembalikan" @selected($status === 'Dikembalikan')>Selesai</option>
                         <option value="Ditolak" @selected($status === 'Ditolak')>Ditolak / Dibatalkan</option>
                     </select>
                     <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,13 +113,13 @@
                 <div class="relative flex-1 md:w-72">
                     <input type="text" name="q" value="{{ $search }}"
                            placeholder="Cari nomor pinjam, fasilitas, tujuan..."
-                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                 </div>
                 <button type="submit"
-                        class="px-4 py-2 bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
+                        class="px-4 py-2 bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0">
                     Cari
                 </button>
             </div>
@@ -134,41 +134,41 @@
                             <th class="py-3.5 px-4 font-bold text-center w-12">#</th>
 
                             <th class="py-3.5 px-4 font-bold whitespace-nowrap">
-                                <a href="{{ $sortUrl('nomor_peminjaman') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('nomor_peminjaman') }}" class="inline-flex items-center gap-1.5 hover:text-[#0b4f8a] transition-colors group">
                                     <span>Nomor Peminjaman</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'nomor_peminjaman' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'nomor_peminjaman' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'nomor_peminjaman' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'nomor_peminjaman' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
 
                             <th class="py-3.5 px-4 font-bold">
-                                <a href="{{ $sortUrl('barang') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
-                                    <span>Fasilitas &amp; Tujuan</span>
+                                <a href="{{ $sortUrl('barang') }}" class="inline-flex items-center gap-1.5 hover:text-[#0b4f8a] transition-colors group">
+                                    <span>Fasilitas</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'barang' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'barang' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'barang' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'barang' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
 
                             <th class="py-3.5 px-4 font-bold whitespace-nowrap">
-                                <a href="{{ $sortUrl('tanggal_mulai') }}" class="inline-flex items-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('tanggal_mulai') }}" class="inline-flex items-center gap-1.5 hover:text-[#0b4f8a] transition-colors group">
                                     <span>Jadwal Pemakaian</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'tanggal_mulai' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'tanggal_mulai' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'tanggal_mulai' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'tanggal_mulai' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
 
                             <th class="py-3.5 px-4 font-bold text-center w-[155px]">
-                                <a href="{{ $sortUrl('status') }}" class="inline-flex items-center justify-center gap-1.5 hover:text-[#144272] transition-colors group">
+                                <a href="{{ $sortUrl('status') }}" class="inline-flex items-center justify-center gap-1.5 hover:text-[#0b4f8a] transition-colors group">
                                     <span>Status</span>
                                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path class="{{ $currentSort === 'status' && $currentDir === 'asc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
-                                        <path class="{{ $currentSort === 'status' && $currentDir === 'desc' ? 'text-[#0a2647]' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
+                                        <path class="{{ $currentSort === 'status' && $currentDir === 'asc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M5.5 12.5V3.5M5.5 3.5L3 6M5.5 3.5L8 6"/>
+                                        <path class="{{ $currentSort === 'status' && $currentDir === 'desc' ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600' }}" d="M11 3.5v9M11 12.5L8.5 10M11 12.5L13.5 10"/>
                                     </svg>
                                 </a>
                             </th>
@@ -186,35 +186,26 @@
                                     {{ $rowNumber }}
                                 </td>
                                 <td class="py-4 px-4 whitespace-nowrap align-middle">
-                                    <span class="font-mono font-bold text-[#0a2647]">{{ $item->nomor_peminjaman }}</span>
-                                    <span class="block text-[11px] text-slate-500 mt-0.5">
-                                        {{ $item->jumlah_pinjam }} unit &middot; {{ $item->durasi_hari }} hari
-                                    </span>
+                                    <span class="font-mono font-bold text-slate-900">{{ $item->nomor_peminjaman }}</span>
                                 </td>
-                                <td class="py-4 px-4 min-w-[230px] max-w-md align-middle">
+                                <td class="py-4 px-4 min-w-[200px] max-w-md align-middle">
                                     <p class="font-bold text-slate-900">{{ $item->barang->nama_barang ?? 'Fasilitas Kelurahan' }}</p>
-                                    <p class="text-[11px] text-slate-600 line-clamp-1 mt-0.5" title="{{ $item->tujuan_peminjaman }}">
-                                        {{ $item->tujuan_peminjaman }}
-                                    </p>
                                 </td>
                                 <td class="py-4 px-4 text-slate-700 whitespace-nowrap align-middle">
                                     <p class="font-semibold text-slate-800">
                                         {{ $item->tanggal_mulai->translatedFormat('d M Y') }} – {{ $item->tanggal_selesai_rencana->translatedFormat('d M Y') }}
                                     </p>
-                                    <p class="text-[11px] text-slate-500">
-                                        Diajukan {{ $item->created_at->translatedFormat('d M Y') }}
-                                    </p>
                                 </td>
                                 <td class="py-4 px-4 text-center whitespace-nowrap align-middle">
-                                    <span class="inline-flex items-center justify-center min-w-[104px] px-3 py-1.5 rounded-md text-[11px] font-bold leading-none shadow-2xs {{ $badgeStatusSolid($item->status) }}">
-                                        {{ $item->status }}
+                                    <span class="inline-flex items-center justify-center min-w-[104px] px-3 py-1.5 rounded-md text-[11px] font-bold leading-none shadow-2xs {{ $item->dibatalkanPemohon() ? 'bg-slate-500 text-white' : $badgeStatusSolid($item->status) }}">
+                                        {{ $item->label_status }}
                                     </span>
                                 </td>
                                 <td class="py-4 px-4 text-center whitespace-nowrap align-middle">
                                     <div class="inline-flex items-center justify-center gap-1.5">
                                         @if(in_array($item->status, ['Disetujui', 'Sedang Dipinjam'], true))
                                             <a href="{{ route('warga.peminjaman.tanda-terima', $item->nomor_peminjaman) }}" target="_blank"
-                                               class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#b58942] hover:bg-[#9e7636] text-white shadow-2xs transition-colors"
+                                               class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white shadow-2xs transition-colors"
                                                title="Cetak Bukti Tanda Terima"
                                                aria-label="Cetak Bukti Tanda Terima">
                                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -223,7 +214,7 @@
                                             </a>
                                         @endif
                                         <a href="{{ route('warga.peminjaman.show', $item->nomor_peminjaman) }}"
-                                           class="inline-flex items-center justify-center h-8 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors">
+                                           class="inline-flex items-center justify-center h-8 px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors">
                                             Detail
                                         </a>
                                     </div>
@@ -239,7 +230,7 @@
             </div>
         @else
             <div class="py-12 px-5 text-center space-y-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70">
-                <p class="text-sm font-bold text-[#0a2647]">Belum ada riwayat peminjaman</p>
+                <p class="text-sm font-bold text-slate-900">Belum ada riwayat peminjaman</p>
                 <p class="text-xs text-slate-500 max-w-md mx-auto">
                     @if(!empty($search) || $status !== 'semua')
                         Tidak ditemukan data peminjaman fasilitas yang sesuai dengan filter atau kata kunci pencarian Anda.
@@ -254,7 +245,7 @@
                             Lihat Katalog
                         </a>
                         <a href="{{ route('warga.peminjaman.create') }}"
-                           class="inline-flex items-center px-4 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs transition-colors">
+                           class="inline-flex items-center px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs transition-colors">
                             Ajukan Peminjaman
                         </a>
                     </div>

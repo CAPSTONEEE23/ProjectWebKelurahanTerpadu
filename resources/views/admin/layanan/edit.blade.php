@@ -9,15 +9,15 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
             <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('admin.layanan.index') }}" class="hover:text-[#0a2647] transition-colors">Master Layanan Surat</a>
+                <a href="{{ route('admin.layanan.index') }}" class="hover:text-[#0d5c9f] transition-colors">Master Layanan Surat</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold">{{ str_replace('_', ' ', $layanan->kode_layanan) }}</span>
             </nav>
             <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">{{ $layanan->nama_layanan }}</h1>
-                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-[#0a2647]">
+                <h1 class="text-xl font-bold text-slate-900 tracking-tight">{{ $layanan->nama_layanan }}</h1>
+                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-bold text-slate-900">
                     {{ str_replace('_', ' ', $layanan->kode_layanan) }}
                 </span>
             </div>
@@ -35,8 +35,8 @@
     {{-- ========== KARTU 1: INFORMASI & ALUR LAYANAN (1 KOLOM RINGKAS) ========== --}}
     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
         <div class="pb-3 border-b border-slate-100">
-            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Konfigurasi Utama</p>
-            <h2 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Informasi & Alur Layanan</h2>
+            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Konfigurasi Utama</p>
+            <h2 class="text-sm font-bold text-slate-900 mt-0.5">Informasi & Alur Layanan</h2>
         </div>
 
         <form method="POST" action="{{ route('admin.layanan.update', $layanan) }}" class="space-y-4">
@@ -47,30 +47,30 @@
                 <div class="sm:col-span-6">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Layanan Surat <span class="text-rose-500">*</span></label>
                     <input type="text" name="nama_layanan" value="{{ old('nama_layanan', $layanan->nama_layanan) }}" required
-                           class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div class="sm:col-span-3">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Estimasi (Hari Kerja)</label>
                     <input type="number" name="estimasi_hari" value="{{ old('estimasi_hari', $layanan->estimasi_hari) }}" min="1" max="30" required
-                           class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div class="sm:col-span-3">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Biaya (Rp)</label>
                     <input type="number" name="biaya" value="{{ old('biaya', (int) $layanan->biaya) }}" min="0" required
-                           class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-10 px-3.5 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
 
                 <div class="sm:col-span-12">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Layanan</label>
                     <textarea name="deskripsi" rows="2"
-                              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">{{ old('deskripsi', $layanan->deskripsi) }}</textarea>
+                              class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">{{ old('deskripsi', $layanan->deskripsi) }}</textarea>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                 <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
                     <input type="checkbox" name="is_aktif" value="1" {{ old('is_aktif', $layanan->is_aktif) ? 'checked' : '' }}
-                           class="w-4 h-4 mt-0.5 rounded-sm border-slate-300 text-[#0a2647] focus:ring-[#0a2647]/30 shrink-0">
+                           class="w-4 h-4 mt-0.5 rounded-sm border-slate-300 text-slate-900 focus:ring-[#0d5c9f]/30 shrink-0">
                     <div>
                         <span class="block text-xs font-bold text-slate-800">Layanan Aktif</span>
                         <span class="block text-[11px] text-slate-500 mt-0.5 leading-snug">Tampil dan dapat diajukan warga.</span>
@@ -98,7 +98,7 @@
 
             <div class="pt-3 border-t border-slate-100 flex justify-end">
                 <button type="submit"
-                        class="px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
+                        class="px-5 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -109,8 +109,8 @@
     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Berkas Pemohon</p>
-                <h2 class="text-sm font-extrabold text-[#0a2647] mt-0.5">
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Berkas Pemohon</p>
+                <h2 class="text-sm font-bold text-slate-900 mt-0.5">
                     Dokumen Persyaratan Warga ({{ $layanan->syarat->count() }})
                 </h2>
                 <p class="text-[11px] text-slate-500 mt-0.5">
@@ -119,7 +119,7 @@
             </div>
 
             <button type="button" id="btnOpenTambahSyarat"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0 self-start sm:self-auto">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer shrink-0 self-start sm:self-auto">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -190,8 +190,8 @@
     <div class="bg-white rounded-2xl border border-slate-200 w-full max-w-lg shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Berkas Pemohon</p>
-                <h3 class="text-sm font-extrabold text-[#0a2647] mt-0.5">Tambah Dokumen Persyaratan</h3>
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Berkas Pemohon</p>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Tambah Dokumen Persyaratan</h3>
             </div>
             <button type="button" id="btnCloseTambahSyarat"
                     class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
@@ -209,7 +209,7 @@
                 <label class="block font-bold text-slate-700 mb-1.5">Pilih dari Kamus Jenis Dokumen</label>
                 <select name="jenis_dokumen_id"
                         onchange="if(this.selectedOptions[0].dataset.nama){ document.getElementById('input-nama-syarat').value = this.selectedOptions[0].dataset.nama; document.getElementById('input-tipe-file').value = this.selectedOptions[0].dataset.tipe; document.getElementById('input-max-size').value = this.selectedOptions[0].dataset.size; }"
-                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                        class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                     <option value="">Pilih referensi standar (atau isi manual di bawah)</option>
                     @foreach($jenisDokumenList ?? [] as $jd)
                         <option value="{{ $jd->id }}"
@@ -226,33 +226,33 @@
                 <label class="block font-bold text-slate-700 mb-1.5">Nama Dokumen Persyaratan <span class="text-rose-500">*</span></label>
                 <input type="text" id="input-nama-syarat" name="nama_syarat" required
                        placeholder="Contoh: Surat Pengantar RT/RW Asli"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
 
             <div>
                 <label class="block font-bold text-slate-700 mb-1.5">Keterangan / Panduan untuk Warga</label>
                 <input type="text" name="keterangan"
                        placeholder="Contoh: Diberi stempel basah oleh ketua RT dan RW setempat"
-                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                       class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Tipe File Diizinkan</label>
                     <input type="text" id="input-tipe-file" name="tipe_file" value="pdf,jpg,jpeg,png" required
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Ukuran Maksimal (KB)</label>
-                    <input type="number" id="input-max-size" name="max_size_kb" value="2048" min="500" max="10240" step="512" required
-                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0a2647] focus:ring-2 focus:ring-[#0a2647]/15">
+                    <input type="number" id="input-max-size" name="max_size_kb" value="2048" min="100" max="10240" step="1" required
+                           class="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15">
                 </div>
             </div>
 
             <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="is_wajib" value="1" checked
-                           class="w-4 h-4 rounded-sm border-slate-300 text-[#0a2647] focus:ring-[#0a2647]/30">
+                           class="w-4 h-4 rounded-sm border-slate-300 text-slate-900 focus:ring-[#0d5c9f]/30">
                     <span class="font-bold text-slate-700">Wajib Diunggah Warga</span>
                 </label>
 
@@ -262,7 +262,7 @@
                         Batal
                     </button>
                     <button type="submit"
-                            class="px-5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold cursor-pointer">
+                            class="px-5 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold cursor-pointer">
                         Simpan
                     </button>
                 </div>

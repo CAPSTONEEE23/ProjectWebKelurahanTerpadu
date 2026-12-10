@@ -1,66 +1,73 @@
-@extends('layouts.guest', ['title' => 'Pengumuman Resmi — Kelurahan Poris Jaya'])
+@extends('layouts.guest', ['title' => 'Pengumuman Resmi'])
 
 @section('content')
 
-{{-- Page Header --}}
-<div class="bg-[#0a2647] border-b border-[#144272]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <nav class="flex items-center gap-2 text-xs text-slate-300 mb-3">
-            <a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a>
-            <span class="text-slate-500">/</span>
-            <span class="text-white font-medium">Pengumuman Warga</span>
-        </nav>
-        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Pengumuman Kelurahan Poris Jaya</h1>
-        <p class="text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-            Informasi surat edaran, jadwal pelayanan, himbauan ketertiban lingkungan, serta pemberitahuan resmi bagi warga Kelurahan Poris Jaya.
-        </p>
+<x-portal-header
+    title="Pengumuman Kelurahan Poris Jaya"
+    subtitle="Informasi surat edaran, jadwal pelayanan, imbauan ketertiban lingkungan, serta pemberitahuan resmi bagi warga Kelurahan Poris Jaya."
+    :breadcrumb="[
+        ['label' => 'Berita & Informasi', 'url' => route('berita')],
+        ['label' => 'Pengumuman Resmi'],
+    ]"
+/>
+
+<section class="bg-white py-12 sm:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="divide-y divide-slate-200 border-t border-b border-slate-200">
+            @forelse($pengumumanList as $p)
+                <article class="py-8 first:pt-6 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start">
+                    {{-- Kolom Tanggal & Label --}}
+                    <div class="md:col-span-3 space-y-1">
+                        <span class="inline-block text-xs font-semibold text-[#0d5c9f]">
+                            Pengumuman Resmi
+                        </span>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            {{ $p->published_at ? $p->published_at->translatedFormat('d F Y') : '-' }}
+                        </p>
+                    </div>
+
+                    {{-- Kolom Isi Pengumuman --}}
+                    <div class="md:col-span-9 space-y-3">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                            <a href="{{ route('berita.detail', $p->slug) }}" class="hover:text-[#0d5c9f] transition-colors">
+                                {{ $p->judul }}
+                            </a>
+                        </h2>
+                        <div class="text-sm sm:text-[15px] text-slate-600 leading-[1.8] text-justify space-y-2">
+                            {!! \App\Support\HtmlBersih::bersihkan($p->konten) !!}
+                        </div>
+                        <div class="pt-1">
+                            <a href="{{ route('berita.detail', $p->slug) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0d5c9f] hover:underline transition-colors">
+                                Detail Pengumuman
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                <article class="py-10 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start">
+                    <div class="md:col-span-3 space-y-1">
+                        <span class="inline-block text-xs font-semibold text-[#0d5c9f]">Pemberitahuan Layanan</span>
+                        <p class="text-xs text-slate-500">Informasi Tetap</p>
+                    </div>
+                    <div class="md:col-span-9 space-y-2.5">
+                        <h2 class="text-lg font-bold text-slate-900">
+                            Layanan Pengajuan Administrasi Surat Keterangan Kelurahan Poris Jaya
+                        </h2>
+                        <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.8]">
+                            Warga Kelurahan Poris Jaya dapat mengajukan permohonan surat keterangan secara daring melalui portal resmi kelurahan atau datang langsung ke loket pelayanan pada jam kerja ({{ $pengaturan->jam_pelayanan ?? 'Senin–Jumat pukul 08.00–15.30 WIB' }}) dengan membawa dokumen KTP-el, Kartu Keluarga, serta berkas pendukung sesuai persyaratan jenis layanan.
+                        </p>
+                    </div>
+                </article>
+            @endforelse
+        </div>
+
+        <div class="pt-8">
+            <x-pagination :paginator="$pengumumanList" label="pengumuman" />
+        </div>
+
     </div>
-</div>
-
-<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-4">
-
-    @forelse($pengumumanList as $p)
-    <article class="bg-white rounded-xl border border-slate-200 p-6 hover:border-slate-300 transition-all space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200">
-                Pengumuman Resmi
-            </span>
-            <span class="text-xs text-slate-400">
-                Diterbitkan: {{ $p->published_at ? $p->published_at->translatedFormat('d F Y') : '-' }}
-            </span>
-        </div>
-        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-            <a href="{{ route('berita.detail', $p->slug) }}" class="hover:text-[#0a2647] transition-colors">
-                {{ $p->judul }}
-            </a>
-        </h2>
-        <div class="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
-            {!! \App\Support\HtmlBersih::bersihkan($p->konten) !!}
-        </div>
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-end">
-            <a href="{{ route('berita.detail', $p->slug) }}" class="text-xs font-semibold text-slate-700 hover:text-[#0a2647] transition-colors">
-                Detail Pengumuman
-            </a>
-        </div>
-    </article>
-    @empty
-    <article class="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
-        <div class="flex items-center justify-between gap-3">
-            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200">
-                Pemberitahuan Layanan
-            </span>
-            <span class="text-xs text-slate-400">Informasi Tetap</span>
-        </div>
-        <h2 class="text-base font-bold text-slate-900">Layanan Pengajuan Administrasi Surat Keterangan Kelurahan Poris Jaya</h2>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Warga Kelurahan Poris Jaya dapat mengajukan permohonan surat keterangan secara daring melalui portal resmi kelurahan atau datang langsung ke loket pelayanan pada jam kerja (Senin–Jumat pukul 08.00–15.30 WIB) dengan membawa dokumen KTP-el, Kartu Keluarga, dan dokumen pendukung sesuai persyaratan jenis layanan.
-        </p>
-    </article>
-    @endforelse
-
-    <div class="pt-6">
-        <x-pagination :paginator="$pengumumanList" label="pengumuman" />
-    </div>
-
 </section>
+
 @endsection

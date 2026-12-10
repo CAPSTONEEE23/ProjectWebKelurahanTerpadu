@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\PengaturanKelurahan;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -28,13 +29,37 @@ class ResetKataSandi extends Notification
 
         $menit = (int) config('auth.passwords.' . config('auth.defaults.passwords') . '.expire', 60);
 
+        $introLines = [
+            'Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda pada layanan daring Kelurahan Poris Jaya.',
+            'Silakan klik tombol di bawah ini untuk membuat kata sandi baru yang mudah Anda ingat namun tetap aman.',
+        ];
+
+        $outroLines = [
+            "Demi keamanan, tautan ini hanya berlaku selama {$menit} menit dan hanya bisa dipakai satu kali.",
+            'Jika Anda tidak merasa meminta ganti kata sandi, abaikan saja email ini. Akun dan kata sandi Anda tetap aman seperti semula.',
+        ];
+
         return (new MailMessage)
             ->subject('Pemulihan Kata Sandi — Kelurahan Poris Jaya')
             ->greeting('Yth. ' . $notifiable->name . ',')
-            ->line('Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda pada layanan daring Kelurahan Poris Jaya.')
+            ->line($introLines[0])
             ->action('Atur Ulang Kata Sandi', $url)
-            ->line("Tautan ini berlaku selama {$menit} menit dan hanya dapat digunakan satu kali.")
-            ->line('Jika Anda tidak merasa meminta pemulihan kata sandi, abaikan email ini. Kata sandi Anda tidak akan berubah.')
-            ->salutation("Hormat kami,\nKelurahan Poris Jaya");
+            ->line($outroLines[0])
+            ->line($outroLines[1])
+            ->salutation("Hormat kami,\nKelurahan Poris Jaya")
+            ->view('emails.kelurahan', [
+                'badgeText'  => 'Pemulihan Kata Sandi',
+                'subject'    => 'Pemulihan Kata Sandi — Kelurahan Poris Jaya',
+                'greeting'   => 'Yth. Bapak/Ibu ' . $notifiable->name . ',',
+                'introLines' => $introLines,
+                'infoItems'  => [
+                    'Akun Email'   => $notifiable->getEmailForPasswordReset(),
+                    'Masa Berlaku' => "{$menit} menit (sekali pakai)",
+                ],
+                'actionText' => 'Atur Ulang Kata Sandi',
+                'actionUrl'  => $url,
+                'outroLines' => $outroLines,
+                'pengaturan' => PengaturanKelurahan::getAktif(),
+            ]);
     }
 }

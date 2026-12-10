@@ -58,13 +58,13 @@ class PengaduanDanAdminTest extends TestCase
         $this->tindakLanjut($petugas, $p, 'Selesai')->assertSessionHasErrors('status'); // melompat dari Diajukan
         $this->assertSame('Diajukan', $p->fresh()->status);
 
-        foreach (['Diverifikasi', 'Ditindaklanjuti', 'Selesai'] as $status) {
+        foreach (['Diterima', 'Ditindaklanjuti', 'Selesai'] as $status) {
             $this->tindakLanjut($petugas, $p, $status)->assertSessionHasNoErrors();
             $this->assertSame($status, $p->fresh()->status);
         }
 
         $this->assertSame(3, TindakLanjutPengaduan::where('pengaduan_masyarakat_id', $p->id)->count());
-        $this->tindakLanjut($petugas, $p, 'Diverifikasi')->assertSessionHasErrors('status'); // sudah selesai
+        $this->tindakLanjut($petugas, $p, 'Diterima')->assertSessionHasErrors('status'); // sudah selesai
     }
 
     public function test_warga_lain_tidak_bisa_melihat_pengaduan_orang_lain(): void

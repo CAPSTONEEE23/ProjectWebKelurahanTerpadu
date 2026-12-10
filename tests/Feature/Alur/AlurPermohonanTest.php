@@ -289,4 +289,51 @@ class AlurPermohonanTest extends TestCase
         $this->artisan('surat:lengkapi-arsip')->assertSuccessful(); // dijalankan ulang tidak menggandakan
         $this->assertSame(1, ArsipSuratKeluar::count());
     }
+
+    public function test_surat_pengantar_rt_rw_hanya_terbit_setelah_disahkan_rt_dan_rw_serta_terotorisasi(): void
+    {
+        $warga = $this->buatWarga('005', '004');
+        $wargaLain = $this->buatWarga('005', '002');
+        $petugas = $this->buatUser('petugas');
+        $lurah = $this->buatUser('lurah');
+
+        $p = $this->buatPermohonan($warga, [
+            'rekomendasi_rt_rw' => 'Menunggu Verifikasi RT',
+        ]);
+
+        // Sebelum disetujui RT & RW, surat pengantar belum bisa dibuka
+        $this->actingAs($warga)
+            ->get(route('surat.pengantar-rtrw', $p->nomor_tiket))
+            ->assertSessionHas('error');
+
+        // Setelah disahkan RT & RW, surat pengantar terbit untuk Warga pemilik, Petugas, dan Lurah
+        $p->update([
+            'rekomendasi_rt_rw' => 'Disetujui RT & RW',
+            'tanggal_rekomendasi_rt_rw' => now(),
+        ]);
+
+        $this->actingAs($warga)
+            ->withoutVite()
+            ->get(route('surat.pengantar-rtrw', $p->nomor_tiket))
+            ->assertOk()
+            ->assertSee('SURAT PENGANTAR RT')
+            ->assertSee($warga->name);
+
+        $this->actingAs($petugas)
+            ->withoutVite()
+            ->get(route('surat.pengantar-rtrw', $p->nomor_tiket))
+            ->assertOk()
+            ->assertSee('SURAT PENGANTAR RT');
+
+        $this->actingAs($lurah)
+            ->withoutVite()
+            ->get(route('surat.pengantar-rtrw', $p->nomor_tiket))
+            ->assertOk()
+            ->assertSee('SURAT PENGANTAR RT');
+
+        // Warga lain tetap ditolak (403)
+        $this->actingAs($wargaLain)
+            ->get(route('surat.pengantar-rtrw', $p->nomor_tiket))
+            ->assertForbidden();
+    }
 }

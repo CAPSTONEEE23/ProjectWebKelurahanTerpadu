@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Alur;
 
+use App\Models\Penduduk;
 use App\Models\User;
 use App\Models\WilayahRt;
 use App\Models\WilayahRw;
@@ -19,12 +20,22 @@ class RegistrasiWargaTest extends TestCase
         parent::setUp();
         config(['services.turnstile.secret_key' => null, 'services.turnstile.site_key' => null]);
         $this->peran('warga');
+        Penduduk::create([
+            'nik' => '3671034101010001',
+            'nama_lengkap' => 'Siti Aminah',
+            'jenis_kelamin' => 'P',
+            'alamat' => 'Jl. Mawar No. 3, Poris Jaya',
+            'rt' => '004',
+            'rw' => '005',
+            'status_domisili' => 'Tetap',
+            'is_aktif' => true,
+        ]);
     }
 
     private function data(array $ubah = []): array
     {
         return array_merge([
-            'nik' => '3671010101010001', 'name' => 'Siti Aminah', 'email' => 'siti@uji.test',
+            'nik' => '3671034101010001', 'name' => 'Siti Aminah', 'email' => 'siti@uji.test',
             'no_hp' => '081234567890', 'alamat' => 'Jl. Mawar No. 3, Poris Jaya',
             'rw' => '5', 'rt' => '4', 'password' => 'RahasiaKu2026', 'password_confirmation' => 'RahasiaKu2026',
         ], $ubah);

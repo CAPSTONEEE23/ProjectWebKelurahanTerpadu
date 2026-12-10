@@ -40,8 +40,8 @@ class PengaturanKelurahan extends Model
             'no_whatsapp' => '0812-9876-5432',
             'email_resmi' => 'kelurahan.porisjaya@tangerangkota.go.id',
             'jam_pelayanan' => 'Senin - Jumat: 08:00 - 15:30 WIB',
-            'nama_lurah' => 'H. Saiful Anwar, S.Sos, M.Si',
-            'nip_lurah' => '19760515 200312 1 005',
+            'nama_lurah' => 'Indra Janusubekti, S.STP, M.Si',
+            'nip_lurah' => '',
             'jabatan_penandatangan' => 'LURAH PORIS JAYA',
         ]);
     }

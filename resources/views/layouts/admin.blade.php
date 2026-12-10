@@ -172,6 +172,16 @@
                     <span class="sidebar-label max-w-[170px] truncate">Manajemen Pengguna</span>
                 </a>
 
+                @php $isPenduduk = request()->routeIs('admin.penduduk.*'); @endphp
+                <a href="{{ route('admin.penduduk.index') }}"
+                   title="Data Penduduk (Validasi NIK)"
+                   class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors {{ $isPenduduk ? 'bg-[#144272] text-white font-semibold border-l-[3px] border-[#e2b86b]' : 'text-slate-300 hover:text-white hover:bg-white/5' }}">
+                    <svg class="w-4 h-4 shrink-0 {{ $isPenduduk ? 'text-[#e2b86b]' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+                    </svg>
+                    <span class="sidebar-label max-w-[170px] truncate">Data Penduduk</span>
+                </a>
+
                 @php $isLayanan = request()->routeIs('admin.layanan.*'); @endphp
                 <a href="{{ route('admin.layanan.index') }}"
                    title="Master Layanan Surat"
@@ -302,7 +312,7 @@
             <div class="flex items-center gap-3 min-w-0">
                 <button id="open-sidebar-btn"
                         type="button"
-                        class="lg:hidden p-2 text-slate-600 hover:text-[#0a2647] hover:bg-slate-100 rounded-xl transition cursor-pointer shrink-0"
+                        class="lg:hidden p-2 text-slate-600 hover:text-[#0d5c9f] hover:bg-slate-100 rounded-xl transition cursor-pointer shrink-0"
                         aria-label="Buka menu navigasi">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -311,7 +321,7 @@
 
                 <button id="toggle-collapse-btn"
                         type="button"
-                        class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:text-[#0a2647] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                        class="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:text-[#0d5c9f] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                         title="Ciutkan / Lebarkan Sidebar"
                         aria-label="Ciutkan atau lebarkan sidebar">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -322,7 +332,7 @@
                 <span class="hidden lg:block h-5 w-px bg-slate-200 shrink-0"></span>
 
                 <div class="min-w-0">
-                    <h2 class="text-sm sm:text-[15px] font-extrabold text-[#0a2647] tracking-tight truncate">
+                    <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 truncate">
                         {{ $title ?? 'Dashboard' }}
                     </h2>
                 </div>

@@ -10,9 +10,9 @@
             'nilai' => $totalPengguna,
             'sub'   => "{$penggunaAktif} aktif · {$totalWarga} warga · {$totalPetugas} petugas",
             'url'   => route('admin.users.index'),
-            'dot'   => 'bg-[#0a2647]',
+            'dot'   => 'bg-[#0d5c9f]',
             'aksen' => 'bg-slate-200/80',
-            'warna' => 'text-[#0a2647]',
+            'warna' => 'text-slate-900',
         ],
         [
             'label' => 'Pelayanan Surat',
@@ -30,16 +30,16 @@
             'url'   => route('admin.laporan.pengaduan'),
             'dot'   => 'bg-amber-500',
             'aksen' => 'bg-amber-100',
-            'warna' => 'text-[#0a2647]',
+            'warna' => 'text-slate-900',
         ],
         [
-            'label' => 'Peminjaman Aset',
+            'label' => 'Peminjaman Fasilitas',
             'nilai' => $totalPeminjaman,
             'sub'   => "{$peminjamanAktif} jadwal aktif · {$totalInventaris} item master",
             'url'   => route('admin.laporan.peminjaman'),
             'dot'   => 'bg-blue-600',
             'aksen' => 'bg-sky-100',
-            'warna' => 'text-[#0a2647]',
+            'warna' => 'text-slate-900',
         ],
     ];
 
@@ -65,9 +65,8 @@
 
     $badgePengaduan = fn ($status) => match ($status) {
         'Diajukan'        => 'bg-amber-500 text-white',
-        'Diverifikasi'    => 'bg-blue-600 text-white',
-        'Sedang Diproses' => 'bg-indigo-600 text-white',
-        'Diproses'        => 'bg-indigo-600 text-white',
+        'Diterima'        => 'bg-blue-600 text-white',
+        'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 'bg-indigo-600 text-white',
         'Selesai'         => 'bg-emerald-600 text-white',
         'Ditolak'         => 'bg-rose-600 text-white',
         default           => 'bg-slate-600 text-white',
@@ -104,22 +103,19 @@
     {{-- ========== 1. BANNER SAMBUTAN PUTIH 2-BAND ========== --}}
     <section class="overflow-hidden rounded-2xl bg-white border border-slate-200/80 shadow-xs">
         <div class="relative overflow-hidden px-5 sm:px-6 py-6 md:py-7 flex items-center">
-            <svg class="pointer-events-none select-none hidden md:block absolute right-0 top-0 h-full w-auto text-[#0a2647]"
+            <svg class="pointer-events-none select-none hidden md:block absolute right-0 top-0 h-full w-auto text-[#0d5c9f]"
                  viewBox="0 0 380 180" fill="none" aria-hidden="true">
-                <circle cx="320" cy="90" r="110" fill="#0a2647" fill-opacity="0.035"/>
-                <circle cx="320" cy="90" r="76" stroke="#b58942" stroke-opacity="0.24" stroke-width="1.5" stroke-dasharray="4 4"/>
-                <circle cx="320" cy="90" r="44" fill="#0a2647" fill-opacity="0.05"/>
-                <rect x="298" y="68" width="44" height="44" rx="12" fill="#0a2647" fill-opacity="0.08"/>
-                <path d="M311 96v-6m6 6v-12m6 12v-9" stroke="#b58942" stroke-width="2.6" stroke-linecap="round"/>
-                <circle cx="215" cy="40" r="5" fill="#e2b86b" fill-opacity="0.55"/>
-                <circle cx="196" cy="142" r="3.5" fill="#0a2647" fill-opacity="0.16"/>
+                <circle cx="320" cy="90" r="110" fill="#0d5c9f" fill-opacity="0.04"/>
+                <circle cx="320" cy="90" r="76" stroke="#0d5c9f" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <circle cx="320" cy="90" r="44" fill="#0d5c9f" fill-opacity="0.06"/>
+                <rect x="298" y="68" width="44" height="44" rx="12" fill="#0d5c9f" fill-opacity="0.1"/>
+                <path d="M311 96v-6m6 6v-12m6 12v-9" stroke="#0d5c9f" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="215" cy="40" r="5" fill="#0d5c9f" fill-opacity="0.28"/>
+                <circle cx="196" cy="142" r="3.5" fill="#0d5c9f" fill-opacity="0.18"/>
             </svg>
 
             <div class="relative z-10 space-y-1.5 max-w-2xl">
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#b58942]">
-                    Pusat Kendali Sistem &middot; Kelurahan Poris Jaya
-                </p>
-                <h1 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#0a2647] tracking-tight">
+                <h1 class="text-xl sm:text-2xl lg:text-[26px] font-bold text-slate-900">
                     Selamat Datang, {{ $user->name }}
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -128,17 +124,17 @@
             </div>
         </div>
 
-        <div class="border-t border-slate-100 bg-slate-50/80 px-5 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="border-t border-slate-100 bg-white px-5 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-md bg-[#0a2647] text-[#e2b86b] text-[10px] font-extrabold uppercase tracking-wider">Hari ini</span>
-                <span class="text-xs sm:text-sm font-bold text-slate-800">{{ now()->translatedFormat('l, d F Y') }}</span>
+                <span class="px-2.5 py-1 rounded-md bg-[#0d5c9f] text-white text-[10px] font-semibold uppercase tracking-wider">Hari ini</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">{{ now()->translatedFormat('l, d F Y') }}</span>
                 <span class="hidden sm:inline text-slate-300">|</span>
                 <span class="text-xs font-medium text-slate-500">Administrator Utama</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('admin.users.create') }}"
-                   class="inline-flex items-center px-3.5 py-2 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white text-xs font-bold shadow-2xs transition-colors">
+                   class="inline-flex items-center px-4 py-2 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white text-xs font-semibold shadow-2xs transition-colors">
                     Tambah Pengguna
                 </a>
                 <a href="{{ route('admin.laporan.index') }}"
@@ -157,7 +153,7 @@
                 <span class="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full {{ $kpi['aksen'] }} opacity-70 group-hover:scale-110 transition-transform"></span>
                 <div class="relative space-y-2.5">
                     <p class="text-xs font-semibold text-slate-500">{{ $kpi['label'] }}</p>
-                    <p class="text-3xl font-extrabold {{ $kpi['warna'] }}">{{ $kpi['nilai'] }}</p>
+                    <p class="text-3xl font-bold {{ $kpi['warna'] }}">{{ $kpi['nilai'] }}</p>
                     <p class="flex items-center gap-1.5 text-[11px] text-slate-500">
                         <span class="w-1.5 h-1.5 rounded-full {{ $kpi['dot'] }} shrink-0"></span>
                         <span class="truncate">{{ $kpi['sub'] }}</span>
@@ -174,35 +170,34 @@
         <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Statistik Lintas Modul</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Tren Aktivitas Layanan 6 Bulan Terakhir</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Perbandingan volume bulanan permohonan surat, pengaduan masyarakat, dan peminjaman aset.</p>
+                    <h2 class="text-[15px] font-bold text-slate-900">Tren Aktivitas Layanan 6 Bulan Terakhir</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Perbandingan volume bulanan permohonan surat, pengaduan masyarakat, dan peminjaman fasilitas.</p>
                 </div>
                 <a href="{{ route('admin.laporan.index') }}"
-                   class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0 mt-0.5">
+                   class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors shrink-0 mt-0.5">
                     Buka Laporan
                 </a>
             </div>
 
             <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600">
                 <span class="inline-flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-xs bg-[#0a2647]"></span>
+                    <span class="w-2.5 h-2.5 rounded-xs bg-[#0d5c9f]"></span>
                     Permohonan Surat ({{ $total6BulanPermohonan }})
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-xs bg-[#b58942]"></span>
+                    <span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span>
                     Pengaduan Warga ({{ $total6BulanPengaduan }})
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                     <span class="w-2.5 h-2.5 rounded-xs bg-emerald-600"></span>
-                    Peminjaman Aset ({{ $total6BulanPeminjaman }})
+                    Peminjaman Fasilitas ({{ $total6BulanPeminjaman }})
                 </span>
             </div>
 
             <div class="relative pt-2" id="chart-admin-wrapper">
                 <div id="chart-tooltip"
-                     class="hidden pointer-events-none absolute z-20 -top-2 left-1/2 -translate-x-1/2 bg-[#0a2647] text-white rounded-xl px-3 py-2 text-[11px] shadow-lg whitespace-nowrap">
-                    <p class="font-bold text-[#e2b86b] mb-1" id="tt-bulan"></p>
+                     class="hidden pointer-events-none absolute z-20 -top-2 left-1/2 -translate-x-1/2 bg-[#0d5c9f] text-white rounded-xl px-3 py-2 text-[11px] shadow-lg whitespace-nowrap">
+                    <p class="font-bold text-white mb-1" id="tt-bulan"></p>
                     <div class="flex items-center gap-3">
                         <span>Surat: <strong id="tt-surat">0</strong></span>
                         <span>Aduan: <strong id="tt-aduan">0</strong></span>
@@ -237,14 +232,14 @@
                                      data-aduan="{{ $item['pengaduan'] }}"
                                      data-pinjam="{{ $item['peminjaman'] }}">
                                     <div class="w-full h-full flex items-end justify-center gap-1 sm:gap-1.5 px-1 rounded-lg group-hover:bg-slate-100/70 transition-colors">
-                                        <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all {{ $item['permohonan'] > 0 ? 'bg-[#0a2647] group-hover:bg-[#144272]' : 'bg-slate-200' }}"
+                                        <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all {{ $item['permohonan'] > 0 ? 'bg-[#0d5c9f] group-hover:bg-[#0b4f8a]' : 'bg-slate-200' }}"
                                              style="height: {{ $hSurat }}%;"></div>
-                                        <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all {{ $item['pengaduan'] > 0 ? 'bg-[#b58942] group-hover:bg-amber-600' : 'bg-slate-200' }}"
+                                        <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all {{ $item['pengaduan'] > 0 ? 'bg-amber-500 group-hover:bg-amber-600' : 'bg-slate-200' }}"
                                              style="height: {{ $hAduan }}%;"></div>
                                         <div class="w-2.5 sm:w-3.5 rounded-t-md transition-all {{ $item['peminjaman'] > 0 ? 'bg-emerald-600 group-hover:bg-emerald-500' : 'bg-slate-200' }}"
                                              style="height: {{ $hPinjam }}%;"></div>
                                     </div>
-                                    <span class="absolute -bottom-5 text-[11px] font-semibold text-slate-500 group-hover:text-[#0a2647] transition-colors">
+                                    <span class="absolute -bottom-5 text-[11px] font-semibold text-slate-500 group-hover:text-[#0d5c9f] transition-colors">
                                         {{ $item['label'] }}
                                     </span>
                                 </div>
@@ -279,19 +274,19 @@
         <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Proporsi Layanan</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5" id="right-panel-title">Distribusi Jenis Surat</h2>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Proporsi Layanan</p>
+                    <h2 class="text-base font-bold text-slate-900 mt-0.5" id="right-panel-title">Distribusi Jenis Surat</h2>
                 </div>
 
                 <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70 shrink-0">
                     <button type="button"
                             data-dist-target="layanan"
-                            class="dist-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0a2647] text-white transition-colors cursor-pointer">
+                            class="dist-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0d5c9f] text-white transition-colors cursor-pointer">
                         Jenis Surat
                     </button>
                     <button type="button"
                             data-dist-target="akun"
-                            class="dist-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-[#0a2647] transition-colors cursor-pointer">
+                            class="dist-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-[#0d5c9f] transition-colors cursor-pointer">
                         Komposisi Akun
                     </button>
                 </div>
@@ -321,13 +316,13 @@
                             </svg>
 
                             <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-5">
-                                <span id="donut-center-value" class="text-2xl font-extrabold text-[#0a2647] leading-none">
+                                <span id="donut-center-value" class="text-2xl font-bold text-slate-900 leading-none">
                                     {{ $totalDistribusiLayanan }}
                                 </span>
                                 <span id="donut-center-label" class="text-[10px] font-bold text-slate-500 mt-1 line-clamp-1 max-w-[92px]">
                                     Total Surat
                                 </span>
-                                <span id="donut-center-sub" class="text-[10px] font-semibold text-[#b58942] mt-0.5">
+                                <span id="donut-center-sub" class="text-[10px] font-semibold text-[#0d5c9f] mt-0.5">
                                     100%
                                 </span>
                             </div>
@@ -348,7 +343,7 @@
                                         </span>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0 text-[11px]">
-                                        <span class="font-extrabold text-[#0a2647]">{{ $seg['jumlah'] }}</span>
+                                        <span class="font-bold text-slate-900">{{ $seg['jumlah'] }}</span>
                                         <span class="text-slate-400 font-semibold w-10 text-right">{{ $seg['persen'] }}%</span>
                                     </div>
                                 </div>
@@ -363,7 +358,7 @@
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
                     <span class="text-slate-500">Arahkan kursor ke segmen untuk detail</span>
-                    <a href="{{ route('admin.layanan.index') }}" class="font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                    <a href="{{ route('admin.layanan.index') }}" class="font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                         Master Layanan
                     </a>
                 </div>
@@ -379,7 +374,7 @@
                         <div class="space-y-1">
                             <div class="flex items-center justify-between gap-2 text-[11px]">
                                 <span class="font-semibold text-slate-700">{{ $peran['label'] }}</span>
-                                <span class="font-bold text-[#0a2647]">{{ $peran['jumlah'] }}</span>
+                                <span class="font-bold text-slate-900">{{ $peran['jumlah'] }}</span>
                             </div>
                             <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                                 <div class="h-full rounded-full {{ $peran['warna'] }}" style="width: {{ $persenBar }}%;"></div>
@@ -390,17 +385,17 @@
 
                 <div class="space-y-2 pt-3 border-t border-slate-100">
                     <div class="flex items-center justify-between">
-                        <p class="text-xs font-extrabold text-[#0a2647]">Ringkasan Master Data</p>
-                        <a href="{{ route('admin.users.index') }}" class="text-[11px] font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                        <p class="text-xs font-bold text-slate-900">Ringkasan Master Data</p>
+                        <a href="{{ route('admin.users.index') }}" class="text-[11px] font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                             Kelola Akun
                         </a>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         @foreach($masterShortcuts as $ms)
                             <a href="{{ $ms['url'] }}"
-                               class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 hover:border-[#0a2647]/30 transition-colors">
+                               class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 hover:border-[#0d5c9f]/30 transition-colors">
                                 <p class="text-[11px] font-medium text-slate-500 truncate">{{ $ms['label'] }}</p>
-                                <p class="text-sm font-extrabold text-[#0a2647] mt-0.5 truncate">{{ $ms['nilai'] }}</p>
+                                <p class="text-sm font-bold text-slate-900 mt-0.5 truncate">{{ $ms['nilai'] }}</p>
                             </a>
                         @endforeach
                     </div>
@@ -417,19 +412,19 @@
         <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Aktivitas Layanan</p>
-                    <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Transaksi Terbaru</h2>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Aktivitas Layanan</p>
+                    <h2 class="text-base font-bold text-slate-900 mt-0.5">Transaksi Terbaru</h2>
                 </div>
 
                 <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start sm:self-auto">
                     <button type="button"
                             data-tab-target="surat"
-                            class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0a2647] text-white transition-colors cursor-pointer">
+                            class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0d5c9f] text-white transition-colors cursor-pointer">
                         Permohonan Surat
                     </button>
                     <button type="button"
                             data-tab-target="pengaduan"
-                            class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0a2647] transition-colors cursor-pointer">
+                            class="admin-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0d5c9f] transition-colors cursor-pointer">
                         Pengaduan Warga
                     </button>
                 </div>
@@ -450,7 +445,7 @@
                             @forelse($permohonanTerbaru as $p)
                                 <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                     <td class="py-3 px-3.5 whitespace-nowrap">
-                                        <p class="font-mono font-bold text-[#0a2647]">{{ $p->nomor_tiket }}</p>
+                                        <p class="font-mono font-bold text-slate-900">{{ $p->nomor_tiket }}</p>
                                         <p class="text-[11px] text-slate-400 mt-0.5">{{ $p->created_at->diffForHumans() }}</p>
                                     </td>
                                     <td class="py-3 px-3.5 min-w-[180px]">
@@ -459,7 +454,7 @@
                                     </td>
                                     <td class="py-3 px-3.5 text-center whitespace-nowrap">
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold {{ $badgeSurat($p->status) }}">
-                                            {{ $p->status }}
+                                            {{ $p->label_status }}
                                         </span>
                                     </td>
                                 </tr>
@@ -476,7 +471,7 @@
 
                 <div class="text-right">
                     <a href="{{ route('admin.laporan.permohonan') }}"
-                       class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                       class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                         Lihat Rekap Permohonan Surat
                     </a>
                 </div>
@@ -497,7 +492,7 @@
                             @forelse($pengaduanTerbaru as $ad)
                                 <tr class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-100/60 transition-colors">
                                     <td class="py-3 px-3.5 whitespace-nowrap">
-                                        <p class="font-mono font-bold text-[#0a2647]">{{ $ad->nomor_pengaduan }}</p>
+                                        <p class="font-mono font-bold text-slate-900">{{ $ad->nomor_pengaduan }}</p>
                                         <p class="text-[11px] text-slate-400 mt-0.5">{{ $ad->created_at->diffForHumans() }}</p>
                                     </td>
                                     <td class="py-3 px-3.5 min-w-[180px]">
@@ -523,7 +518,7 @@
 
                 <div class="text-right">
                     <a href="{{ route('admin.laporan.pengaduan') }}"
-                       class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors">
+                       class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors">
                         Lihat Rekap Pengaduan Warga
                     </a>
                 </div>
@@ -535,11 +530,11 @@
             <div class="space-y-4">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b58942]">Keamanan & Jejak Sistem</p>
-                        <h2 class="text-base font-extrabold text-[#0a2647] mt-0.5">Audit Log Terbaru</h2>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d5c9f]">Keamanan & Jejak Sistem</p>
+                        <h2 class="text-base font-bold text-slate-900 mt-0.5">Audit Log Terbaru</h2>
                     </div>
                     <a href="{{ route('admin.audit-log.index') }}"
-                       class="text-xs font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors shrink-0 mt-1">
+                       class="text-xs font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors shrink-0 mt-1">
                         Lihat Semua
                     </a>
                 </div>
@@ -549,7 +544,7 @@
                         <div class="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
                             <div class="min-w-0 space-y-0.5">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-[#0a2647]">
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-900">
                                         {{ $log->modul ?? 'Sistem' }}
                                     </span>
                                     <span class="text-xs font-bold text-slate-800 truncate">
@@ -615,7 +610,7 @@
 
                 tabBtns.forEach(function (b) {
                     const active = b.dataset.tabTarget === target;
-                    b.classList.toggle('bg-[#0a2647]', active);
+                    b.classList.toggle('bg-[#0d5c9f]', active);
                     b.classList.toggle('text-white', active);
                     b.classList.toggle('font-bold', active);
                     b.classList.toggle('text-slate-600', !active);
@@ -641,7 +636,7 @@
 
                 distBtns.forEach(function (b) {
                     const active = b.dataset.distTarget === target;
-                    b.classList.toggle('bg-[#0a2647]', active);
+                    b.classList.toggle('bg-[#0d5c9f]', active);
                     b.classList.toggle('text-white', active);
                     b.classList.toggle('font-bold', active);
                     b.classList.toggle('text-slate-600', !active);

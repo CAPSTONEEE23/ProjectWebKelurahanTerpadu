@@ -39,13 +39,14 @@ class BuatAdmin extends Command
 
         $peran = Role::firstOrCreate(['nama_role' => 'admin'], ['display_name' => 'Administrator']);
 
-        User::create([
+        $admin = User::create([
             'name' => $this->option('nama'),
             'email' => $this->argument('email'),
             'password' => $password,
             'role_id' => $peran->id,
             'is_aktif' => true,
         ]);
+        $admin->forceFill(['email_verified_at' => now()])->save();
 
         $this->info("Akun administrator {$this->argument('email')} berhasil dibuat.");
 

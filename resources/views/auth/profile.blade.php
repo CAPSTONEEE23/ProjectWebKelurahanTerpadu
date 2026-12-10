@@ -26,11 +26,11 @@
     {{-- Header Halaman Ringkas (Tanpa Kotak Banner) --}}
     <div>
         <nav class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-            <a href="{{ $dashboardRoute }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+            <a href="{{ $dashboardRoute }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
             <span>/</span>
             <span class="text-slate-700 font-semibold">Profil Saya</span>
         </nav>
-        <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">Profil Saya</h1>
+        <h1 class="text-xl font-bold text-slate-900 tracking-tight">Profil Saya</h1>
         <p class="text-xs text-slate-500 mt-0.5">
             Kelola foto profil, informasi kontak, alamat domisili, dan keamanan kata sandi akun Anda.
         </p>
@@ -50,11 +50,11 @@
         {{-- Elemen Grafis Geometris Navy–Gold Halus di Sisi Kanan --}}
         <svg class="hidden sm:block pointer-events-none select-none absolute right-0 top-0 h-full w-80"
              viewBox="0 0 320 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <circle cx="292" cy="18" r="108" fill="#0a2647" fill-opacity="0.045"/>
-            <circle cx="292" cy="18" r="76" stroke="#b58942" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 5"/>
-            <circle cx="292" cy="18" r="46" fill="#e2b86b" fill-opacity="0.14"/>
-            <circle cx="222" cy="122" r="44" fill="#0a2647" fill-opacity="0.035"/>
-            <g fill="#b58942" fill-opacity="0.28">
+            <circle cx="292" cy="18" r="108" fill="#0d5c9f" fill-opacity="0.045"/>
+            <circle cx="292" cy="18" r="76" stroke="#0d5c9f" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <circle cx="292" cy="18" r="46" fill="#0d5c9f" fill-opacity="0.14"/>
+            <circle cx="222" cy="122" r="44" fill="#0d5c9f" fill-opacity="0.035"/>
+            <g fill="#0d5c9f" fill-opacity="0.28">
                 <circle cx="156" cy="26" r="2"/>
                 <circle cx="170" cy="26" r="2"/>
                 <circle cx="184" cy="26" r="2"/>
@@ -65,7 +65,7 @@
                 <circle cx="170" cy="54" r="2"/>
                 <circle cx="184" cy="54" r="2"/>
             </g>
-            <path d="M196 140L250 86C262 74 282 74 294 86L320 112V140H196Z" fill="#0a2647" fill-opacity="0.04"/>
+            <path d="M196 140L250 86C262 74 282 74 294 86L320 112V140H196Z" fill="#0d5c9f" fill-opacity="0.04"/>
         </svg>
 
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
@@ -74,15 +74,15 @@
                         id="open-photo-modal-btn"
                         title="Ubah foto profil"
                         aria-label="Ubah foto profil"
-                        class="relative group rounded-full focus:outline-none focus:ring-2 focus:ring-[#0a2647]/30 cursor-pointer shrink-0">
+                        class="relative group rounded-full focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/30 cursor-pointer shrink-0">
                     <x-user-avatar
                         :user="$user"
                         size="w-20 h-20"
-                        ring="ring-2 ring-slate-200 group-hover:ring-[#b58942] transition-all"
+                        ring="ring-2 ring-slate-200 group-hover:ring-[#0d5c9f] transition-all"
                     />
 
                     {{-- Hover Overlay Halus --}}
-                    <span class="absolute inset-0 rounded-full bg-[#0a2647]/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                    <span class="absolute inset-0 rounded-full bg-[#0d5c9f]/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -90,7 +90,7 @@
                     </span>
 
                     {{-- Badge Kamera Kecil di Sudut Kanan Bawah --}}
-                    <span class="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-white border border-slate-300 shadow-xs text-[#0a2647] group-hover:bg-[#0a2647] group-hover:text-white group-hover:border-[#0a2647] flex items-center justify-center transition-colors">
+                    <span class="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-white border border-slate-300 shadow-xs text-slate-900 group-hover:bg-[#0d5c9f] group-hover:text-white group-hover:border-[#0d5c9f] flex items-center justify-center transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -99,8 +99,8 @@
                 </button>
 
                 <div class="min-w-0 space-y-1">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">{{ $labelPeran }}</p>
-                    <h2 class="text-base sm:text-lg font-extrabold text-[#0a2647] truncate">{{ $user->name }}</h2>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#0d5c9f]">{{ $labelPeran }}</p>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">{{ $user->name }}</h2>
                     <p class="text-xs text-slate-600 truncate">
                         {{ $user->email }}
                         @if($user->rt || $user->rw)
@@ -133,6 +133,56 @@
         </div>
     </div>
 
+    {{-- ========== DATA KEPENDUDUKAN (KTP-el & KK) ========== --}}
+    @if(!empty($penduduk))
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-5">
+            <div class="pb-3.5 border-b border-slate-100">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0d5c9f]">Identitas Kependudukan</p>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Data Kependudukan</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Sesuai KTP-el dan Kartu Keluarga. Hubungi loket kelurahan jika ada perubahan data.
+                </p>
+            </div>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Nomor KK</dt>
+                    <dd class="font-mono text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->no_kk ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Tempat, Tanggal Lahir</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">
+                        {{ trim(implode(', ', array_filter([$penduduk->tempat_lahir, $penduduk->tanggal_lahir?->translatedFormat('d F Y')]))) ?: '-' }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Jenis Kelamin</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->jenis_kelamin === 'P' ? 'Perempuan' : 'Laki-laki' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Agama</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->agama ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Status Perkawinan</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->status_perkawinan ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Pekerjaan</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->pekerjaan ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Kewarganegaraan</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->kewarganegaraan ?? 'WNI' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-medium text-slate-500">Status Domisili</dt>
+                    <dd class="text-xs sm:text-[13px] font-semibold text-slate-900 mt-1">{{ $penduduk->status_domisili ?? 'Tetap' }}</dd>
+                </div>
+            </dl>
+        </section>
+    @endif
+
     {{-- ========== POP-UP MODAL KELOLA FOTO PROFIL ========== --}}
     <div id="photo-modal"
          role="dialog"
@@ -143,7 +193,7 @@
             {{-- Header Modal --}}
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
                 <div>
-                    <h3 id="photo-modal-title" class="text-sm font-extrabold text-[#0a2647]">Foto Profil</h3>
+                    <h3 id="photo-modal-title" class="text-sm font-bold text-slate-900">Foto Profil</h3>
                     <p class="text-[11px] text-slate-500 mt-0.5">Foto akan tampil di profil dan bilah navigasi akun Anda.</p>
                 </div>
                 <button type="button" id="close-photo-modal-btn"
@@ -187,7 +237,7 @@
                     {{-- Aksi Saat Foto Baru Belum Dipilih --}}
                     <div id="photo-actions-idle" class="flex items-center gap-2.5">
                         <label for="input-foto-profil"
-                               class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
+                               class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                             </svg>
@@ -209,7 +259,7 @@
                             Ganti Pilihan
                         </label>
                         <button type="submit"
-                                class="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
+                                class="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs shadow-2xs transition-colors cursor-pointer">
                             Simpan Foto
                         </button>
                     </div>
@@ -235,8 +285,8 @@
         {{-- Kartu Data Identitas & Domisili --}}
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
             <div class="pb-3.5 border-b border-slate-200/80">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Informasi Akun</p>
-                <h2 class="text-sm sm:text-base font-extrabold text-[#0a2647] mt-0.5">Data Identitas &amp; Domisili</h2>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0d5c9f]">Informasi Akun</p>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Data Identitas &amp; Domisili</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Pastikan nomor kontak dan wilayah RT/RW sesuai dengan domisili saat ini.</p>
             </div>
 
@@ -247,10 +297,10 @@
                 @if($user->nik)
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold text-slate-800">Nomor Induk Kependudukan (NIK) <span class="text-rose-600">*</span></label>
-                        <input type="text" value="{{ $user->masked_nik }}" disabled
-                               class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-mono font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed select-none focus:outline-none">
+                        <input type="text" value="{{ $user->nik }}" disabled
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-mono font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed focus:outline-none">
                         <span class="block text-[11px] text-slate-500">
-                            NIK disamarkan untuk melindungi data pribadi dan tidak dapat diubah secara mandiri.
+                            NIK sesuai KTP-el dan tidak dapat diubah secara mandiri.
                         </span>
                     </div>
                 @endif
@@ -260,7 +310,7 @@
                         Nama Lengkap <span class="text-rose-600">*</span>
                     </label>
                     <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required
-                           class="w-full px-3.5 py-2.5 bg-white border @error('name') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full px-3.5 py-2.5 bg-white border @error('name') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     @error('name')
                         <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
                     @enderror
@@ -271,7 +321,7 @@
                         Alamat Email <span class="text-rose-600">*</span>
                     </label>
                     <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required
-                           class="w-full px-3.5 py-2.5 bg-white border @error('email') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full px-3.5 py-2.5 bg-white border @error('email') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     @error('email')
                         <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
                     @enderror
@@ -282,7 +332,7 @@
                         Nomor HP / WhatsApp @if($user->isWarga())<span class="text-rose-600">*</span>@endif
                     </label>
                     <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp', $user->no_hp) }}" {{ $user->isWarga() ? 'required' : '' }} placeholder="Contoh: 081234567890"
-                           class="w-full px-3.5 py-2.5 bg-white border @error('no_hp') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                           class="w-full px-3.5 py-2.5 bg-white border @error('no_hp') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                     <span class="block text-[11px] text-slate-500">Digunakan petugas untuk menghubungi Anda terkait pelayanan.</span>
                     @error('no_hp')
                         <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
@@ -294,7 +344,7 @@
                         Alamat Domisili @if($user->isWarga())<span class="text-rose-600">*</span>@endif
                     </label>
                     <textarea id="alamat" name="alamat" rows="2" {{ $user->isWarga() ? 'required' : '' }} placeholder="Nama jalan, gang, dan nomor rumah"
-                              class="w-full px-3.5 py-2.5 bg-white border @error('alamat') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">{{ old('alamat', $user->alamat) }}</textarea>
+                              class="w-full px-3.5 py-2.5 bg-white border @error('alamat') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">{{ old('alamat', $user->alamat) }}</textarea>
                     @error('alamat')
                         <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
                     @enderror
@@ -306,7 +356,7 @@
                             RT @if($user->isWarga())<span class="text-rose-600">*</span>@endif
                         </label>
                         <input type="text" id="rt" name="rt" value="{{ old('rt', $user->rt) }}" placeholder="001" {{ $user->isWarga() ? 'required' : 'readonly tabindex=-1' }}
-                               class="w-full px-3.5 py-2.5 bg-white border @error('rt') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                               class="w-full px-3.5 py-2.5 bg-white border @error('rt') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                         @error('rt')
                             <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
                         @enderror
@@ -316,7 +366,7 @@
                             RW @if($user->isWarga())<span class="text-rose-600">*</span>@endif
                         </label>
                         <input type="text" id="rw" name="rw" value="{{ old('rw', $user->rw) }}" placeholder="001" {{ $user->isWarga() ? 'required' : 'readonly tabindex=-1' }}
-                               class="w-full px-3.5 py-2.5 bg-white border @error('rw') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                               class="w-full px-3.5 py-2.5 bg-white border @error('rw') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                         @error('rw')
                             <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
                         @enderror
@@ -328,7 +378,7 @@
 
                 <div class="pt-2">
                     <button type="submit"
-                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
                         Simpan Perubahan Profil
                     </button>
                 </div>
@@ -338,8 +388,8 @@
         {{-- Kartu Keamanan Kata Sandi --}}
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
             <div class="pb-3.5 border-b border-slate-200/80">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Keamanan Akun</p>
-                <h2 class="text-sm sm:text-base font-extrabold text-[#0a2647] mt-0.5">Ubah Kata Sandi</h2>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#0d5c9f]">Keamanan Akun</p>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Ubah Kata Sandi</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Perbarui kata sandi secara berkala untuk menjaga keamanan akun Anda.</p>
             </div>
 
@@ -353,9 +403,9 @@
                     </label>
                     <div class="relative">
                         <input type="password" id="current_password" name="current_password" required placeholder="Masukkan kata sandi saat ini"
-                               class="w-full pl-3.5 pr-10 py-2.5 bg-white border @error('current_password') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-white border @error('current_password') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                         <button type="button" data-toggle-password="current_password"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0a2647] transition-colors cursor-pointer"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0d5c9f] transition-colors cursor-pointer"
                                 aria-label="Tampilkan kata sandi">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -374,9 +424,9 @@
                     </label>
                     <div class="relative">
                         <input type="password" id="password" name="password" required placeholder="Minimal 8 karakter"
-                               class="w-full pl-3.5 pr-10 py-2.5 bg-white border @error('password') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-white border @error('password') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                         <button type="button" data-toggle-password="password"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0a2647] transition-colors cursor-pointer"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0d5c9f] transition-colors cursor-pointer"
                                 aria-label="Tampilkan kata sandi baru">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -396,9 +446,9 @@
                     </label>
                     <div class="relative">
                         <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ketik ulang kata sandi baru"
-                               class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0a2647]/15 focus:border-[#0a2647] transition">
+                               class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                         <button type="button" data-toggle-password="password_confirmation"
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0a2647] transition-colors cursor-pointer"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-[#0d5c9f] transition-colors cursor-pointer"
                                 aria-label="Tampilkan konfirmasi kata sandi">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -410,7 +460,7 @@
 
                 <div class="pt-2">
                     <button type="submit"
-                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0a2647] hover:bg-[#144272] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white font-bold text-xs sm:text-sm shadow-2xs transition-colors cursor-pointer">
                         Perbarui Kata Sandi
                     </button>
                 </div>
@@ -547,7 +597,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!input) return;
             const isHidden = input.type === 'password';
             input.type = isHidden ? 'text' : 'password';
-            this.classList.toggle('text-[#0a2647]', isHidden);
+            this.classList.toggle('text-slate-900', isHidden);
             this.classList.toggle('text-slate-400', !isHidden);
         });
     });

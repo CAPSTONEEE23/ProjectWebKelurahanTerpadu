@@ -16,7 +16,7 @@
     $badgeStatusSolid = function (string $status): string {
         return match ($status) {
             'Diajukan' => 'bg-amber-500 text-white',
-            'Diverifikasi', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 'bg-blue-600 text-white',
+            'Diterima', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 'bg-blue-600 text-white',
             'Selesai' => 'bg-emerald-600 text-white',
             'Ditolak' => 'bg-rose-600 text-white',
             default => 'bg-slate-600 text-white',
@@ -32,13 +32,13 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="min-w-0">
             <nav class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-1">
-                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0a2647] transition-colors">Dashboard</a>
+                <a href="{{ route('warga.dashboard') }}" class="hover:text-[#0d5c9f] transition-colors">Dashboard</a>
                 <span>/</span>
-                <a href="{{ route('warga.pengaduan.index') }}" class="hover:text-[#0a2647] transition-colors">Riwayat Pengaduan</a>
+                <a href="{{ route('warga.pengaduan.index') }}" class="hover:text-[#0d5c9f] transition-colors">Riwayat Pengaduan</a>
                 <span>/</span>
                 <span class="text-slate-700 font-semibold font-mono">{{ $pengaduan->nomor_pengaduan }}</span>
             </nav>
-            <h1 class="text-xl font-extrabold text-[#0a2647] tracking-tight">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">
                 {{ $pengaduan->judul_pengaduan }}
             </h1>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -54,55 +54,41 @@
 
     {{-- Banner Status Kontekstual (Hanya Muncul Jika Selesai / Ditolak) --}}
     @if($pengaduan->status === 'Ditolak')
-        <div class="bg-white rounded-2xl border border-rose-200 shadow-xs p-5 sm:p-6 flex items-start gap-3">
-            <span class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </span>
-            <div class="space-y-1">
-                <h2 class="text-sm font-extrabold text-rose-900">Laporan Pengaduan Ditolak</h2>
-                <p class="text-xs text-slate-700 leading-relaxed">
-                    Keterangan Petugas: <strong class="text-slate-900">{{ $latestTindakLanjut->keterangan ?? 'Laporan tidak dapat ditindaklanjuti karena data atau bukti tidak sesuai ketentuan.' }}</strong>
-                </p>
-            </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-1">
+            <h2 class="text-sm font-bold text-slate-900">Laporan Pengaduan Ditolak</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Keterangan Petugas: <strong class="text-slate-900">{{ $latestTindakLanjut->keterangan ?? 'Laporan tidak dapat ditindaklanjuti karena data atau bukti tidak sesuai ketentuan.' }}</strong>
+            </p>
         </div>
     @elseif($pengaduan->status === 'Selesai')
-        <div class="bg-white rounded-2xl border border-emerald-200 shadow-xs p-5 sm:p-6 flex items-start gap-3">
-            <span class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </span>
-            <div class="space-y-1">
-                <h2 class="text-sm font-extrabold text-emerald-900">Penanganan Pengaduan Telah Selesai</h2>
-                @if($latestTindakLanjut?->keterangan)
-                    <p class="text-xs text-slate-700 leading-relaxed">
-                        Hasil Penanganan: <strong class="text-slate-900">{{ $latestTindakLanjut->keterangan }}</strong>
-                    </p>
-                @else
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Laporan pengaduan Anda telah selesai ditangani oleh petugas Kelurahan Poris Jaya.
-                    </p>
-                @endif
-            </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-1">
+            <h2 class="text-sm font-bold text-slate-900">Penanganan Pengaduan Telah Selesai</h2>
+            @if($latestTindakLanjut?->keterangan)
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Hasil Penanganan: <strong class="text-slate-900">{{ $latestTindakLanjut->keterangan }}</strong>
+                </p>
+            @else
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Laporan pengaduan Anda telah selesai ditangani oleh petugas Kelurahan Poris Jaya.
+                </p>
+            @endif
         </div>
     @endif
 
     {{-- ========== TAHAPAN PENANGANAN PENGADUAN (CONNECTED HORIZONTAL STEPPER) ========== --}}
     @php
         $stages = [
-            ['label' => 'Laporan Terkirim', 'desc' => 'Pengaduan diterima'],
-            ['label' => 'Verifikasi Laporan', 'desc' => 'Pemeriksaan data & lokasi'],
-            ['label' => 'Tindak Lanjut', 'desc' => 'Penanganan lapangan'],
-            ['label' => 'Penanganan Selesai', 'desc' => 'Laporan telah tuntas'],
+            ['label' => 'Diajukan', 'desc' => 'Laporan masuk sistem'],
+            ['label' => 'Diterima', 'desc' => 'Diagendakan petugas'],
+            ['label' => 'Ditindaklanjuti', 'desc' => 'Proses perbaikan / lapangan'],
+            ['label' => 'Selesai', 'desc' => 'Keluhan telah tuntas'],
         ];
 
         $doneUpTo = match($pengaduan->status) {
             'Ditolak'                                           => 0,
             'Diajukan'                                          => 1,
-            'Diverifikasi'                                      => 2,
-            'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 2,
+            'Diterima'                                          => 2,
+            'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait' => 3,
             'Selesai'                                           => 4,
             default                                             => 1,
         };
@@ -113,7 +99,7 @@
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-xs px-5 py-4 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs sm:text-sm font-extrabold text-slate-800">Tahapan Penanganan Pengaduan</h2>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-800">Tahapan Penanganan Pengaduan</h2>
             <span class="text-[11px] font-semibold text-slate-500">
                 @if($pengaduan->status === 'Selesai')
                     Semua tahap selesai
@@ -200,58 +186,58 @@
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-6">
             <div class="space-y-6">
                 <div class="pb-3.5 border-b border-slate-200/80">
-                    <h2 class="text-sm font-extrabold text-[#0a2647]">Informasi Pengaduan</h2>
+                    <h2 class="text-[15px] font-bold text-slate-900">Informasi Pengaduan</h2>
                 </div>
 
                 {{-- Sub-bagian 1: Rincian Laporan --}}
-                <div class="space-y-3.5">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Rincian Laporan</p>
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-xs">
+                <div class="space-y-4">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Rincian Laporan</p>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                         <div>
-                            <dt class="text-[11px] text-slate-500">Nomor Pengaduan</dt>
-                            <dd class="font-mono font-bold text-[#0a2647] mt-0.5">{{ $pengaduan->nomor_pengaduan }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Nomor Pengaduan</dt>
+                            <dd class="font-mono text-[13px] font-semibold text-slate-900 mt-1">{{ $pengaduan->nomor_pengaduan }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Tanggal Pelaporan</dt>
-                            <dd class="font-semibold text-slate-800 mt-0.5">{{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }} WIB</dd>
+                            <dt class="text-xs font-normal text-slate-500">Tanggal Pelaporan</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }} WIB</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Kategori Permasalahan</dt>
-                            <dd class="font-semibold text-slate-800 mt-0.5">{{ $pengaduan->kategori }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Kategori Permasalahan</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $pengaduan->kategori }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Privasi Pelapor</dt>
-                            <dd class="font-semibold text-slate-800 mt-0.5">
+                            <dt class="text-xs font-normal text-slate-500">Privasi Pelapor</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">
                                 {{ $pengaduan->is_anonim ? 'Laporan Anonim (Identitas Disembunyikan)' : 'Standar (Terlindungi pada Publik)' }}
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Petugas Penanganan</dt>
-                            <dd class="font-medium text-slate-800 mt-0.5">{{ $latestTindakLanjut?->petugas?->name ?? 'Menunggu Pemeriksaan Petugas' }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Unit Penanganan</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $latestTindakLanjut ? 'Petugas Kelurahan' : 'Menunggu Penerimaan Petugas' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Pembaruan Terakhir</dt>
-                            <dd class="text-slate-700 mt-0.5">{{ $pengaduan->updated_at->translatedFormat('d F Y, H:i') }} WIB</dd>
+                            <dt class="text-xs font-normal text-slate-500">Pembaruan Terakhir</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $pengaduan->updated_at->translatedFormat('d F Y, H:i') }} WIB</dd>
                         </div>
                         <div class="sm:col-span-2">
-                            <dt class="text-[11px] text-slate-500">Lokasi Kejadian</dt>
-                            <dd class="text-slate-800 font-medium mt-0.5 leading-relaxed">{{ $pengaduan->lokasi_kejadian }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Lokasi Kejadian</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1 leading-relaxed">{{ $pengaduan->lokasi_kejadian }}</dd>
                             @if($pengaduan->latitude && $pengaduan->longitude)
-                                <dd class="text-[11px] font-mono text-slate-500 mt-1">
+                                <dd class="text-xs font-mono text-slate-500 mt-1">
                                     Koordinat: {{ $pengaduan->latitude }}, {{ $pengaduan->longitude }}
                                 </dd>
                             @endif
                         </div>
                         <div class="sm:col-span-2">
-                            <dt class="text-[11px] text-slate-500">Uraian Permasalahan</dt>
-                            <dd class="text-slate-800 mt-1 leading-relaxed whitespace-pre-line p-3 rounded-lg bg-white border border-slate-300">{{ $pengaduan->isi_laporan }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Uraian Permasalahan</dt>
+                            <dd class="text-[13px] font-normal text-slate-800 mt-1.5 leading-relaxed whitespace-pre-line px-3.5 py-2.5 rounded-lg bg-slate-50/70 border border-slate-200">{{ $pengaduan->isi_laporan }}</dd>
                         </div>
                     </dl>
 
                     @if($latestTindakLanjut && !in_array($pengaduan->status, ['Ditolak', 'Selesai'], true))
-                        <div class="pt-1 text-xs">
-                            <span class="text-[11px] text-slate-500 block mb-1">Catatan Petugas Terbaru ({{ $latestTindakLanjut->tindakan }})</span>
-                            <p class="text-slate-800 leading-relaxed p-3 rounded-lg bg-white border border-slate-300">
+                        <div class="pt-1 space-y-1.5">
+                            <span class="text-xs font-normal text-slate-500 block">Catatan Petugas Terbaru ({{ $latestTindakLanjut->tindakan }})</span>
+                            <p class="text-[13px] font-normal text-slate-800 leading-relaxed px-3.5 py-2.5 rounded-lg bg-slate-50/70 border border-slate-200">
                                 {{ $latestTindakLanjut->keterangan }}
                             </p>
                         </div>
@@ -259,35 +245,35 @@
                 </div>
 
                 {{-- Sub-bagian 2: Data Pelapor --}}
-                <div class="pt-5 border-t border-slate-200/80 space-y-3.5">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#b58942]">Data Pelapor</p>
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-xs">
+                <div class="pt-5 border-t border-slate-200/80 space-y-4">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Data Pelapor</p>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                         <div>
-                            <dt class="text-[11px] text-slate-500">Nama Pelapor</dt>
-                            <dd class="font-semibold text-slate-800 mt-0.5">{{ $pengaduan->pelapor->name ?? '-' }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Nama Pelapor</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $pengaduan->pelapor->name ?? '-' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">NIK Pelapor</dt>
-                            <dd class="font-mono font-semibold text-slate-800 mt-0.5">{{ $pengaduan->pelapor?->masked_nik ?? '-' }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">NIK Pelapor</dt>
+                            <dd class="font-mono text-[13px] font-medium text-slate-900 mt-1">{{ $pengaduan->pelapor?->nik ?? '-' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Nomor HP / WhatsApp</dt>
-                            <dd class="text-slate-700 mt-0.5">{{ $pengaduan->pelapor->no_hp ?? '-' }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Nomor HP / WhatsApp</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $pengaduan->pelapor->no_hp ?? '-' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Wilayah Domisili</dt>
-                            <dd class="text-slate-700 mt-0.5">RT {{ $pengaduan->pelapor->rt ?? '001' }} / RW {{ $pengaduan->pelapor->rw ?? '001' }}, Kel. Poris Jaya</dd>
+                            <dt class="text-xs font-normal text-slate-500">Wilayah Domisili</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">RT {{ $pengaduan->pelapor->rt ?? '001' }} / RW {{ $pengaduan->pelapor->rw ?? '001' }}, Kel. Poris Jaya</dd>
                         </div>
                     </dl>
                 </div>
             </div>
 
-            <div class="pt-3.5 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500 leading-relaxed">
+            <div class="pt-3.5 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500 leading-relaxed">
                 <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <span>
-                    Setiap perkembangan verifikasi dan tindak lanjut petugas tercatat secara kronologis pada riwayat di bawah ini.
+                    Setiap perkembangan penerimaan dan tindak lanjut petugas tercatat secara kronologis pada riwayat di bawah ini.
                 </span>
             </div>
         </div>
@@ -296,9 +282,9 @@
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div class="space-y-4">
                 <div class="pb-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
-                    <h2 class="text-sm font-extrabold text-[#0a2647]">Bukti &amp; Lokasi</h2>
+                    <h2 class="text-[15px] font-bold text-slate-900">Bukti &amp; Lokasi</h2>
                     @if($pengaduan->foto_lampiran)
-                        <span class="text-[11px] text-slate-500 font-semibold">1 foto</span>
+                        <span class="text-xs text-slate-500 font-medium">1 foto</span>
                     @endif
                 </div>
 
@@ -315,7 +301,7 @@
                             <div class="flex items-center justify-between text-[11px]">
                                 <span class="text-slate-500">Lampiran foto awal</span>
                                 <a href="{{ route('berkas.pengaduan', $pengaduan->nomor_pengaduan) }}" target="_blank"
-                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors">
+                                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors">
                                     <span>Lihat Foto</span>
                                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -337,7 +323,7 @@
                         <span class="text-[11px] text-slate-500 font-semibold">Titik Lokasi Peta</span>
                         @if($pengaduan->latitude && $pengaduan->longitude)
                             <a href="https://www.google.com/maps?q={{ $pengaduan->latitude }},{{ $pengaduan->longitude }}" target="_blank" rel="noopener"
-                               class="text-[11px] font-semibold text-[#0a2647] hover:text-[#b58942] transition-colors inline-flex items-center gap-1">
+                               class="text-[11px] font-semibold text-slate-900 hover:text-[#0d5c9f] transition-colors inline-flex items-center gap-1">
                                 <span>Google Maps</span>
                                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -367,30 +353,30 @@
     {{-- ========== RIWAYAT TINDAK LANJUT PETUGAS ========== --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
         <div class="pb-3.5 border-b border-slate-200/80">
-            <h2 class="text-sm font-extrabold text-[#0a2647]">Riwayat Tindak Lanjut Petugas</h2>
+            <h2 class="text-[15px] font-bold text-slate-900">Riwayat Tindak Lanjut Petugas</h2>
         </div>
 
         <div class="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-slate-200">
             @foreach($pengaduan->tindakLanjut as $tl)
                 <div class="relative space-y-1.5">
-                    <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#0a2647] ring-4 ring-white"></span>
+                    <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#0d5c9f] ring-4 ring-white"></span>
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                        <span class="font-bold text-[#0a2647]">{{ $tl->tindakan }}</span>
+                        <span class="text-[13px] font-semibold text-slate-900">{{ $tl->tindakan }}</span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold leading-tight shadow-2xs {{ $badgeStatusSolid($tl->status_pengaduan) }}">
                             {{ $tl->status_pengaduan }}
                         </span>
                         <span class="text-slate-300">&bull;</span>
-                        <span class="text-slate-500 text-[11px]">{{ $tl->created_at->translatedFormat('d F Y, H:i') }} WIB</span>
+                        <span class="text-slate-500 text-xs">{{ $tl->created_at->translatedFormat('d F Y, H:i') }} WIB</span>
                         @if($tl->petugas)
                             <span class="text-slate-300">&bull;</span>
-                            <span class="text-slate-600 font-semibold text-[11px]">{{ $tl->petugas->name }}</span>
+                            <span class="text-slate-600 font-medium text-xs">Petugas Kelurahan</span>
                         @endif
                     </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">{{ $tl->keterangan }}</p>
+                    <p class="text-[13px] text-slate-600 leading-relaxed">{{ $tl->keterangan }}</p>
                     @if($tl->foto_bukti_tindak_lanjut)
                         <div class="pt-0.5">
                             <a href="{{ route('berkas.tindak-lanjut', $tl->id) }}" target="_blank"
-                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-[#0a2647] hover:text-white hover:border-[#0a2647] text-slate-700 font-semibold text-[11px] transition-colors">
+                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors">
                                 <span>Lihat Foto Bukti Penanganan</span>
                                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -403,9 +389,9 @@
 
             {{-- Entri Awal Pengiriman Laporan --}}
             <div class="relative space-y-1">
-                <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#0a2647] ring-4 ring-white"></span>
+                <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-[#0d5c9f] ring-4 ring-white"></span>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                    <span class="font-bold text-[#0a2647]">Laporan Terkirim</span>
+                    <span class="font-bold text-slate-900">Laporan Terkirim</span>
                     <span class="text-slate-300">&bull;</span>
                     <span class="text-slate-500 text-[11px]">{{ $pengaduan->created_at->translatedFormat('d F Y, H:i') }} WIB</span>
                     @if(!$pengaduan->is_anonim && $pengaduan->pelapor)
@@ -457,10 +443,10 @@ document.addEventListener('DOMContentLoaded', function () {
     L.geoJSON(gisConfig.geojson, {
         interactive: false,
         style: {
-            color: '#0a2647',
+            color: '#0d5c9f',
             weight: 2,
             dashArray: '5, 5',
-            fillColor: '#0a2647',
+            fillColor: '#0d5c9f',
             fillOpacity: 0.06
         }
     }).addTo(map);

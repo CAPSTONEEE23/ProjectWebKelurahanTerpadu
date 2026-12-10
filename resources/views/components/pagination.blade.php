@@ -59,7 +59,7 @@
                     <span class="px-2 py-1.5 text-xs font-medium text-slate-400 select-none">&hellip;</span>
                 @elseif((int) $page === $current)
                     <span aria-current="page"
-                          class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-1.5 rounded-lg border border-[#0a2647] bg-[#0a2647] text-white text-xs font-semibold select-none">
+                          class="inline-flex items-center justify-center min-w-[32px] px-2.5 py-1.5 rounded-lg border border-[#0d5c9f] bg-[#0d5c9f] text-white text-xs font-semibold select-none">
                         {{ $page }}
                     </span>
                 @else

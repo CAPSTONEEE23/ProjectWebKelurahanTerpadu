@@ -10,7 +10,7 @@
     @method('PUT')
 
     <div>
-        <p class="text-xs sm:text-sm font-extrabold text-[#0a2647]">Kirim Perbaikan Berkas</p>
+        <p class="text-xs sm:text-sm font-bold text-slate-900">Kirim Perbaikan Berkas</p>
         <p class="text-[11px] text-slate-500 mt-0.5">Unggah berkas pengganti dalam format PDF, JPG, atau PNG. Kolom bertanda <span class="text-rose-600 font-bold">*</span> wajib dilengkapi.</p>
     </div>
 
@@ -25,7 +25,7 @@
                         <p class="text-[11px] text-orange-900">Catatan petugas: <strong>{{ $dok->catatan_validasi }}</strong></p>
                     @endif
                     <input type="file" id="dokumen_{{ $dok->id }}" name="dokumen_{{ $dok->id }}" required accept=".pdf,.jpg,.jpeg,.png"
-                           class="block w-full text-xs text-slate-700 file:mr-3 file:px-3.5 file:py-2 file:rounded-lg file:border-0 file:bg-[#0a2647] file:text-white file:font-semibold file:cursor-pointer border border-orange-300 rounded-lg bg-white">
+                           class="block w-full text-xs text-slate-700 file:mr-3 file:px-3.5 file:py-2 file:rounded-lg file:border-0 file:bg-[#0d5c9f] file:text-white file:font-semibold file:cursor-pointer border border-orange-300 rounded-lg bg-white">
                     @error("dokumen_{$dok->id}")
                         <p class="text-xs text-rose-700 font-semibold mt-1">{{ $message }}</p>
                     @enderror
@@ -35,8 +35,8 @@
     @endif
 
     @if($dokumenLain->isNotEmpty())
-        <details class="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-700">
-            <summary class="cursor-pointer font-bold text-[#0a2647]">Ganti berkas lain (opsional)</summary>
+        <details {{ $dokumenPerluGanti->isEmpty() ? 'open' : '' }} class="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-700">
+            <summary class="cursor-pointer font-bold text-slate-900">Ganti berkas lain (opsional)</summary>
             <div class="mt-3 space-y-3">
                 @foreach($dokumenLain as $dok)
                     <div class="space-y-1">

@@ -90,6 +90,9 @@ class PengujianBlackBoxLengkapTest extends TestCase
         // 1. Warga mengajukan permohonan surat baru beserta unggahan berkas
         $this->actingAs($warga)->post(route('warga.permohonan.store'), [
             'jenis_layanan_id'       => $layanan->id,
+            'nama_usaha'             => 'Warung Sembako Berkah Jaya',
+            'jenis_usaha'            => 'Perdagangan Sembako',
+            'alamat_usaha'           => 'Jl. Poris Jaya Raya No. 12, RT 004/RW 005',
             'catatan_pemohon'        => 'Keperluan pengajuan modal usaha mikro di bank.',
             'pernyataan'             => '1',
             "syarat_{$syaratKtp->id}" => UploadedFile::fake()->createWithContent('ktp.pdf', self::PDF),
@@ -114,15 +117,12 @@ class PengujianBlackBoxLengkapTest extends TestCase
         ])->assertSessionHas('success');
         $this->assertSame('Disetujui RT & RW', $permohonan->fresh()->rekomendasi_rt_rw);
 
-        // 4. Petugas memvalidasi dokumen menjadi Valid lalu meneruskan ke Lurah
+        // 4. Petugas memvalidasi dokumen menjadi Valid lalu meneruskan langsung ke Lurah (1 langkah)
         $dok = DokumenPermohonan::where('permohonan_layanan_id', $permohonan->id)->firstOrFail();
         $this->actingAs($petugas)->post(route('petugas.permohonan.dokumen.validasi', $dok), [
             'status_validasi' => 'Valid',
-        ])->assertSessionHas('success');
-
-        $this->actingAs($petugas)->put(route('petugas.permohonan.status.update', $permohonan->nomor_tiket), [
-            'status' => 'Diverifikasi',
-        ])->assertSessionHas('success');
+        ])->assertRedirect();
+        $this->assertSame('Valid', $dok->fresh()->status_validasi);
 
         $this->actingAs($petugas)->put(route('petugas.permohonan.status.update', $permohonan->nomor_tiket), [
             'status' => 'Menunggu Persetujuan Lurah',

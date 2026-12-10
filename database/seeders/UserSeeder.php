@@ -59,7 +59,7 @@ class UserSeeder extends Seeder
                 'is_aktif' => true,
             ],
             [
-                'name' => 'H. Saiful Anwar, S.Sos, M.Si',
+                'name' => 'Indra Janusubekti, S.STP, M.Si',
                 'email' => 'lurah@porisjaya.go.id',
                 'password' => Hash::make('password123'),
                 'role_id' => 4,
@@ -109,7 +109,10 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $userData) {
-            User::updateOrCreate(['email' => $userData['email']], $userData);
+            $user = User::updateOrCreate(['email' => $userData['email']], $userData);
+            if (!$user->email_verified_at) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
         }
     }
 }

@@ -63,7 +63,12 @@ Seeder membuat akun berikut dengan kata sandi `password123`. **Jangan dipakai di
 | Lurah | `lurah@porisjaya.go.id` |
 | Ketua RW 005 | `rtrw@porisjaya.go.id` |
 | Ketua RT 004 / RW 005 | `rt@porisjaya.go.id` |
+| Ketua RT 002 / RW 005 | `rt002@porisjaya.go.id` |
+| Ketua RW 004 | `rw004@porisjaya.go.id` |
+| Ketua RT 001 / RW 004 | `rt001rw004@porisjaya.go.id` |
 | Warga | `warga@porisjaya.go.id`, `warga2@porisjaya.go.id` |
+
+Pada database yang sudah berisi data, akun pengurus tambahan bisa dimasukkan tanpa mengubah data lama dengan `php artisan db:seed --class=AkunPengurusUjiSeeder`.
 
 Di lingkungan `production`, seeder pengguna dilewati. Buat admin pertama dengan:
 

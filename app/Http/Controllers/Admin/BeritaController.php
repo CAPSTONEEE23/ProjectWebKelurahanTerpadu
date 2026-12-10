@@ -86,9 +86,19 @@ class BeritaController extends Controller
             $validated['gambar'] = $path;
         }
 
-        BeritaKelurahan::create($validated);
+        $beritaBaru = BeritaKelurahan::create($validated);
 
-        return redirect()->route('admin.berita.index')->with('success', 'Berita/Pengumuman baru berhasil diterbitkan.');
+        \App\Models\AuditLog::catat(
+            "Tambah Berita '{$beritaBaru->judul}'",
+            'Publikasi Berita',
+            "Kategori: {$beritaBaru->kategori} (" . ($beritaBaru->is_publikasi ? 'Diterbitkan' : 'Draf') . ').'
+        );
+
+        $pesan = $beritaBaru->is_publikasi
+            ? 'Berita/Pengumuman baru berhasil diterbitkan.'
+            : 'Berita/Pengumuman baru berhasil disimpan sebagai draf.';
+
+        return redirect()->route('admin.berita.index')->with('success', $pesan);
     }
 
     /**
@@ -131,6 +141,12 @@ class BeritaController extends Controller
 
         $berita->update($validated);
 
+        \App\Models\AuditLog::catat(
+            "Ubah Berita '{$berita->judul}'",
+            'Publikasi Berita',
+            "Kategori: {$berita->kategori} (" . ($berita->is_publikasi ? 'Diterbitkan' : 'Draf') . ').'
+        );
+
         return redirect()->route('admin.berita.index')->with('success', 'Berita/Pengumuman berhasil diperbarui.');
     }
 
@@ -143,7 +159,14 @@ class BeritaController extends Controller
             Storage::disk('public')->delete($berita->gambar);
         }
 
+        $judulBerita = $berita->judul;
         $berita->delete();
+
+        \App\Models\AuditLog::catat(
+            "Hapus Berita '{$judulBerita}'",
+            'Publikasi Berita',
+            "Menghapus artikel/pengumuman '{$judulBerita}'."
+        );
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita/Pengumuman berhasil dihapus.');
     }

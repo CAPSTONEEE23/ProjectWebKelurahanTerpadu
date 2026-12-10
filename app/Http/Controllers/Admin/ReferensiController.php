@@ -45,15 +45,25 @@ class ReferensiController extends Controller
      | ========================================================================= */
     public function storeKategoriPengaduan(Request $request)
     {
-        $validated = $request->validate([
-            'kode_kategori'    => ['required', 'string', 'max:30', 'unique:m_kategori_pengaduan,kode_kategori'],
-            'nama_kategori'    => ['required', 'string', 'max:100'],
-            'deskripsi'        => ['nullable', 'string', 'max:255'],
-            'estimasi_tl_hari' => ['required', 'integer', 'min:1', 'max:30'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
+        $validated = $request->validate([
+            'kode_kategori'    => ['required', 'string', 'max:30', 'unique:m_kategori_pengaduan,kode_kategori'],
+            'nama_kategori'    => ['required', 'string', 'max:100', 'unique:m_kategori_pengaduan,nama_kategori'],
+            'slug'             => ['required', 'string', 'max:120', 'unique:m_kategori_pengaduan,slug'],
+            'deskripsi'        => ['nullable', 'string', 'max:255'],
+            'estimasi_tl_hari' => ['required', 'integer', 'min:1', 'max:30'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori pengaduan ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori pengaduan ini sudah ada.',
+            'slug.unique'          => 'Nama kategori pengaduan terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $item = KategoriPengaduan::create($validated);
@@ -66,15 +76,25 @@ class ReferensiController extends Controller
 
     public function updateKategoriPengaduan(Request $request, KategoriPengaduan $kategori)
     {
-        $validated = $request->validate([
-            'kode_kategori'    => ['required', 'string', 'max:30', 'unique:m_kategori_pengaduan,kode_kategori,' . $kategori->id],
-            'nama_kategori'    => ['required', 'string', 'max:100'],
-            'deskripsi'        => ['nullable', 'string', 'max:255'],
-            'estimasi_tl_hari' => ['required', 'integer', 'min:1', 'max:30'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
+        $validated = $request->validate([
+            'kode_kategori'    => ['required', 'string', 'max:30', 'unique:m_kategori_pengaduan,kode_kategori,' . $kategori->id],
+            'nama_kategori'    => ['required', 'string', 'max:100', 'unique:m_kategori_pengaduan,nama_kategori,' . $kategori->id],
+            'slug'             => ['required', 'string', 'max:120', 'unique:m_kategori_pengaduan,slug,' . $kategori->id],
+            'deskripsi'        => ['nullable', 'string', 'max:255'],
+            'estimasi_tl_hari' => ['required', 'integer', 'min:1', 'max:30'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori pengaduan ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori pengaduan ini sudah ada.',
+            'slug.unique'          => 'Nama kategori pengaduan terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $kategori->update($validated);
@@ -106,14 +126,24 @@ class ReferensiController extends Controller
      | ========================================================================= */
     public function storeKategoriInventaris(Request $request)
     {
-        $validated = $request->validate([
-            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_inventaris,kode_kategori'],
-            'nama_kategori' => ['required', 'string', 'max:100'],
-            'deskripsi'     => ['nullable', 'string', 'max:255'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
+        $validated = $request->validate([
+            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_inventaris,kode_kategori'],
+            'nama_kategori' => ['required', 'string', 'max:100', 'unique:m_kategori_inventaris,nama_kategori'],
+            'slug'          => ['required', 'string', 'max:120', 'unique:m_kategori_inventaris,slug'],
+            'deskripsi'     => ['nullable', 'string', 'max:255'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori inventaris ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori inventaris ini sudah ada.',
+            'slug.unique'          => 'Nama kategori inventaris terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $item = KategoriInventaris::create($validated);
@@ -126,14 +156,24 @@ class ReferensiController extends Controller
 
     public function updateKategoriInventaris(Request $request, KategoriInventaris $kategori)
     {
-        $validated = $request->validate([
-            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_inventaris,kode_kategori,' . $kategori->id],
-            'nama_kategori' => ['required', 'string', 'max:100'],
-            'deskripsi'     => ['nullable', 'string', 'max:255'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
+        $validated = $request->validate([
+            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_inventaris,kode_kategori,' . $kategori->id],
+            'nama_kategori' => ['required', 'string', 'max:100', 'unique:m_kategori_inventaris,nama_kategori,' . $kategori->id],
+            'slug'          => ['required', 'string', 'max:120', 'unique:m_kategori_inventaris,slug,' . $kategori->id],
+            'deskripsi'     => ['nullable', 'string', 'max:255'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori inventaris ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori inventaris ini sudah ada.',
+            'slug.unique'          => 'Nama kategori inventaris terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $kategori->update($validated);
@@ -165,15 +205,25 @@ class ReferensiController extends Controller
      | ========================================================================= */
     public function storeKategoriKegiatan(Request $request)
     {
-        $validated = $request->validate([
-            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_kegiatan,kode_kategori'],
-            'nama_kategori' => ['required', 'string', 'max:100'],
-            'warna_badge'   => ['nullable', 'string', 'max:30'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
-        $validated['warna_badge'] = $validated['warna_badge'] ?: 'teal';
+        $validated = $request->validate([
+            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_kegiatan,kode_kategori'],
+            'nama_kategori' => ['required', 'string', 'max:100', 'unique:m_kategori_kegiatan,nama_kategori'],
+            'slug'          => ['required', 'string', 'max:120', 'unique:m_kategori_kegiatan,slug'],
+            'warna_badge'   => ['nullable', 'string', 'max:30'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori kegiatan ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori kegiatan ini sudah ada.',
+            'slug.unique'          => 'Nama kategori kegiatan terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
+        $validated['warna_badge'] = $validated['warna_badge'] ?: 'emerald';
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $item = KategoriKegiatan::create($validated);
@@ -186,15 +236,25 @@ class ReferensiController extends Controller
 
     public function updateKategoriKegiatan(Request $request, KategoriKegiatan $kategori)
     {
-        $validated = $request->validate([
-            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_kegiatan,kode_kategori,' . $kategori->id],
-            'nama_kategori' => ['required', 'string', 'max:100'],
-            'warna_badge'   => ['nullable', 'string', 'max:30'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
-        $validated['warna_badge'] = $validated['warna_badge'] ?: 'teal';
+        $validated = $request->validate([
+            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_kegiatan,kode_kategori,' . $kategori->id],
+            'nama_kategori' => ['required', 'string', 'max:100', 'unique:m_kategori_kegiatan,nama_kategori,' . $kategori->id],
+            'slug'          => ['required', 'string', 'max:120', 'unique:m_kategori_kegiatan,slug,' . $kategori->id],
+            'warna_badge'   => ['nullable', 'string', 'max:30'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori kegiatan ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori kegiatan ini sudah ada.',
+            'slug.unique'          => 'Nama kategori kegiatan terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
+        $validated['warna_badge'] = $validated['warna_badge'] ?: 'emerald';
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $kategori->update($validated);
@@ -226,13 +286,23 @@ class ReferensiController extends Controller
      | ========================================================================= */
     public function storeKategoriBerita(Request $request)
     {
-        $validated = $request->validate([
-            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_berita,kode_kategori'],
-            'nama_kategori' => ['required', 'string', 'max:100'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
+        $validated = $request->validate([
+            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_berita,kode_kategori'],
+            'nama_kategori' => ['required', 'string', 'max:100', 'unique:m_kategori_berita,nama_kategori'],
+            'slug'          => ['required', 'string', 'max:120', 'unique:m_kategori_berita,slug'],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori berita ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori berita ini sudah ada.',
+            'slug.unique'          => 'Nama kategori berita terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $item = KategoriBerita::create($validated);
@@ -245,13 +315,23 @@ class ReferensiController extends Controller
 
     public function updateKategoriBerita(Request $request, KategoriBerita $kategori)
     {
-        $validated = $request->validate([
-            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_berita,kode_kategori,' . $kategori->id],
-            'nama_kategori' => ['required', 'string', 'max:100'],
+        $nama = trim((string) $request->input('nama_kategori'));
+        $request->merge([
+            'kode_kategori' => strtoupper(trim((string) $request->input('kode_kategori'))),
+            'nama_kategori' => $nama,
+            'slug'          => Str::slug($nama),
         ]);
 
-        $validated['kode_kategori'] = strtoupper(trim($validated['kode_kategori']));
-        $validated['slug'] = Str::slug($validated['nama_kategori']);
+        $validated = $request->validate([
+            'kode_kategori' => ['required', 'string', 'max:30', 'unique:m_kategori_berita,kode_kategori,' . $kategori->id],
+            'nama_kategori' => ['required', 'string', 'max:100', 'unique:m_kategori_berita,nama_kategori,' . $kategori->id],
+            'slug'          => ['required', 'string', 'max:120', 'unique:m_kategori_berita,slug,' . $kategori->id],
+        ], [
+            'kode_kategori.unique' => 'Kode kategori berita ini sudah digunakan.',
+            'nama_kategori.unique' => 'Nama kategori berita ini sudah ada.',
+            'slug.unique'          => 'Nama kategori berita terlalu mirip dengan kategori yang sudah ada.',
+        ]);
+
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $kategori->update($validated);
@@ -283,15 +363,22 @@ class ReferensiController extends Controller
      | ========================================================================= */
     public function storeJenisDokumen(Request $request)
     {
+        $request->merge([
+            'kode_dokumen' => strtoupper(trim((string) $request->input('kode_dokumen'))),
+            'nama_dokumen' => trim((string) $request->input('nama_dokumen')),
+        ]);
+
         $validated = $request->validate([
             'kode_dokumen'        => ['required', 'string', 'max:30', 'unique:m_jenis_dokumen,kode_dokumen'],
-            'nama_dokumen'        => ['required', 'string', 'max:150'],
+            'nama_dokumen'        => ['required', 'string', 'max:150', 'unique:m_jenis_dokumen,nama_dokumen'],
             'deskripsi'           => ['nullable', 'string', 'max:255'],
             'tipe_file_default'   => ['required', 'string', 'max:100'],
             'max_size_kb_default' => ['required', 'integer', 'min:256', 'max:10240'],
+        ], [
+            'kode_dokumen.unique' => 'Kode jenis dokumen ini sudah digunakan.',
+            'nama_dokumen.unique' => 'Nama jenis dokumen ini sudah ada.',
         ]);
 
-        $validated['kode_dokumen'] = strtoupper(trim($validated['kode_dokumen']));
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $item = JenisDokumen::create($validated);
@@ -304,15 +391,22 @@ class ReferensiController extends Controller
 
     public function updateJenisDokumen(Request $request, JenisDokumen $dokumen)
     {
+        $request->merge([
+            'kode_dokumen' => strtoupper(trim((string) $request->input('kode_dokumen'))),
+            'nama_dokumen' => trim((string) $request->input('nama_dokumen')),
+        ]);
+
         $validated = $request->validate([
             'kode_dokumen'        => ['required', 'string', 'max:30', 'unique:m_jenis_dokumen,kode_dokumen,' . $dokumen->id],
-            'nama_dokumen'        => ['required', 'string', 'max:150'],
+            'nama_dokumen'        => ['required', 'string', 'max:150', 'unique:m_jenis_dokumen,nama_dokumen,' . $dokumen->id],
             'deskripsi'           => ['nullable', 'string', 'max:255'],
             'tipe_file_default'   => ['required', 'string', 'max:100'],
             'max_size_kb_default' => ['required', 'integer', 'min:256', 'max:10240'],
+        ], [
+            'kode_dokumen.unique' => 'Kode jenis dokumen ini sudah digunakan.',
+            'nama_dokumen.unique' => 'Nama jenis dokumen ini sudah ada.',
         ]);
 
-        $validated['kode_dokumen'] = strtoupper(trim($validated['kode_dokumen']));
         $validated['is_aktif'] = $request->has('is_aktif');
 
         $dokumen->update($validated);
