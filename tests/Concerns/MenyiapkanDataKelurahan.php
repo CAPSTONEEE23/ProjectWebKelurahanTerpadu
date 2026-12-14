@@ -3,6 +3,7 @@
 namespace Tests\Concerns;
 
 use App\Models\JenisLayanan;
+use App\Models\Penduduk;
 use App\Models\PermohonanLayanan;
 use App\Models\Role;
 use App\Models\User;
@@ -38,7 +39,37 @@ trait MenyiapkanDataKelurahan
             $user->forceFill(['email_verified_at' => $terverifikasiPada])->save();
         }
 
+        // Akun warga sungguhan selalu tertaut ke data penduduk aktif (pendaftaran mewajibkannya).
+        if ($peran === 'warga') {
+            $this->tautkanPenduduk($user);
+        }
+
         return $user->fresh();
+    }
+
+    private static int $urutNikUji = 0;
+
+    /**
+     * Buat (atau pakai yang sudah ada) data penduduk aktif yang cocok dengan akun warga uji.
+     */
+    protected function tautkanPenduduk(User $user): Penduduk
+    {
+        if (empty($user->nik)) {
+            do {
+                $nik = '3671030101900' . str_pad((string) (++self::$urutNikUji % 1000), 3, '0', STR_PAD_LEFT);
+            } while (User::where('nik', $nik)->exists() || Penduduk::where('nik', $nik)->exists());
+            $user->forceFill(['nik' => $nik])->save();
+        }
+
+        return Penduduk::firstOrCreate(['nik' => $user->nik], [
+            'nama_lengkap'    => $user->name,
+            'jenis_kelamin'   => 'L',
+            'alamat'          => $user->alamat ?: 'Jl. Poris Indah No. 12',
+            'rt'              => $user->rt ?: '004',
+            'rw'              => $user->rw ?: '005',
+            'status_domisili' => 'Tetap',
+            'is_aktif'        => true,
+        ]);
     }
 
     protected function buatWarga(string $rw = '005', string $rt = '004', array $atribut = []): User

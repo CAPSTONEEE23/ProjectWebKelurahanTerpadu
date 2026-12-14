@@ -136,7 +136,7 @@
                             Alamat Lokasi Usaha <span class="text-rose-600">*</span>
                         </label>
                         <input type="text" id="alamat_usaha" name="alamat_usaha" value="{{ old('alamat_usaha', $user->alamat) }}" required
-                               placeholder="Contoh: Jl. Poris Jaya Raya No. 12, RT 004/RW 005, Kel. Poris Jaya"
+                               placeholder="Contoh: Jl. KH. Maulana Hasanudin No. 12, RT 004/RW 005, Kel. Poris Jaya"
                                class="w-full px-3.5 py-2.5 bg-white border @error('alamat_usaha') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
                         @error('alamat_usaha')
                             <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>
@@ -154,8 +154,13 @@
                 <label for="catatan_pemohon" class="block text-xs font-bold text-slate-800">
                     Tujuan / Keperluan Pembuatan Surat <span class="text-rose-600">*</span>
                 </label>
+                @php
+                    $contohKeperluan = strtoupper((string) $layanan->kode_layanan) === 'SKBMR'
+                        ? 'Contoh: Persyaratan pengajuan KPR rumah bersubsidi (FLPP) di Bank BTN Cabang Tangerang.'
+                        : 'Contoh: Persyaratan administrasi melamar pekerjaan di PT ..., pengajuan beasiswa pendidikan anak, atau pengurusan usaha mikro.';
+                @endphp
                 <textarea id="catatan_pemohon" name="catatan_pemohon" rows="3" required
-                          placeholder="Contoh: Persyaratan administrasi melamar pekerjaan di PT ..., pengajuan beasiswa pendidikan anak, atau pengurusan usaha mikro."
+                          placeholder="{{ $contohKeperluan }}"
                           class="w-full px-3.5 py-2.5 bg-white border @error('catatan_pemohon') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">{{ old('catatan_pemohon') }}</textarea>
                 @error('catatan_pemohon')
                     <p class="text-rose-600 text-[11px] font-semibold">{{ $message }}</p>

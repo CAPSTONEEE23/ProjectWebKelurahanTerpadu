@@ -256,7 +256,7 @@
                     <input type="text" id="p-nik" name="nik" required maxlength="16" minlength="16" inputmode="numeric"
                            placeholder="Contoh: 3671031508980001"
                            class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-slate-800 focus:outline-none focus:border-[#0d5c9f]">
-                    <p class="text-[10px] text-slate-500 mt-1">Kode Kec. Batuceper: <strong>367103</strong> (warga pendatang boleh NIK daerah asal).</p>
+                    <p id="p-nik-info" class="text-[10px] text-slate-500 mt-1">Kode Kec. Batuceper: 367103 (warga pendatang boleh NIK daerah asal).</p>
                 </div>
                 <div>
                     <label for="p-nokk" class="block font-bold text-slate-700 mb-1">Nomor KK (Opsional)</label>
@@ -416,6 +416,18 @@
         });
     }
 
+    // NIK penduduk yang sudah punya akun portal tidak bisa diganti (menjadi penghubung ke akun warga).
+    function aturKunciNik(terkunci) {
+        const nik = document.getElementById('p-nik');
+        const info = document.getElementById('p-nik-info');
+        nik.readOnly = terkunci;
+        nik.classList.toggle('bg-slate-100', terkunci);
+        nik.classList.toggle('cursor-not-allowed', terkunci);
+        info.textContent = terkunci
+            ? 'NIK sudah tertaut dengan akun portal warga sehingga tidak dapat diubah. Perubahan nama dan RT/RW akan ikut memperbarui akun warga.'
+            : 'Kode Kec. Batuceper: 367103 (warga pendatang boleh NIK daerah asal).';
+    }
+
     function openModalTambahPenduduk() {
         const modal = document.getElementById('modal-penduduk');
         const form = document.getElementById('form-penduduk');
@@ -425,6 +437,7 @@
         methodInput.value = 'POST';
         methodInput.disabled = true;
         form.reset();
+        aturKunciNik(false);
         document.getElementById('p-aktif').checked = true;
         renderModalRtOptions('', '');
         modal.classList.remove('hidden');
@@ -441,6 +454,7 @@
         methodInput.disabled = false;
 
         document.getElementById('p-nik').value = data.nik || '';
+        aturKunciNik(!!data.akun);
         document.getElementById('p-nokk').value = data.no_kk || '';
         document.getElementById('p-nama').value = data.nama_lengkap || '';
         document.getElementById('p-jk').value = data.jenis_kelamin || 'L';

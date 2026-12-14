@@ -30,7 +30,7 @@
                            required
                            class="w-full px-4 py-3 bg-white border border-slate-200 text-slate-900 placeholder-slate-400 rounded-xl text-sm font-mono focus:border-[#0d5c9f] focus:ring-2 focus:ring-[#0d5c9f]/15 focus:outline-hidden transition">
                     <p class="text-xs text-slate-500">
-                        Nomor tiket tercantum pada tanda terima pengajuan (<code class="font-mono text-slate-700">PJ-SRV</code>, <code class="font-mono text-slate-700">PJ-ADU</code>, atau <code class="font-mono text-slate-700">PJ-PNJ</code>).
+                        Nomor tiket tercantum pada tanda terima pengajuan: <code class="font-mono text-slate-700">PJ-SRV-…</code> untuk surat, <code class="font-mono text-slate-700">PJ-ADU-…</code> untuk pengaduan, atau <code class="font-mono text-slate-700">PINJAM-…</code> untuk peminjaman fasilitas.
                     </p>
                 </div>
 

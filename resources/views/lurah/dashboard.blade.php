@@ -236,6 +236,7 @@
                         <span>Selesai: <strong class="text-emerald-700">{{ $ringkasanKinerja['selesai'] }}</strong></span>
                         <span>Berjalan: <strong class="text-amber-600">{{ $ringkasanKinerja['berjalan'] }}</strong></span>
                         <span>Ditolak: <strong class="text-rose-600">{{ $ringkasanKinerja['ditolak'] }}</strong></span>
+                        <span>Dibatalkan: <strong class="text-slate-700">{{ $ringkasanKinerja['dibatalkan'] }}</strong></span>
                     </div>
                 </div>
             </div>

@@ -97,6 +97,7 @@ class JenisLayananSeeder extends Seeder
                     ['nama_syarat' => 'Surat Pernyataan Belum Menikah Bermaterai', 'keterangan' => 'Surat pernyataan bermaterai Rp 10.000 diketahui saksi keluarga', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
                 ],
             ],
+            self::layananSkbmr(),
         ];
 
         // Hapus syarat 'Surat Pengantar RT/RW' dan syarat duplikat lama yang belum dipakai dokumen warga
@@ -140,5 +141,54 @@ class JenisLayananSeeder extends Seeder
 
         // Nonaktifkan layanan KEMATIAN agar tidak tampil di katalog warga/publik
         JenisLayanan::where('kode_layanan', 'KEMATIAN')->update(['is_aktif' => false]);
+    }
+
+    /**
+     * Surat Keterangan Belum Memiliki Rumah (SKBMR) — pengganti layanan Kematian yang dinonaktifkan.
+     * Umumnya diminta bank sebagai syarat KPR rumah bersubsidi (FLPP). Pengisiannya sederhana:
+     * identitas diambil dari data kependudukan pemohon, warga cukup mengisi keperluan dan mengunggah syarat.
+     * Dipakai juga oleh migrasi 2026_12_13_000001 agar database yang sudah berjalan ikut mendapat layanan ini.
+     */
+    public static function layananSkbmr(): array
+    {
+        return [
+            'kode_layanan' => 'SKBMR',
+            'nama_layanan' => 'Surat Keterangan Belum Memiliki Rumah',
+            'slug' => 'surat-keterangan-belum-memiliki-rumah',
+            'deskripsi' => 'Surat keterangan bahwa pemohon belum memiliki rumah tinggal sendiri, umumnya untuk persyaratan KPR rumah bersubsidi (FLPP) di bank penyalur.',
+            'estimasi_hari' => 1,
+            'biaya' => 0,
+            'perlu_persetujuan_lurah' => true,
+            'perlu_pengantar_rt_rw' => true,
+            'icon' => 'home-modern',
+            'syarat' => [
+                ['nama_syarat' => 'KTP Pemohon', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 1],
+                ['nama_syarat' => 'Kartu Keluarga (KK)', 'keterangan' => 'Format JPG/PNG/PDF, maks 2MB', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 2],
+                ['nama_syarat' => 'Surat Pernyataan Belum Memiliki Rumah Bermaterai', 'keterangan' => 'Surat pernyataan bermaterai Rp 10.000 ditandatangani pemohon (formulir dari bank penyalur KPR dapat digunakan)', 'is_wajib' => true, 'tipe_file' => 'pdf,jpg,jpeg,png', 'urutan' => 3],
+            ],
+        ];
+    }
+
+    /**
+     * Tambahkan satu layanan beserta syaratnya hanya bila kodenya belum ada
+     * (tidak menimpa perubahan yang sudah dibuat admin).
+     */
+    public static function tambahJikaBelumAda(array $item): JenisLayanan
+    {
+        $syaratList = $item['syarat'];
+        unset($item['syarat']);
+
+        $layanan = JenisLayanan::firstOrCreate(
+            ['kode_layanan' => $item['kode_layanan']],
+            $item + ['is_aktif' => true]
+        );
+
+        if ($layanan->wasRecentlyCreated) {
+            foreach ($syaratList as $syaratData) {
+                SyaratLayanan::create($syaratData + ['jenis_layanan_id' => $layanan->id]);
+            }
+        }
+
+        return $layanan;
     }
 }

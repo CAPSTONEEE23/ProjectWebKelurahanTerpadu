@@ -93,7 +93,8 @@
                         <option value="Disetujui" @selected($status === 'Disetujui')>Disetujui</option>
                         <option value="Sedang Dipinjam" @selected($status === 'Sedang Dipinjam')>Sedang Digunakan</option>
                         <option value="Dikembalikan" @selected($status === 'Dikembalikan')>Selesai</option>
-                        <option value="Ditolak" @selected($status === 'Ditolak')>Ditolak / Dibatalkan</option>
+                        <option value="Ditolak" @selected($status === 'Ditolak')>Ditolak</option>
+                        <option value="Dibatalkan" @selected($status === 'Dibatalkan')>Dibatalkan</option>
                     </select>
                     <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>

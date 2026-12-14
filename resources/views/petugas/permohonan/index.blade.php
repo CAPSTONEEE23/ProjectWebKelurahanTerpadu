@@ -76,6 +76,7 @@
                         <option value="Diproses" @selected($status === 'Diproses')>Diproses</option>
                         <option value="Selesai" @selected($status === 'Selesai')>Selesai</option>
                         <option value="Ditolak" @selected($status === 'Ditolak')>Ditolak</option>
+                        <option value="Dibatalkan" @selected($status === 'Dibatalkan')>Dibatalkan Pemohon</option>
                         <option value="semua" @selected($status === 'semua')>Semua Status</option>
                     </select>
                     <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

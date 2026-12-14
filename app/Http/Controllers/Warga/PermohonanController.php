@@ -82,6 +82,7 @@ class PermohonanController extends Controller
             'Selesai'   => (int) ($perStatus['Selesai'] ?? 0),
             'Perbaikan' => (int) ($perStatus['Perlu Perbaikan'] ?? 0),
             'Ditolak'   => (int) ($perStatus['Ditolak'] ?? 0),
+            'Dibatalkan' => (int) ($perStatus['Dibatalkan'] ?? 0),
         ];
 
         return view('warga.permohonan.index', compact('permohonanList', 'statusFilter', 'search', 'counts', 'sort', 'dir'));
@@ -473,7 +474,7 @@ class PermohonanController extends Controller
             }
 
             $terkini->update([
-                'status'          => 'Ditolak',
+                'status'          => 'Dibatalkan',
                 'catatan_petugas' => 'Dibatalkan oleh pemohon secara mandiri.',
             ]);
 

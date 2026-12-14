@@ -196,7 +196,8 @@ class HomeController extends Controller
      */
     public function tracking(Request $request)
     {
-        $query = trim($request->get('nomor_tiket', $request->get('keyword', '')));
+        // Nomor tiket selalu huruf besar; ketikan "pj-srv-..." tetap ditemukan.
+        $query = mb_strtoupper(trim((string) $request->get('nomor_tiket', $request->get('keyword', ''))));
         $hasilPermohonan = null;
         $hasilPengaduan = null;
         $hasilPeminjaman = null;

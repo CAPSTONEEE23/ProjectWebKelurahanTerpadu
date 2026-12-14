@@ -109,15 +109,19 @@ class DashboardController extends Controller
         // Rasio Penyelesaian Kinerja Kelurahan
         $totalSemua = $totalPermohonan + $totalPengaduan + $totalPeminjaman;
         $totalSelesai = $suratSelesai + $pengaduanSelesai + $peminjamanSelesai;
-        // Yang ditolak (termasuk peminjaman yang dibatalkan pemohon) sudah final, jadi bukan "berjalan".
+        // Ditolak dan dibatalkan pemohon sama-sama final (bukan "berjalan"), tetapi dihitung terpisah:
+        // pembatalan adalah keputusan warga sendiri, bukan penolakan oleh kelurahan.
         $totalDitolak = PermohonanLayanan::where('status', 'Ditolak')->count()
             + PengaduanMasyarakat::where('status', 'Ditolak')->count()
             + PeminjamanInventaris::where('status', 'Ditolak')->count();
+        $totalDibatalkan = PermohonanLayanan::where('status', 'Dibatalkan')->count()
+            + PeminjamanInventaris::where('status', 'Dibatalkan')->count();
         $ringkasanKinerja = [
             'total'          => $totalSemua,
             'selesai'        => $totalSelesai,
             'ditolak'        => $totalDitolak,
-            'berjalan'       => max(0, $totalSemua - $totalSelesai - $totalDitolak),
+            'dibatalkan'     => $totalDibatalkan,
+            'berjalan'       => max(0, $totalSemua - $totalSelesai - $totalDitolak - $totalDibatalkan),
             'persen_selesai' => $totalSemua > 0 ? (int) round(($totalSelesai / $totalSemua) * 100) : 0,
         ];
 

@@ -612,25 +612,9 @@
                 });
                 const payload = await res.json();
 
-                if (res.ok && payload.valid && payload.data) {
-                    const d = payload.data;
+                if (res.ok && payload.valid) {
                     nikVerifyBox.className = 'mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed';
-                    nikVerifyBox.innerHTML =
-                        '<strong class="font-bold text-emerald-800">NIK Terverifikasi:</strong> ' +
-                        'Tercatat atas nama <strong class="font-semibold">' + d.nama_tersamar + '</strong> ' +
-                        '(RT ' + d.rt + ' / RW ' + d.rw + ', Domisili ' + d.status_domisili + '). ' +
-                        'Wilayah RW &amp; RT telah disesuaikan otomatis.';
-
-                    if (rwField) {
-                        rwField.value = d.rw;
-                        if (typeof renderRtOptions === 'function') {
-                            renderRtOptions(d.rw, d.rt);
-                        } else if (rtField) {
-                            rtField.value = d.rt;
-                        }
-                        setFieldError('rw', '');
-                        setFieldError('rt', '');
-                    }
+                    nikVerifyBox.textContent = payload.message;
                 } else {
                     const msg = payload.message || 'NIK tidak terdaftar dalam data kependudukan Kelurahan Poris Jaya.';
                     setFieldError('nik', msg);

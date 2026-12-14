@@ -287,7 +287,7 @@
             <div class="pb-3.5 border-b border-slate-200/80">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#0d5c9f]">Informasi Akun</p>
                 <h2 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Data Identitas &amp; Domisili</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Pastikan nomor kontak dan wilayah RT/RW sesuai dengan domisili saat ini.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Pastikan email, nomor kontak, dan alamat sesuai dengan kondisi saat ini.</p>
             </div>
 
             <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
@@ -305,16 +305,24 @@
                     </div>
                 @endif
 
-                <div class="space-y-1.5">
-                    <label for="name" class="block text-xs font-bold text-slate-800">
-                        Nama Lengkap <span class="text-rose-600">*</span>
-                    </label>
-                    <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required
-                           class="w-full px-3.5 py-2.5 bg-white border @error('name') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
-                    @error('name')
-                        <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
-                    @enderror
-                </div>
+                @if($user->isWarga())
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-800">Nama Lengkap</label>
+                        <input type="text" value="{{ $user->name }}" disabled
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed focus:outline-none">
+                    </div>
+                @else
+                    <div class="space-y-1.5">
+                        <label for="name" class="block text-xs font-bold text-slate-800">
+                            Nama Lengkap <span class="text-rose-600">*</span>
+                        </label>
+                        <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required
+                               class="w-full px-3.5 py-2.5 bg-white border @error('name') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
+                        @error('name')
+                            <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
 
                 <div class="space-y-1.5">
                     <label for="email" class="block text-xs font-bold text-slate-800">
@@ -350,31 +358,26 @@
                     @enderror
                 </div>
 
+                {{-- RT/RW hanya ditampilkan; diubah oleh petugas/admin karena menentukan Ketua RT/RW yang berwenang. --}}
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1.5">
-                        <label for="rt" class="block text-xs font-bold text-slate-800">
-                            RT @if($user->isWarga())<span class="text-rose-600">*</span>@endif
-                        </label>
-                        <input type="text" id="rt" name="rt" value="{{ old('rt', $user->rt) }}" placeholder="001" {{ $user->isWarga() ? 'required' : 'readonly tabindex=-1' }}
-                               class="w-full px-3.5 py-2.5 bg-white border @error('rt') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
-                        @error('rt')
-                            <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
-                        @enderror
+                        <label class="block text-xs font-bold text-slate-800">RT</label>
+                        <input type="text" value="{{ $user->rt ?? '-' }}" disabled
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed focus:outline-none">
                     </div>
                     <div class="space-y-1.5">
-                        <label for="rw" class="block text-xs font-bold text-slate-800">
-                            RW @if($user->isWarga())<span class="text-rose-600">*</span>@endif
-                        </label>
-                        <input type="text" id="rw" name="rw" value="{{ old('rw', $user->rw) }}" placeholder="001" {{ $user->isWarga() ? 'required' : 'readonly tabindex=-1' }}
-                               class="w-full px-3.5 py-2.5 bg-white border @error('rw') border-rose-500 @else border-slate-300 @enderror rounded-lg text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d5c9f]/15 focus:border-[#0d5c9f] transition">
-                        @error('rw')
-                            <p class="text-[11px] text-rose-600 font-semibold">{{ $message }}</p>
-                        @enderror
+                        <label class="block text-xs font-bold text-slate-800">RW</label>
+                        <input type="text" value="{{ $user->rw ?? '-' }}" disabled
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm font-semibold text-slate-800 disabled:opacity-100 cursor-not-allowed focus:outline-none">
                     </div>
                 </div>
-                @unless($user->isWarga())
-                    <p class="text-[11px] text-slate-500 -mt-1">RT dan RW pada akun ini diatur oleh admin kelurahan karena menentukan cakupan wewenang Anda.</p>
-                @endunless
+                <p class="text-[11px] text-slate-500 -mt-1">
+                    @if($user->isWarga())
+                        Nama dan RT/RW mengikuti data kependudukan Kelurahan Poris Jaya. Untuk perubahan nama atau pindah domisili, silakan hubungi loket kelurahan dengan membawa KTP-el dan Kartu Keluarga.
+                    @else
+                        RT dan RW pada akun ini diatur oleh admin kelurahan karena menentukan cakupan wewenang Anda.
+                    @endif
+                </p>
 
                 <div class="pt-2">
                     <button type="submit"

@@ -1,9 +1,9 @@
 @php
     $pengaturan = $pengaturan ?? \App\Models\PengaturanKelurahan::getAktif();
     $namaKelurahan = $pengaturan->nama_kelurahan ?? 'Kelurahan Poris Jaya';
-    $alamatKantor = $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang, Banten 15122';
-    $noTelepon = $pengaturan->no_telepon ?? '(021) 5579-2810';
-    $jamPelayanan = $pengaturan->jam_pelayanan ?? 'Senin – Jumat: 08.00 – 15.30 WIB';
+    $alamatKantor = $pengaturan->alamat_kantor ?: \App\Models\PengaturanKelurahan::ALAMAT_KANTOR;
+    $noTelepon = trim((string) $pengaturan->no_telepon);
+    $jamPelayanan = $pengaturan->jam_pelayanan ?: \App\Models\PengaturanKelurahan::JAM_PELAYANAN;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -140,7 +140,7 @@
                             </p>
                             <p style="margin:4px 0 0 0; font-size:11px; color:#64748b; line-height:1.5;">
                                 {{ $alamatKantor }}<br>
-                                Telp: {{ $noTelepon }} &middot; Jam Pelayanan: {{ $jamPelayanan }}
+                                @if($noTelepon !== '')Telp: {{ $noTelepon }} &middot; @endif Jam Pelayanan: {{ $jamPelayanan }}
                             </p>
                             <p style="margin:8px 0 0 0; font-size:10.5px; color:#94a3b8;">
                                 Email ini dikirim otomatis oleh sistem. Mohon tidak membalas langsung ke alamat ini.

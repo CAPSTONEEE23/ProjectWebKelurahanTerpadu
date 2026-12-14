@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
                 'role_id' => 1,
                 'nik' => '3671010101900001',
                 'no_hp' => '081234567890',
-                'alamat' => 'Kantor Kelurahan Poris Jaya, Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang',
+                'alamat' => 'Kantor Kelurahan Poris Jaya, ' . \App\Models\PengaturanKelurahan::ALAMAT_KANTOR,
                 'rt' => '001',
                 'rw' => '001',
                 'is_aktif' => true,

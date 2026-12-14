@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * Pengurus tidak boleh memperluas cakupan datanya sendiri lewat ubah profil,
- * dan warga hanya boleh memilih RT/RW yang terdaftar.
+ * dan warga tidak bisa memindahkan RT/RW-nya sendiri.
  */
 class ProfilWilayahTest extends TestCase
 {
@@ -59,36 +59,22 @@ class ProfilWilayahTest extends TestCase
         $this->assertSame('081234567890', $rt->fresh()->no_hp);
     }
 
-    public function test_warga_boleh_memilih_rt_rw_yang_terdaftar_dan_tersimpan_seragam(): void
+    /**
+     * RT/RW warga mengikuti data kependudukan; pindah domisili diurus lewat loket (menu Data Penduduk),
+     * sehingga kiriman RT/RW apa pun dari formulir profil diabaikan.
+     */
+    public function test_warga_tidak_bisa_memindahkan_rt_rw_lewat_profil(): void
     {
         $this->buatWilayah('005', ['004', '003']);
         $warga = $this->buatWarga('005', '004');
 
-        $this->actingAs($warga)->put(route('profile.update'), $this->dataProfil($warga, ['rw' => '5', 'rt' => '3']))
-            ->assertSessionHasNoErrors();
+        foreach ([['rw' => '5', 'rt' => '3'], ['rw' => '099', 'rt' => '001'], ['rw' => '005', 'rt' => '099']] as $wilayah) {
+            $this->actingAs($warga)->put(route('profile.update'), $this->dataProfil($warga, $wilayah))
+                ->assertSessionHasNoErrors();
 
-        $warga->refresh();
-        $this->assertSame('005', $warga->rw);
-        $this->assertSame('003', $warga->rt);
-    }
-
-    public function test_warga_tidak_boleh_memilih_rw_yang_tidak_terdaftar(): void
-    {
-        $this->buatWilayah('005');
-        $warga = $this->buatWarga('005', '004');
-
-        $this->actingAs($warga)->put(route('profile.update'), $this->dataProfil($warga, ['rw' => '099', 'rt' => '001']))
-            ->assertSessionHasErrors('rw');
-
-        $this->assertSame('005', $warga->fresh()->rw);
-    }
-
-    public function test_warga_tidak_boleh_memilih_rt_yang_tidak_ada_di_rw_tersebut(): void
-    {
-        $this->buatWilayah('005', ['004']);
-        $warga = $this->buatWarga('005', '004');
-
-        $this->actingAs($warga)->put(route('profile.update'), $this->dataProfil($warga, ['rw' => '005', 'rt' => '099']))
-            ->assertSessionHasErrors('rt');
+            $warga->refresh();
+            $this->assertSame('005', $warga->rw);
+            $this->assertSame('004', $warga->rt);
+        }
     }
 }

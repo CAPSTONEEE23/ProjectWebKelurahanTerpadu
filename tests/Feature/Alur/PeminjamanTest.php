@@ -162,7 +162,7 @@ class PeminjamanTest extends TestCase
         $this->actingAs($warga)->put(route('warga.peminjaman.batal', $diajukan->nomor_peminjaman))->assertSessionHas('success');
         $this->actingAs($warga)->put(route('warga.peminjaman.batal', $disetujui->nomor_peminjaman))->assertSessionHas('success');
 
-        $this->assertSame('Ditolak', $disetujui->fresh()->status);
+        $this->assertSame('Dibatalkan', $disetujui->fresh()->status);
         $this->assertSame(5, $b->fresh()->jumlah_tersedia);
         $this->assertSame(2, AuditLog::where('modul', 'Fasilitas')->where('aktivitas', 'like', 'Pembatalan%')->count());
     }

@@ -57,7 +57,8 @@
         $rwClean = trim((string) ($pemohon->rw ?? ''));
         $rtPad = $rtClean !== '' ? str_pad($rtClean, 3, '0', STR_PAD_LEFT) : '-';
         $rwPad = $rwClean !== '' ? str_pad($rwClean, 3, '0', STR_PAD_LEFT) : '-';
-        $keperluanText = trim((string) ($permohonan->catatan_pemohon ?? '')) ?: 'Keperluan administrasi kependudukan';
+        // Titik di akhir isian warga dibuang karena redaksi surat sudah menutup kalimat dengan titik.
+        $keperluanText = rtrim(trim((string) ($permohonan->catatan_pemohon ?? '')), " .") ?: 'Keperluan administrasi kependudukan';
         $namaKelurahan = $pengaturan->nama_kelurahan ?? 'Kelurahan Poris Jaya';
         $namaKecamatan = $pengaturan->kecamatan ?? 'Kecamatan Batuceper';
         $namaKota = $pengaturan->kota ?? 'Kota Tangerang';
@@ -70,6 +71,7 @@
             'SKTM'        => 'SURAT KETERANGAN TIDAK MAMPU',
             'KEMATIAN'    => 'SURAT KETERANGAN KEMATIAN',
             'BELUM_NIKAH' => 'SURAT KETERANGAN BELUM MENIKAH',
+            'SKBMR'       => 'SURAT KETERANGAN BELUM MEMILIKI RUMAH',
             default       => strtoupper($layanan->nama_layanan ?? 'SURAT KETERANGAN'),
         };
     @endphp
@@ -116,11 +118,17 @@
                         <p class="text-[13pt] font-bold uppercase tracking-wide">{{ strtoupper($namaKecamatan) }}</p>
                         <h1 class="text-[16pt] font-bold uppercase tracking-wider mt-0.5">{{ strtoupper($namaKelurahan) }}</h1>
                         <p class="text-[9.5pt] mt-1">
-                            {{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang, Banten 15122' }}
+                            {{ $pengaturan->alamat_kantor ?: \App\Models\PengaturanKelurahan::ALAMAT_KANTOR }}
                         </p>
-                        <p class="text-[9pt]">
-                            Telepon: {{ $pengaturan->no_telepon ?? '(021) 5579-2810' }} &middot; Pos-el: {{ $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id' }} &middot; Kode Pos: {{ $pengaturan->kode_pos ?? '15122' }}
-                        </p>
+                        @php
+                            // Kop hanya memuat kontak yang benar-benar diisi admin.
+                            $kontakKop = array_filter([
+                                filled($pengaturan->no_telepon) ? 'Telepon: ' . $pengaturan->no_telepon : null,
+                                filled($pengaturan->email_resmi) ? 'Pos-el: ' . $pengaturan->email_resmi : null,
+                                'Kode Pos: ' . ($pengaturan->kode_pos ?: \App\Support\WilayahPorisJaya::KODE_POS),
+                            ]);
+                        @endphp
+                        <p class="text-[9pt]">{!! implode(' &middot; ', array_map('e', $kontakKop)) !!}</p>
                     </div>
                     <div class="w-[72px] sm:w-[82px] hidden sm:block shrink-0" aria-hidden="true"></div>
                 </div>
@@ -293,6 +301,13 @@
                     </p>
                     <p class="indent-10">
                         Surat Keterangan ini diberikan kepada yang bersangkutan untuk keperluan: <strong>{{ $keperluanText }}</strong>.
+                    </p>
+                @elseif($kodeLayanan === 'SKBMR')
+                    <p class="indent-10">
+                        Berdasarkan data kependudukan, Surat Pernyataan Belum Memiliki Rumah bermaterai yang dibuat oleh yang bersangkutan, serta verifikasi pengantar RT {{ $rtPad }} / RW {{ $rwPad }} setempat, nama tersebut di atas adalah benar warga yang berdomisili di wilayah {{ $namaKelurahan }}, {{ $namaKecamatan }}, {{ $namaKota }}, dan sampai dengan tanggal diterbitkannya surat ini <strong>belum memiliki rumah tinggal sendiri</strong>.
+                    </p>
+                    <p class="indent-10">
+                        Surat Keterangan Belum Memiliki Rumah ini diberikan kepada yang bersangkutan untuk keperluan: <strong>{{ $keperluanText }}</strong>.
                     </p>
                 @else
                     <p class="indent-10">

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Support\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -39,73 +38,30 @@ class ProfileController extends Controller
             $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         }
 
+        // Nama dan RT/RW warga mengikuti data kependudukan (dipakai di surat resmi dan menentukan
+        // Ketua RT/RW yang berwenang), jadi tidak bisa diubah sendiri. Perubahan dilakukan petugas
+        // lewat menu Data Penduduk. RT/RW akun pengurus dan petugas juga diatur admin.
         $aturan = [
-            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:m_users,email,' . $user->id],
             'no_hp' => [$isWarga ? 'required' : 'nullable', 'string', 'max:15'],
             'alamat' => [$isWarga ? 'required' : 'nullable', 'string', 'max:500'],
         ];
-
-        // RT/RW menentukan cakupan data. Hanya warga yang boleh mengubahnya sendiri (misalnya pindah rumah);
-        // akun pengurus dan petugas diatur oleh admin agar cakupan wewenangnya tidak bisa diperluas sendiri.
-        if ($isWarga) {
-            $aturan['rt'] = ['required', 'string', 'max:5'];
-            $aturan['rw'] = ['required', 'string', 'max:5'];
+        if (!$isWarga) {
+            $aturan['name'] = ['required', 'string', 'max:255'];
         }
 
-        $validator = Validator::make($request->all(), $aturan, [
+        $validated = Validator::make($request->all(), $aturan, [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
             'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
             'alamat.required' => 'Alamat domisili wajib diisi.',
-            'rt.required' => 'Nomor RT wajib diisi.',
-            'rw.required' => 'Nomor RW wajib diisi.',
-        ]);
+        ])->validate();
 
-        $wilayahBaru = [];
-        $validator->after(function ($v) use ($request, $isWarga, &$wilayahBaru) {
-            if (!$isWarga) {
-                return;
-            }
-
-            $rwInput = trim((string) $request->input('rw'));
-            $rtInput = trim((string) $request->input('rt'));
-
-            if ($rwInput === '' && $rtInput === '') {
-                return; // tidak ada perubahan wilayah
-            }
-
-            if ($rwInput === '') {
-                $v->errors()->add('rw', 'Pilih nomor RW terlebih dahulu.');
-                return;
-            }
-
-            $rw = Wilayah::cariRw($rwInput);
-            if (!$rw) {
-                $v->errors()->add('rw', 'RW yang Anda masukkan belum terdaftar di Kelurahan Poris Jaya.');
-                return;
-            }
-
-            $wilayahBaru['rw'] = Wilayah::format($rw->nomor_rw);
-
-            if ($rtInput !== '') {
-                $rt = Wilayah::cariRt($rw, $rtInput);
-                if (!$rt) {
-                    $v->errors()->add('rt', 'RT yang Anda masukkan tidak terdaftar pada RW tersebut.');
-                    return;
-                }
-                $wilayahBaru['rt'] = Wilayah::format($rt->nomor_rt);
-            } else {
-                $wilayahBaru['rt'] = null;
-            }
-        });
-
-        $validated = collect($validator->validate())->except(['rt', 'rw'])->all();
         $emailLama = strtolower((string) $user->email);
         $emailBerubah = isset($validated['email']) && $validated['email'] !== $emailLama;
 
-        $user->update(array_merge($validated, $wilayahBaru));
+        $user->update($validated);
 
         if ($emailBerubah) {
             $user->forceFill(['email_verified_at' => null])->save();

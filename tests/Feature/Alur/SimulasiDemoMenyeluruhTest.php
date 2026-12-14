@@ -125,12 +125,14 @@ class SimulasiDemoMenyeluruhTest extends TestCase
         $petugas = User::where('email', 'petugas@porisjaya.go.id')->firstOrFail();
         $lurah   = User::where('email', 'lurah@porisjaya.go.id')->firstOrFail();
 
-        // Pastikan KEMATIAN tidak aktif di form pengajuan warga (5 layanan aktif)
+        // KEMATIAN nonaktif dan digantikan SKBMR, sehingga katalog berisi 6 layanan aktif.
         $this->actingAs($warga)
             ->get(route('warga.permohonan.create'))
             ->assertOk()
             ->assertSee('Surat Keterangan Usaha (SKU)')
+            ->assertSee('Surat Keterangan Belum Memiliki Rumah')
             ->assertDontSee('Surat Keterangan Kematian');
+        $this->assertSame(6, JenisLayanan::where('is_aktif', true)->count());
 
         // ============================================================
         // A. ALUR LENGKAP SKU (+ Data Usaha + Semua Cetak + Tracking + QR)
@@ -373,7 +375,7 @@ class SimulasiDemoMenyeluruhTest extends TestCase
             ->put(route('warga.permohonan.batal', $permohonanBatal->nomor_tiket))
             ->assertRedirect();
 
-        $this->assertSame('Ditolak', $permohonanBatal->fresh()->status);
+        $this->assertSame('Dibatalkan', $permohonanBatal->fresh()->status);
     }
 
     public function test_simulasi_penuh_pengaduan_dan_peminjaman_semua_kondisi_dan_cetak(): void
@@ -550,7 +552,7 @@ class SimulasiDemoMenyeluruhTest extends TestCase
         $this->actingAs($warga)
             ->put(route('warga.peminjaman.batal', $pinjamBatal->nomor_peminjaman))
             ->assertRedirect();
-        $this->assertSame('Ditolak', $pinjamBatal->fresh()->status);
+        $this->assertSame('Dibatalkan', $pinjamBatal->fresh()->status);
 
         // ============================================================
         // 3. SELURUH LAPORAN REKAP, CETAK A4 LANDSCAPE, EKSPOR CSV & PORTAL

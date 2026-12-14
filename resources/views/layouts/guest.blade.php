@@ -383,10 +383,10 @@
                                 Kecamatan Batuceper &middot; Pemerintah Kota Tangerang
                             </p>
                             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-                                {{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Kelurahan Poris Jaya, Kecamatan Batuceper, Kota Tangerang, Provinsi Banten 15122' }}
+                                {{ $pengaturan->alamat_kantor ?: \App\Models\PengaturanKelurahan::ALAMAT_KANTOR }}
                             </p>
                             <p class="text-xs font-semibold text-slate-200 mt-3">
-                                Kode Wilayah: <span class="font-mono text-white">36.71.04.1005</span>
+                                Kode Wilayah: <span class="font-mono text-white">{{ \App\Support\WilayahPorisJaya::KODE_WILAYAH }}</span>
                             </p>
                         </div>
                     </div>
@@ -394,32 +394,43 @@
 
                 {{-- 2. Hubungi Kami --}}
                 @php
-                    $telpRaw = $pengaturan->no_telepon ?? '(021) 5579-2810';
+                    // Kontak yang belum diisi admin tidak ditampilkan (bukan diganti nomor contoh).
+                    $telpRaw = trim((string) $pengaturan->no_telepon);
                     $telpHref = preg_replace('/[^0-9+]/', '', $telpRaw);
-                    $waRaw = $pengaturan->no_whatsapp ?? '0812-9876-5432';
+                    $waRaw = trim((string) $pengaturan->no_whatsapp);
                     $waDigits = preg_replace('/\D/', '', $waRaw);
                     if (str_starts_with($waDigits, '0')) {
                         $waDigits = '62' . substr($waDigits, 1);
                     }
-                    $emailResmi = $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id';
-                    $jamPelayanan = $pengaturan->jam_pelayanan ?? 'Senin - Jumat: 08:00 - 15:30 WIB';
+                    $emailResmi = trim((string) $pengaturan->email_resmi);
+                    $jamPelayanan = $pengaturan->jam_pelayanan ?: \App\Models\PengaturanKelurahan::JAM_PELAYANAN;
                 @endphp
                 <div class="lg:col-span-3">
                     <h4 class="text-xs font-bold text-white tracking-wider uppercase mb-4 pb-2 border-b border-white/10">
                         Kontak Resmi
                     </h4>
                     <ul class="space-y-2.5 text-xs text-slate-300">
+                        @if($telpRaw !== '')
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                <a href="tel:{{ $telpHref }}" class="hover:text-white transition">{{ $telpRaw }}</a>
+                            </li>
+                        @endif
+                        @if($waDigits !== '')
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                                <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener" class="hover:text-white transition">WhatsApp: {{ $waRaw }}</a>
+                            </li>
+                        @endif
+                        @if($emailResmi !== '')
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                <a href="mailto:{{ $emailResmi }}" class="break-all hover:text-white transition">{{ $emailResmi }}</a>
+                            </li>
+                        @endif
                         <li class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                            <a href="tel:{{ $telpHref }}" class="hover:text-white transition">{{ $telpRaw }}</a>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-                            <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener" class="hover:text-white transition">WhatsApp: {{ $waRaw }}</a>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                            <a href="mailto:{{ $emailResmi }}" class="break-all hover:text-white transition">{{ $emailResmi }}</a>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <a href="{{ route('kontak') }}" class="hover:text-white transition">Lokasi &amp; petunjuk arah kantor</a>
                         </li>
                         <li class="flex items-start gap-2.5 pt-1 border-t border-white/10">
                             <svg class="w-4 h-4 text-[#fde047] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -434,22 +445,19 @@
                         Layanan Darurat Kota
                     </h4>
                     <ul class="space-y-2 text-xs text-slate-300">
-                        <li class="flex justify-between">
-                            <span>Tangerang Siaga</span>
-                            <span class="font-semibold text-white">112</span>
-                        </li>
-                        <li class="flex justify-between">
-                            <span>Ambulans Gratis</span>
-                            <span class="font-semibold text-white">119</span>
-                        </li>
-                        <li class="flex justify-between">
-                            <span>Pemadam Kebakaran</span>
-                            <span class="font-semibold text-white">113</span>
-                        </li>
-                        <li class="flex justify-between">
-                            <span>Polsek Batuceper</span>
-                            <span class="font-semibold text-white">(021) 552-3211</span>
-                        </li>
+                        {{-- Sumber: Pemkot Tangerang (tangerangkota.go.id, berita 13 Mei 2024 dan 26 Maret 2025). --}}
+                        @foreach([
+                            ['Tangerang Siaga (24 jam, bebas pulsa)', '112', '112'],
+                            ['Kepolisian', '110', '110'],
+                            ['Pemadam Kebakaran', '113', '113'],
+                            ['Ambulans Gawat Darurat', '118 / 119', '119'],
+                            ['Piket BPBD Kota Tangerang', '(021) 5582-144', '0215582144'],
+                        ] as [$labelDarurat, $nomorDarurat, $telDarurat])
+                            <li class="flex justify-between gap-3">
+                                <span>{{ $labelDarurat }}</span>
+                                <a href="tel:{{ $telDarurat }}" class="font-semibold text-white whitespace-nowrap hover:underline">{{ $nomorDarurat }}</a>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
 

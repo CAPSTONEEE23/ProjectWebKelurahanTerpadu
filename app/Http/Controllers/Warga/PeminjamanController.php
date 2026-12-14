@@ -75,6 +75,7 @@ class PeminjamanController extends Controller
             'Sedang Dipinjam' => (int) ($perStatus['Sedang Dipinjam'] ?? 0),
             'Dikembalikan'    => (int) ($perStatus['Dikembalikan'] ?? 0),
             'Ditolak'         => (int) ($perStatus['Ditolak'] ?? 0),
+            'Dibatalkan'      => (int) ($perStatus['Dibatalkan'] ?? 0),
         ];
 
         return view('warga.peminjaman.index', compact('peminjamanList', 'status', 'search', 'counts', 'sort', 'dir'));
@@ -107,7 +108,7 @@ class PeminjamanController extends Controller
             ->withCount([
                 'peminjaman as jadwal_aktif_count' => function ($q) use ($today) {
                     $q->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
-                      ->where('tanggal_selesai_rencana', '>=', $today);
+                      ->whereDate('tanggal_selesai_rencana', '>=', $today);
                 },
             ]);
 
@@ -132,8 +133,8 @@ class PeminjamanController extends Controller
         // Jadwal peminjaman pada bulan kalender terpilih (tanpa mengekspos identitas peminjam lain)
         $jadwalBulanIni = PeminjamanInventaris::with('barang:id,nama_barang,kode_barang,kategori,jumlah_total')
             ->whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
-            ->where('tanggal_mulai', '<=', $akhirBulan)
-            ->where('tanggal_selesai_rencana', '>=', $awalBulan)
+            ->whereDate('tanggal_mulai', '<=', $akhirBulan)
+            ->whereDate('tanggal_selesai_rencana', '>=', $awalBulan)
             ->orderBy('tanggal_mulai')
             ->get([
                 'id',
@@ -187,7 +188,7 @@ class PeminjamanController extends Controller
         }
 
         $jadwalAktif = PeminjamanInventaris::whereIn('status', PeminjamanInventaris::STATUS_MENGIKAT_JADWAL)
-            ->where('tanggal_selesai_rencana', '>=', $today)
+            ->whereDate('tanggal_selesai_rencana', '>=', $today)
             ->orderBy('tanggal_mulai')
             ->get(['barang_inventaris_id', 'jumlah_pinjam', 'tanggal_mulai', 'tanggal_selesai_rencana', 'status']);
 
@@ -380,7 +381,7 @@ class PeminjamanController extends Controller
 
         DB::transaction(function () use ($peminjaman, $statusLama) {
             $peminjaman->update([
-                'status'          => 'Ditolak',
+                'status'          => 'Dibatalkan',
                 'catatan_petugas' => 'Dibatalkan oleh pemohon secara mandiri.',
             ]);
 

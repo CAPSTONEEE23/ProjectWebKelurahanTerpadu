@@ -24,6 +24,7 @@ class PeminjamanController extends Controller
         'Sedang Dipinjam' => ['Dikembalikan'],
         'Dikembalikan'    => [],
         'Ditolak'         => [],
+        'Dibatalkan'      => [],
     ];
 
     /**
@@ -90,6 +91,7 @@ class PeminjamanController extends Controller
             'Sedang Dipinjam' => PeminjamanInventaris::where('status', 'Sedang Dipinjam')->count(),
             'Dikembalikan'    => PeminjamanInventaris::where('status', 'Dikembalikan')->count(),
             'Ditolak'         => PeminjamanInventaris::where('status', 'Ditolak')->count(),
+            'Dibatalkan'      => PeminjamanInventaris::where('status', 'Dibatalkan')->count(),
         ];
 
         $daftarBarang = BarangInventaris::orderBy('nama_barang')->get();

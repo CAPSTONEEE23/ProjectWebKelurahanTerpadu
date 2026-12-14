@@ -35,7 +35,7 @@
                 </div>
                 <div class="px-5 py-4 text-center">
                     <p class="text-sm sm:text-base font-bold text-slate-900">
-                        {{ strtoupper($pengaturan->nama_lurah ?? 'INDRA JANUSUBEKTI, S.STP, M.Si') }}
+                        {{ $pengaturan->nama_lurah ?? 'Indra Janusubekti, S.STP, M.Si' }}
                     </p>
                     @if(!empty($pengaturan->nip_lurah))
                         <p class="text-[11px] font-mono text-slate-500 mt-1">NIP. {{ $pengaturan->nip_lurah }}</p>
@@ -55,7 +55,7 @@
                         <span class="text-[11px] font-semibold uppercase tracking-widest text-white">Sekretaris Lurah</span>
                     </div>
                     <div class="px-4 py-3.5 text-center">
-                        <p class="text-sm font-bold text-slate-900">WINIH WINDARI, SE</p>
+                        <p class="text-sm font-bold text-slate-900">Winih Windari, S.E.</p>
                         <p class="text-xs text-slate-500 mt-1 leading-snug">
                             Ketatausahaan, Kepegawaian, Keuangan &amp; Perencanaan
                         </p>
@@ -73,7 +73,7 @@
                         <span class="text-[11px] font-semibold uppercase tracking-widest text-white">Sekretaris Lurah</span>
                     </div>
                     <div class="px-4 py-3.5 text-center">
-                        <p class="text-sm font-bold text-slate-900">WINIH WINDARI, SE</p>
+                        <p class="text-sm font-bold text-slate-900">Winih Windari, S.E.</p>
                         <p class="text-xs text-slate-500 mt-1 leading-snug">
                             Ketatausahaan, Kepegawaian, Keuangan &amp; Perencanaan
                         </p>
@@ -109,7 +109,7 @@
                     </span>
                 </div>
                 <div class="p-5 text-center flex-1 flex flex-col justify-center space-y-2">
-                    <p class="text-sm font-bold text-slate-900">NIA KURNIATI, SIP</p>
+                    <p class="text-sm font-bold text-slate-900">Nia Kurniati, S.I.P.</p>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Administrasi Kependudukan, Pembinaan RT/RW &amp; Ketenteraman Umum
                     </p>
@@ -124,7 +124,7 @@
                     </span>
                 </div>
                 <div class="p-5 text-center flex-1 flex flex-col justify-center space-y-2">
-                    <p class="text-sm font-bold text-slate-900">CHAIRUL FITRI, S.IP</p>
+                    <p class="text-sm font-bold text-slate-900">Chairul Fitri, S.I.P.</p>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Pembangunan Sarana Wilayah, Kebersihan &amp; Pembinaan UMKM
                     </p>
@@ -139,7 +139,7 @@
                     </span>
                 </div>
                 <div class="p-5 text-center flex-1 flex flex-col justify-center space-y-2">
-                    <p class="text-sm font-bold text-slate-900">SRI KUNTARI, SE</p>
+                    <p class="text-sm font-bold text-slate-900">Sri Kuntari, S.E.</p>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Kesejahteraan Sosial, Posyandu &amp; Pembinaan Lembaga Kemasyarakatan
                     </p>

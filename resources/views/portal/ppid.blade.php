@@ -204,10 +204,11 @@
                     <div class="pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-1">
                         <p class="font-semibold text-[#0d5c9f]">Jadwal Meja Layanan Informasi</p>
                         <p>{{ $pengaturan->jam_pelayanan ?? 'Senin – Jumat (08:00 – 15:30 WIB)' }}</p>
-                        @php $emailPpid = $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id'; @endphp
-                        <a href="mailto:{{ $emailPpid }}" class="inline-block font-semibold text-[#0d5c9f] hover:underline break-all">
-                            {{ $emailPpid }}
-                        </a>
+                        @if(filled($pengaturan->email_resmi))
+                            <a href="mailto:{{ $pengaturan->email_resmi }}" class="inline-block font-semibold text-[#0d5c9f] hover:underline break-all">
+                                {{ $pengaturan->email_resmi }}
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

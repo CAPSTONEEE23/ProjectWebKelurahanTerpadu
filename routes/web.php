@@ -277,9 +277,11 @@ Route::middleware(['auth', 'verified', 'role:warga'])->prefix('warga')->name('wa
 
     // Pelayanan Surat
     Route::get('/permohonan', [Warga\PermohonanController::class, 'index'])->name('permohonan.index');
-    Route::get('/permohonan/buat', [Warga\PermohonanController::class, 'create'])->name('permohonan.create');
-    Route::get('/permohonan/buat/{slug}', [Warga\PermohonanController::class, 'form'])->name('permohonan.form');
-    Route::post('/permohonan', [Warga\PermohonanController::class, 'store'])->name('permohonan.store');
+    Route::middleware('penduduk.aktif')->group(function () {
+        Route::get('/permohonan/buat', [Warga\PermohonanController::class, 'create'])->name('permohonan.create');
+        Route::get('/permohonan/buat/{slug}', [Warga\PermohonanController::class, 'form'])->name('permohonan.form');
+        Route::post('/permohonan', [Warga\PermohonanController::class, 'store'])->name('permohonan.store');
+    });
     Route::get('/permohonan/{nomor_tiket}', [Warga\PermohonanController::class, 'show'])->name('permohonan.show');
     Route::get('/permohonan/{nomor_tiket}/tanda-terima', [Warga\PermohonanController::class, 'tandaTerima'])->name('permohonan.tanda-terima');
     Route::put('/permohonan/{nomor_tiket}/perbaikan', [Warga\PermohonanController::class, 'perbaikan'])->name('permohonan.perbaikan');
@@ -294,8 +296,10 @@ Route::middleware(['auth', 'verified', 'role:warga'])->prefix('warga')->name('wa
     // Peminjaman Fasilitas & Inventaris
     Route::get('/peminjaman', [Warga\PeminjamanController::class, 'index'])->name('peminjaman.index');
     Route::get('/peminjaman/katalog', [Warga\PeminjamanController::class, 'katalog'])->name('peminjaman.katalog');
-    Route::get('/peminjaman/buat', [Warga\PeminjamanController::class, 'create'])->name('peminjaman.create');
-    Route::post('/peminjaman', [Warga\PeminjamanController::class, 'store'])->name('peminjaman.store');
+    Route::middleware('penduduk.aktif')->group(function () {
+        Route::get('/peminjaman/buat', [Warga\PeminjamanController::class, 'create'])->name('peminjaman.create');
+        Route::post('/peminjaman', [Warga\PeminjamanController::class, 'store'])->name('peminjaman.store');
+    });
     Route::get('/peminjaman/{nomor_peminjaman}', [Warga\PeminjamanController::class, 'show'])->name('peminjaman.show');
     Route::get('/peminjaman/{nomor_peminjaman}/surat-permohonan', [Warga\PeminjamanController::class, 'suratPermohonan'])->name('peminjaman.surat-permohonan');
     Route::put('/peminjaman/{nomor_peminjaman}/batal', [Warga\PeminjamanController::class, 'batal'])->name('peminjaman.batal');

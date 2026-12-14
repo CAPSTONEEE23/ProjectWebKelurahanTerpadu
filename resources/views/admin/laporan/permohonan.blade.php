@@ -171,6 +171,7 @@
                         'Diproses' => 'Diproses',
                         'Selesai' => 'Selesai',
                         'Ditolak' => 'Ditolak',
+                        'Dibatalkan' => 'Dibatalkan',
                     ] as $stVal => $stLabel)
                         <option value="{{ $stVal }}" {{ request('status') === $stVal ? 'selected' : '' }}>{{ $stLabel }}</option>
                     @endforeach

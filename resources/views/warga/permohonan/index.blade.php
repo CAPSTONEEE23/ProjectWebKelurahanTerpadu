@@ -77,6 +77,7 @@
                         <option value="Diproses" @selected($statusFilter === 'Diproses')>Sedang Diproses</option>
                         <option value="Selesai" @selected($statusFilter === 'Selesai')>Selesai</option>
                         <option value="Ditolak" @selected($statusFilter === 'Ditolak')>Ditolak</option>
+                        <option value="Dibatalkan" @selected($statusFilter === 'Dibatalkan')>Dibatalkan</option>
                     </select>
                     <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>

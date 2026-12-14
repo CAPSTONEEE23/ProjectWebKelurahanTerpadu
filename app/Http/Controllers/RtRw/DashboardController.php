@@ -64,10 +64,12 @@ class DashboardController extends Controller implements HasMiddleware
             return 'Layanan ini tidak memerlukan surat pengantar RT/RW.';
         }
 
+        if ($permohonan->dibatalkanPemohon()) {
+            return 'Permohonan ini telah dibatalkan oleh pemohon, sehingga pengantar tidak dapat diproses lagi.';
+        }
+
         if ($permohonan->status === 'Ditolak') {
-            return $permohonan->dibatalkanPemohon()
-                ? 'Permohonan ini telah dibatalkan oleh pemohon, sehingga pengantar tidak dapat diproses lagi.'
-                : 'Permohonan ini telah ditolak, sehingga pengantar tidak dapat diproses lagi.';
+            return 'Permohonan ini telah ditolak, sehingga pengantar tidak dapat diproses lagi.';
         }
 
         if ($permohonan->status !== 'Diajukan') {

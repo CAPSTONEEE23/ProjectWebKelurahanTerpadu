@@ -226,11 +226,16 @@
                     <p style="margin: 0; font-size: 11pt; font-weight: 700; text-transform: uppercase;">Kecamatan {{ $namaKecamatan }}</p>
                     <p style="margin: 1px 0 0 0; font-size: 14.5pt; font-weight: 700; text-transform: uppercase;">{{ $namaKelurahan }}</p>
                     <p style="margin: 3px 0 0 0; font-size: 9pt;">
-                        {{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang, Banten 15122' }}
+                        {{ $pengaturan->alamat_kantor ?: \App\Models\PengaturanKelurahan::ALAMAT_KANTOR }}
                     </p>
-                    <p style="margin: 0; font-size: 9pt;">
-                        Telepon: {{ $pengaturan->no_telepon ?? '(021) 5579-2810' }} &middot; Email: {{ $pengaturan->email_resmi ?? 'kelurahan.porisjaya@tangerangkota.go.id' }}
-                    </p>
+                    @if(filled($pengaturan->no_telepon) || filled($pengaturan->email_resmi))
+                        <p style="margin: 0; font-size: 9pt;">
+                            {!! implode(' &middot; ', array_map('e', array_filter([
+                                filled($pengaturan->no_telepon) ? 'Telepon: ' . $pengaturan->no_telepon : null,
+                                filled($pengaturan->email_resmi) ? 'Email: ' . $pengaturan->email_resmi : null,
+                            ]))) !!}
+                        </p>
+                    @endif
                 </div>
                 <div class="kop-spacer"></div>
             </div>

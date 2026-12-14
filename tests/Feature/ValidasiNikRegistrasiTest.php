@@ -162,15 +162,10 @@ class ValidasiNikRegistrasiTest extends TestCase
         ]);
 
         $cekResponse = $this->getJson('/register/cek-nik?nik=3671031508980001');
+        // Endpoint publik hanya mengonfirmasi NIK, tanpa membuka nama atau wilayah pemiliknya.
         $cekResponse->assertOk()
-            ->assertJson([
-                'valid' => true,
-                'data' => [
-                    'rt' => '004',
-                    'rw' => '005',
-                    'status_domisili' => 'Tetap',
-                ],
-            ]);
+            ->assertJson(['valid' => true])
+            ->assertJsonMissingPath('data');
 
         $response = $this->post('/register', $this->payloadRegistrasi([
             'nik' => '3671031508980001',

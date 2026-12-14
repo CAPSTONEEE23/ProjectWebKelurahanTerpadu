@@ -34,6 +34,15 @@
     {{-- Alert Notifikasi Sistem --}}
     @include('components.alert')
 
+    {{-- Status kependudukan: pengajuan layanan baru ditahan bila NIK tidak tercatat / tidak aktif --}}
+    @if($alasanLayananDitahan = $user->alasanTidakBolehMengajukanLayanan())
+        <div class="p-4 bg-white border border-slate-200 border-l-4 border-l-amber-500 rounded-xl shadow-xs space-y-1" role="status">
+            <p class="text-sm font-bold text-slate-900">Pengajuan layanan baru belum dapat dilakukan</p>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ $alasanLayananDitahan }}</p>
+            <p class="text-xs text-slate-500">Riwayat pengajuan Anda tetap dapat dilihat, dan pengaduan masyarakat tetap dapat dikirim.</p>
+        </div>
+    @endif
+
     {{-- ========== 1. BANNER SAMBUTAN PUTIH DENGAN ILUSTRASI KELURAHAN ========== --}}
     <section class="overflow-hidden rounded-2xl bg-white border border-slate-200/80 shadow-xs">
         {{-- Bagian Atas: Sapaan (Kiri) & Ilustrasi Kelurahan Utuh (Kanan, Tanpa Tertimpa) --}}
@@ -194,7 +203,28 @@
                     @endforeach
                 </div>
 
-                <div class="overflow-x-auto border-t border-slate-100 flex-1">
+                {{-- Tampilan ponsel: kartu bertumpuk agar label status tidak terpotong / perlu geser ke samping --}}
+                <div class="sm:hidden border-t border-slate-100 divide-y divide-slate-100 flex-1" id="kartu-permohonan">
+                    @foreach($permohonanTerbaru as $p)
+                        <a href="{{ route('warga.permohonan.show', $p->nomor_tiket) }}"
+                           data-kelompok="{{ $kelompokStatus($p->status) }}"
+                           class="block px-5 py-4 hover:bg-slate-50/70 transition-colors space-y-1.5">
+                            <div class="flex items-start justify-between gap-3">
+                                <p class="text-[13px] font-semibold text-slate-800 leading-snug min-w-0">{{ $p->jenisLayanan->nama_layanan ?? '-' }}</p>
+                                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-md text-[11px] font-bold leading-tight text-center shrink-0 max-w-[48%] shadow-2xs {{ $p->dibatalkanPemohon() ? 'bg-slate-500 text-white' : $badgeStatusSolid($p->status) }}">
+                                    {{ $p->label_status }}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                                <span class="font-mono font-medium text-[#0d5c9f] truncate">{{ $p->nomor_tiket }}</span>
+                                <span class="shrink-0">{{ $p->created_at->translatedFormat('d M Y') }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                    <p id="kartu-kosong-filter" class="hidden py-8 px-5 text-center text-xs text-slate-500">Tidak ada pengajuan pada kategori ini.</p>
+                </div>
+
+                <div class="hidden sm:block overflow-x-auto border-t border-slate-100 flex-1">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-100">
@@ -418,8 +448,11 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const tabs = document.querySelectorAll('#tab-permohonan .tab-pill');
+        // Baris tabel (layar lebar) dan kartu (ponsel) disaring bersamaan.
         const rows = document.querySelectorAll('#tabel-permohonan tr[data-kelompok]');
+        const kartu = document.querySelectorAll('#kartu-permohonan [data-kelompok]');
         const kosong = document.getElementById('baris-kosong-filter');
+        const kartuKosong = document.getElementById('kartu-kosong-filter');
         const aktif = ['bg-[#0d5c9f]', 'text-white', 'border-[#0d5c9f]'];
         const pasif = ['bg-white', 'text-slate-600', 'border-slate-200', 'hover:bg-slate-50'];
 
@@ -439,7 +472,12 @@
                     if (cocok) tampil++;
                 });
 
+                kartu.forEach(function (item) {
+                    item.classList.toggle('hidden', !(filter === 'semua' || item.dataset.kelompok === filter));
+                });
+
                 if (kosong) kosong.classList.toggle('hidden', tampil > 0);
+                if (kartuKosong) kartuKosong.classList.toggle('hidden', tampil > 0);
             });
         });
     });

@@ -233,7 +233,7 @@
                 <div class="baris-2">KECAMATAN {{ $kecamatanNama }}</div>
                 <div class="baris-3">KELURAHAN {{ $kelurahanNama }}</div>
                 <div class="baris-4">
-                    {{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang' }}
+                    {{ $pengaturan->alamat_kantor ?: \App\Models\PengaturanKelurahan::ALAMAT_KANTOR }}
                     @if(!empty($pengaturan->no_telepon)) &bull; Telp. {{ $pengaturan->no_telepon }} @endif
                     @if(!empty($pengaturan->kode_pos)) &bull; Kode Pos {{ $pengaturan->kode_pos }} @endif
                 </div>
@@ -259,6 +259,7 @@
                     <th>Diproses</th>
                     <th>Menunggu</th>
                     <th>Ditolak</th>
+                    <th>Dibatalkan Pemohon</th>
                 </tr>
             </thead>
             <tbody>
@@ -268,6 +269,7 @@
                     <td>{{ $rekapStatus['Diproses'] }}</td>
                     <td>{{ $rekapStatus['Menunggu'] }}</td>
                     <td>{{ $rekapStatus['Ditolak'] }}</td>
+                    <td>{{ $rekapStatus['Dibatalkan'] }}</td>
                 </tr>
             </tbody>
         </table>

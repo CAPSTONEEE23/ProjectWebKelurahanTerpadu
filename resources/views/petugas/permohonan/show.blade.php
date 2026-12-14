@@ -75,7 +75,7 @@
     </div>
 
     {{-- Strip Pengingat Pengantar RT/RW (Hanya Jika Belum Tuntas) --}}
-    @if(!$permohonan->pengantarRtRwSelesai() && !in_array($permohonan->status, ['Selesai', 'Ditolak'], true))
+    @if(!$permohonan->pengantarRtRwSelesai() && !$permohonan->sudahBerakhir())
         <div class="p-4 rounded-xl bg-[#fff3cd] border border-[#f5d982] text-xs text-amber-950 leading-relaxed">
             <strong>Menunggu Pengantar RT/RW ({{ $permohonan->label_pengantar_wilayah }}):</strong> Berkas sudah dapat diperiksa, namun verifikasi lanjut menunggu pengesahan RT/RW. Sementara ini petugas hanya dapat mengembalikan berkas untuk perbaikan atau menolak.
         </div>

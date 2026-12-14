@@ -160,6 +160,14 @@ class PendudukController extends Controller
             'no_kk.digits'   => 'Nomor KK harus terdiri dari 16 digit angka.',
         ]);
 
+        // NIK yang sudah dipakai akun warga menjadi kunci penghubung, jadi tidak boleh diganti di sini.
+        $akun = $penduduk->akun;
+        if ($akun && trim($validated['nik']) !== $penduduk->nik) {
+            return back()->withInput()->withErrors([
+                'nik' => 'NIK ini sudah tertaut dengan akun portal warga sehingga tidak dapat diubah. Jika NIK di KTP-el memang berubah, hubungi admin sistem.',
+            ]);
+        }
+
         $penduduk->update([
             'nik'               => trim($validated['nik']),
             'no_kk'             => !empty($validated['no_kk']) ? trim($validated['no_kk']) : null,
@@ -177,6 +185,15 @@ class PendudukController extends Controller
             'status_domisili'   => $validated['status_domisili'],
             'is_aktif'          => $request->boolean('is_aktif'),
         ]);
+
+        // Akun warga mengikuti data kependudukan, sehingga nama di surat dan Ketua RT/RW yang berwenang ikut benar.
+        if ($akun) {
+            $akun->update([
+                'name' => $penduduk->nama_lengkap,
+                'rt'   => $penduduk->rt,
+                'rw'   => $penduduk->rw,
+            ]);
+        }
 
         AuditLog::catat(
             'Perbarui Data Penduduk',

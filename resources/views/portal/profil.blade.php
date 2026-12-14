@@ -65,7 +65,7 @@
 
                         {{-- Keterangan Bawah Peta --}}
                         <text x="200" y="330" fill="#64748b" font-size="11" font-weight="500" text-anchor="middle">
-                            Kecamatan Batuceper &middot; Kode Wilayah 36.71.04.1005
+                            Kecamatan Batuceper &middot; Kode Wilayah {{ \App\Support\WilayahPorisJaya::KODE_WILAYAH }}
                         </text>
                     </svg>
                 </div>
@@ -102,7 +102,7 @@
             <div class="absolute inset-0 bg-gradient-to-r from-[#0b4f8a]/95 via-[#0d5c9f]/90 to-[#1b7ec2]/80"></div>
 
             <div class="relative px-6 sm:px-10 py-9 sm:py-11">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+                <div class="grid grid-cols-2 lg:flex lg:items-center lg:justify-evenly gap-8 text-center">
                     <div class="space-y-1">
                         <p class="text-3xl sm:text-4xl font-bold text-[#fde047] leading-tight">102 Ha</p>
                         <p class="text-xs sm:text-sm font-medium text-white">Luas Wilayah</p>
@@ -146,7 +146,7 @@
                     </div>
                     <div class="py-3.5 flex justify-between gap-4">
                         <dt class="text-slate-500">Kode Wilayah</dt>
-                        <dd class="font-mono font-semibold text-slate-800 text-right">36.71.04.1005</dd>
+                        <dd class="font-mono font-semibold text-slate-800 text-right">{{ \App\Support\WilayahPorisJaya::KODE_WILAYAH }}</dd>
                     </div>
                     <div class="py-3.5 flex justify-between gap-4">
                         <dt class="text-slate-500">Kecamatan</dt>
@@ -158,7 +158,7 @@
                     </div>
                     <div class="py-3.5 flex justify-between gap-4">
                         <dt class="text-slate-500">Alamat Kantor</dt>
-                        <dd class="font-medium text-slate-800 text-right max-w-xs">{{ $pengaturan->alamat_kantor ?? 'Jl. Poris Jaya Raya No. 1, Batuceper, Kota Tangerang 15122' }}</dd>
+                        <dd class="font-medium text-slate-800 text-right max-w-xs">{{ $pengaturan->alamat_kantor ?: \App\Models\PengaturanKelurahan::ALAMAT_KANTOR }}</dd>
                     </div>
                     <div class="py-3.5 flex justify-between gap-4">
                         <dt class="text-slate-500">Lurah Menjabat</dt>

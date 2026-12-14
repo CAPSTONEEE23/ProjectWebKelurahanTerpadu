@@ -42,13 +42,15 @@ class PeminjamanInventaris extends Model
     {
         $hariIni = now()->toDateString();
 
+        // whereDate: dibandingkan sebagai tanggal (bukan teks) agar hasilnya sama di MySQL maupun SQLite,
+        // termasuk saat rentang bersinggungan tepat di hari yang sama.
         return (int) static::where('barang_inventaris_id', $barangId)
             ->whereIn('status', $status)
             ->when($kecualiId, fn ($q) => $q->where('id', '!=', $kecualiId))
-            ->where('tanggal_mulai', '<=', $selesai)
+            ->whereDate('tanggal_mulai', '<=', $selesai)
             ->where(function ($q) use ($mulai, $hariIni) {
-                $q->where('tanggal_selesai_rencana', '>=', $mulai)
-                  ->orWhere(fn ($terlambat) => $terlambat->where('status', 'Sedang Dipinjam')->where('tanggal_selesai_rencana', '<', $hariIni));
+                $q->whereDate('tanggal_selesai_rencana', '>=', $mulai)
+                  ->orWhere(fn ($terlambat) => $terlambat->where('status', 'Sedang Dipinjam')->whereDate('tanggal_selesai_rencana', '<', $hariIni));
             })
             ->sum('jumlah_pinjam');
     }
@@ -104,10 +106,12 @@ class PeminjamanInventaris extends Model
         };
     }
 
+    /**
+     * Apakah peminjaman dibatalkan sendiri oleh pemohon (status tersendiri, bukan penolakan).
+     */
     public function dibatalkanPemohon(): bool
     {
-        return $this->status === 'Ditolak'
-            && str_starts_with((string) $this->catatan_petugas, 'Dibatalkan oleh pemohon');
+        return $this->status === 'Dibatalkan';
     }
 
     public function getLabelStatusAttribute(): string

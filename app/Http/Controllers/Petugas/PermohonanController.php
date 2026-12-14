@@ -40,6 +40,7 @@ class PermohonanController extends Controller
                 'Diproses'                   => ['Selesai'],
                 'Selesai'                    => [],
                 'Ditolak'                    => [],
+                'Dibatalkan'                 => [],
             ];
         } else {
             $alur = [
@@ -50,6 +51,7 @@ class PermohonanController extends Controller
                 'Diproses'        => ['Selesai'],
                 'Selesai'         => [],
                 'Ditolak'         => [],
+                'Dibatalkan'      => [],
             ];
         }
 

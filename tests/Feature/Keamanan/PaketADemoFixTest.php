@@ -31,7 +31,7 @@ class PaketADemoFixTest extends TestCase
         ]);
 
         PengaduanMasyarakat::create([
-            'nomor_pengaduan' => 'ADU-202612-0099',
+            'nomor_pengaduan' => 'PJ-ADU-202612-0099',
             'user_id' => $warga->id,
             'kategori' => 'Infrastruktur & Jalan',
             'judul_pengaduan' => 'Jalan Berlubang Parah Di Depan Gang',

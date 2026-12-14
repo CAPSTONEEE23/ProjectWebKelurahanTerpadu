@@ -326,22 +326,22 @@
                 </span>
             </a>
 
-            {{-- 6. Surat Keterangan Kematian --}}
-            <a href="{{ isset($layananBySlug['surat-keterangan-kematian']) ? route('layanan.show', 'surat-keterangan-kematian') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
+            {{-- 6. Surat Keterangan Belum Memiliki Rumah --}}
+            <a href="{{ isset($layananBySlug['surat-keterangan-belum-memiliki-rumah']) ? route('layanan.show', 'surat-keterangan-belum-memiliki-rumah') : route('layanan.index') }}" class="group flex flex-col items-center text-center">
                 <div class="w-16 h-16 flex items-center justify-center group-hover:-translate-y-1 group-hover:scale-105 transition-transform duration-200">
                     <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <path d="M13 10C13 7.79086 14.7909 6 17 6H39L51 18V54C51 56.2091 49.2091 58 47 58H17C14.7909 58 13 56.2091 13 54V10Z" fill="#334155"/>
-                        <path d="M39 6L51 18H42C40.3431 18 39 16.6569 39 15V6Z" fill="#64748B"/>
-                        <rect x="20" y="23" width="24" height="3.5" rx="1.75" fill="#CBD5E1"/>
-                        <rect x="20" y="30" width="20" height="3.5" rx="1.75" fill="#94A3B8"/>
-                        <rect x="20" y="37" width="14" height="3.5" rx="1.75" fill="#94A3B8"/>
-                        <path d="M38 47L35 58L41 55L47 58L44 47H38Z" fill="#B58942"/>
-                        <circle cx="41" cy="44" r="7.5" fill="#E2B86B"/>
-                        <circle cx="41" cy="44" r="4" fill="#0A2647"/>
+                        <path d="M8 30L32 10L56 30" stroke="#EA580C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 28L32 13L50 28V53C50 54.6569 48.6569 56 47 56H17C15.3431 56 14 54.6569 14 53V28Z" fill="#FFEDD5"/>
+                        <rect x="27" y="38" width="10" height="18" rx="1.5" fill="#F97316"/>
+                        <rect x="19" y="32" width="7" height="7" rx="1" fill="#FDBA74"/>
+                        <rect x="38" y="32" width="7" height="7" rx="1" fill="#FDBA74"/>
+                        <circle cx="48" cy="47" r="9" fill="#0D5C9F"/>
+                        <circle cx="44.5" cy="47" r="3" stroke="#FFFFFF" stroke-width="2.2"/>
+                        <path d="M47.5 47H53M51 47V50M53 47V49.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
                     </svg>
                 </div>
                 <span class="mt-3 text-[13px] font-semibold text-slate-800 group-hover:text-[#0d5c9f] leading-snug max-w-[155px] transition-colors">
-                    Surat Keterangan Kematian
+                    Surat Keterangan Belum Memiliki Rumah
                 </span>
             </a>
 

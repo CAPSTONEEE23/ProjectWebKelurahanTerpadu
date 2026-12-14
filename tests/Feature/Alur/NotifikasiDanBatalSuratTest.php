@@ -130,7 +130,7 @@ class NotifikasiDanBatalSuratTest extends TestCase
             ->assertRedirect(route('warga.permohonan.index'))
             ->assertSessionHas('success');
 
-        $this->assertSame('Ditolak', $diajukan->fresh()->status);
+        $this->assertSame('Dibatalkan', $diajukan->fresh()->status);
         $this->assertTrue(Notifikasi::where('user_id', $rt004->id)->where('judul', 'like', "%{$diajukan->nomor_tiket}%")->exists());
 
         // Tidak boleh dibatalkan jika sudah Diverifikasi petugas

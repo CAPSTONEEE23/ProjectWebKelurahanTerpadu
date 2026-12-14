@@ -53,6 +53,14 @@
                 'dot'    => 'bg-violet-500',
                 'icon'   => 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2',
             ],
+            'SKBMR' => [
+                'label'  => 'Belum Memiliki Rumah',
+                'iconBg' => 'bg-orange-50 text-orange-600 ring-1 ring-orange-100',
+                'badge'  => 'bg-orange-50 text-orange-700 border-orange-200/80',
+                'aksen'  => 'bg-orange-100/65',
+                'dot'    => 'bg-orange-500',
+                'icon'   => 'M3 10.5L12 3l9 7.5M5 9v11a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9',
+            ],
             default => [
                 'label'  => ucwords(strtolower(str_replace('_', ' ', $kode))),
                 'iconBg' => 'bg-teal-50 text-teal-600 ring-1 ring-teal-100',

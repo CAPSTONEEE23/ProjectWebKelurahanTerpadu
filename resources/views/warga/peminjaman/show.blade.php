@@ -58,7 +58,7 @@
     </div>
 
     {{-- Banner Status Kontekstual --}}
-    @if($peminjaman->status === 'Ditolak')
+    @if(in_array($peminjaman->status, ['Ditolak', 'Dibatalkan'], true))
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-1">
             <h2 class="text-sm font-bold text-slate-900">
                 {{ $peminjaman->dibatalkanPemohon() ? 'Permohonan Peminjaman Dibatalkan' : 'Permohonan Peminjaman Ditolak' }}
@@ -265,7 +265,7 @@
                         </div>
                     </dl>
 
-                    @if($peminjaman->catatan_petugas && $peminjaman->status !== 'Ditolak')
+                    @if($peminjaman->catatan_petugas && !in_array($peminjaman->status, ['Ditolak', 'Dibatalkan'], true))
                         <div class="pt-1 space-y-1.5">
                             <span class="text-xs font-normal text-slate-500 block">Catatan Petugas Kelurahan</span>
                             <p class="text-[13px] font-normal text-slate-800 leading-relaxed px-3.5 py-2.5 rounded-lg bg-slate-50/70 border border-slate-200">{{ $peminjaman->catatan_petugas }}</p>

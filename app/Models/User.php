@@ -88,6 +88,28 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Penduduk::class, 'nik', 'nik');
     }
 
+    /**
+     * Alasan warga belum boleh mengajukan layanan baru (surat / peminjaman), atau null bila boleh.
+     * Layanan hanya untuk pemilik NIK yang tercatat dan masih aktif di data kependudukan kelurahan;
+     * penduduk yang sudah pindah atau meninggal dinonaktifkan petugas di menu Data Penduduk.
+     */
+    public function alasanTidakBolehMengajukanLayanan(): ?string
+    {
+        $penduduk = $this->penduduk;
+
+        if (!$penduduk) {
+            return 'Akun Anda belum tertaut dengan data kependudukan Kelurahan Poris Jaya, sehingga belum dapat mengajukan layanan. '
+                . 'Silakan datang ke loket kelurahan dengan membawa KTP-el dan Kartu Keluarga.';
+        }
+
+        if (!$penduduk->is_aktif) {
+            return 'Data kependudukan Anda berstatus tidak aktif di Kelurahan Poris Jaya (misalnya sudah pindah domisili), '
+                . 'sehingga belum dapat mengajukan layanan baru. Silakan hubungi loket kelurahan dengan membawa KTP-el dan Kartu Keluarga.';
+        }
+
+        return null;
+    }
+
     protected static function booted(): void
     {
         static::saving(function (User $user) {

@@ -93,9 +93,9 @@
             </div>
             @include('warga.permohonan._form-perbaikan')
         </div>
-    @elseif($permohonan->status === 'Ditolak')
+    @elseif(in_array($permohonan->status, ['Ditolak', 'Dibatalkan'], true))
         @php
-            $dibatalkanMandiri = str_contains(strtolower((string) $permohonan->catatan_petugas), 'dibatalkan oleh pemohon');
+            $dibatalkanMandiri = $permohonan->dibatalkanPemohon();
         @endphp
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-1">
             <h2 class="text-sm font-bold text-slate-900">{{ $dibatalkanMandiri ? 'Permohonan Dibatalkan' : 'Permohonan Ditolak' }}</h2>
@@ -160,7 +160,8 @@
         $verifikasiDesc = match($currentStatus) {
             'Perlu Perbaikan' => 'Perlu perbaikan berkas',
             'Diverifikasi', 'Menunggu Persetujuan Lurah', 'Disetujui', 'Diproses', 'Selesai' => 'Berkas lengkap & valid',
-            'Ditolak' => $permohonan->dibatalkanPemohon() ? 'Dibatalkan oleh pemohon' : 'Permohonan ditolak',
+            'Ditolak' => 'Permohonan ditolak',
+            'Dibatalkan' => 'Dibatalkan oleh pemohon',
             default => 'Pemeriksaan loket',
         };
 
@@ -192,7 +193,7 @@
             ];
 
             $doneUpTo = match($currentStatus) {
-                'Ditolak'                                     => 0,
+                'Ditolak', 'Dibatalkan'                       => 0,
                 'Diajukan', 'Perlu Perbaikan'                 => $rtRwApproved ? 2 : 1,
                 'Diverifikasi', 'Menunggu Persetujuan Lurah'  => 3,
                 'Disetujui', 'Diproses'                       => 4,
@@ -208,7 +209,7 @@
             ];
 
             $doneUpTo = match($currentStatus) {
-                'Ditolak'                                     => 0,
+                'Ditolak', 'Dibatalkan'                       => 0,
                 'Diajukan', 'Perlu Perbaikan'                 => 1,
                 'Diverifikasi', 'Menunggu Persetujuan Lurah'  => 2,
                 'Disetujui', 'Diproses'                       => 3,
@@ -217,7 +218,7 @@
             };
         }
 
-        $activeStage = ($currentStatus === 'Selesai' || $currentStatus === 'Ditolak') ? 0 : ($doneUpTo + 1);
+        $activeStage = $permohonan->sudahBerakhir() ? 0 : ($doneUpTo + 1);
         $totalStages = count($stages);
     @endphp
 
@@ -227,6 +228,8 @@
             <span class="text-[11px] font-semibold text-slate-500">
                 @if($currentStatus === 'Selesai')
                     Semua tahap selesai
+                @elseif($currentStatus === 'Dibatalkan')
+                    Dibatalkan oleh pemohon
                 @elseif($currentStatus === 'Ditolak')
                     Proses dihentikan
                 @else
@@ -339,8 +342,8 @@
                             </dd>
                         </div>
                         <div class="sm:col-span-2">
-                            <dt class="text-xs font-normal text-slate-500">Unit Pemeriksa</dt>
-                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $permohonan->petugas ? 'Petugas Loket Kelurahan' : 'Menunggu Pemeriksaan Loket' }}</dd>
+                            <dt class="text-xs font-normal text-slate-500">Posisi Berkas Saat Ini</dt>
+                            <dd class="text-[13px] font-medium text-slate-900 mt-1">{{ $permohonan->posisi_berkas }}</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-xs font-normal text-slate-500">Keperluan Pengajuan</dt>
@@ -382,14 +385,14 @@
                         </div>
                     @endif
 
-                    @if($permohonan->catatan_petugas && !in_array($permohonan->status, ['Perlu Perbaikan', 'Ditolak'], true))
+                    @if($permohonan->catatan_petugas && !in_array($permohonan->status, ['Perlu Perbaikan', 'Ditolak', 'Dibatalkan'], true))
                         <div class="pt-1 space-y-1">
                             <span class="text-xs font-normal text-slate-500 block">Catatan Petugas Kelurahan</span>
                             <p class="text-[13px] font-medium text-slate-900 leading-relaxed">{{ $permohonan->catatan_petugas }}</p>
                         </div>
                     @endif
 
-                    @if($permohonan->catatan_lurah && $permohonan->status !== 'Ditolak')
+                    @if($permohonan->catatan_lurah && !in_array($permohonan->status, ['Ditolak', 'Dibatalkan'], true))
                         <div class="pt-1 space-y-1">
                             <span class="text-xs font-normal text-slate-500 block">Catatan Lurah Poris Jaya</span>
                             <p class="text-[13px] font-medium text-slate-900 leading-relaxed">{{ $permohonan->catatan_lurah }}</p>

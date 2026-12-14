@@ -62,6 +62,22 @@ class Penduduk extends Model
     }
 
     /**
+     * Bentuk baku nama untuk pencocokan: huruf besar, tanpa tanda baca, spasi tunggal.
+     * "  rizky   PRATAMA " dan "Rizky Pratama" dianggap sama.
+     */
+    public static function bentukBakuNama(?string $nama): string
+    {
+        $nama = preg_replace('/[^\p{L}\p{N}\s]/u', '', (string) $nama);
+
+        return mb_strtoupper(trim(preg_replace('/\s+/u', ' ', $nama)));
+    }
+
+    public function namaCocok(?string $nama): bool
+    {
+        return self::bentukBakuNama($nama) !== '' && self::bentukBakuNama($nama) === self::bentukBakuNama($this->nama_lengkap);
+    }
+
+    /**
      * Scope penduduk yang berstatus aktif di Kelurahan Poris Jaya.
      */
     public function scopeAktif(Builder $query): Builder

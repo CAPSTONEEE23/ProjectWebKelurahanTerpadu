@@ -75,18 +75,11 @@ class RegisterController extends Controller
             ], 422);
         }
 
-        /** @var Penduduk $penduduk */
-        $penduduk = $hasil['penduduk'];
-
+        // Endpoint ini publik: cukup konfirmasi bahwa NIK bisa didaftarkan, tanpa membuka nama atau
+        // wilayah pemiliknya. Nama dan RT/RW dicocokkan saat formulir dikirim.
         return response()->json([
             'valid' => true,
-            'message' => "NIK terverifikasi sebagai warga Kelurahan Poris Jaya (RT {$penduduk->rt} / RW {$penduduk->rw}).",
-            'data' => [
-                'nama_tersamar' => $penduduk->nama_tersamar,
-                'rt' => $penduduk->rt,
-                'rw' => $penduduk->rw,
-                'status_domisili' => $penduduk->status_domisili,
-            ],
+            'message' => 'NIK terdaftar dalam data kependudukan Kelurahan Poris Jaya. Lanjutkan dengan nama lengkap dan RT/RW sesuai KTP-el dan Kartu Keluarga.',
         ]);
     }
 
@@ -160,17 +153,36 @@ class RegisterController extends Controller
                 if ($penduduk) {
                     $inputRw = Wilayah::format($request->input('rw'));
                     $inputRt = Wilayah::format($request->input('rt'));
+                    // RT/RW yang tercatat sengaja tidak disebutkan agar tidak bisa diintip memakai NIK orang lain.
                     if ($inputRw !== $penduduk->rw || $inputRt !== $penduduk->rt) {
                         $v->errors()->add(
                             'rw',
-                            "Wilayah RT/RW tidak sesuai dengan data kependudukan Anda di Kelurahan Poris Jaya (tercatat RT {$penduduk->rt} / RW {$penduduk->rw})."
+                            'Wilayah RT/RW tidak sesuai dengan data kependudukan untuk NIK tersebut. Pilih RT/RW sesuai Kartu Keluarga Anda.'
                         );
                     }
                 }
             }
         });
 
+        // Nama wajib sama dengan data kependudukan pemilik NIK, agar NIK orang lain tidak bisa dipakai mendaftar.
+        $validator->after(function ($v) use ($request) {
+            if ($v->errors()->hasAny(['nik', 'name'])) {
+                return;
+            }
+
+            $penduduk = Penduduk::aktif()->where('nik', trim((string) $request->input('nik')))->first();
+            if ($penduduk && !$penduduk->namaCocok($request->input('name'))) {
+                $v->errors()->add(
+                    'name',
+                    'Nama lengkap tidak sesuai dengan data kependudukan untuk NIK tersebut. Tulis nama persis seperti pada KTP-el.'
+                );
+            }
+        });
+
         $validated = $validator->validate();
+
+        // Nama dan wilayah resmi diambil dari data kependudukan (ejaan baku), bukan dari ketikan pendaftar.
+        $penduduk = Penduduk::aktif()->where('nik', trim($validated['nik']))->first();
 
         // Role warga selalu otomatis ID role warga (3)
         $wargaRole = Role::where('nama_role', 'warga')->first();
@@ -179,7 +191,7 @@ class RegisterController extends Controller
         $user = User::create([
             'role_id' => $wargaRole ? $wargaRole->id : 3,
             'nik' => trim($validated['nik']),
-            'name' => trim($validated['name']),
+            'name' => $penduduk?->nama_lengkap ?? trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
             'no_hp' => $cleanPhone,
             'alamat' => trim($validated['alamat']),

@@ -158,11 +158,40 @@ class PermohonanLayanan extends Model
 
     /**
      * Apakah permohonan dibatalkan secara mandiri oleh pemohon.
+     * Pembatalan punya status sendiri agar tidak terhitung sebagai penolakan.
      */
     public function dibatalkanPemohon(): bool
     {
-        return $this->status === 'Ditolak'
-            && str_starts_with((string) $this->catatan_petugas, 'Dibatalkan oleh pemohon');
+        return $this->status === 'Dibatalkan';
+    }
+
+    /** Status akhir: permohonan tidak akan diproses lagi. */
+    public function sudahBerakhir(): bool
+    {
+        return in_array($this->status, ['Selesai', 'Ditolak', 'Dibatalkan'], true);
+    }
+
+    /**
+     * Di meja siapa berkas ini sekarang (ditampilkan ke pemohon).
+     */
+    public function getPosisiBerkasAttribute(): string
+    {
+        $rt = $this->pemohon?->rt;
+        $rw = $this->pemohon?->rw;
+
+        return match (true) {
+            $this->status === 'Dibatalkan'                 => 'Dibatalkan oleh pemohon',
+            $this->status === 'Ditolak'                    => 'Proses dihentikan (permohonan ditolak)',
+            $this->status === 'Selesai'                    => 'Selesai, surat telah terbit',
+            $this->status === 'Perlu Perbaikan'            => 'Menunggu perbaikan berkas dari pemohon',
+            $this->status === 'Menunggu Persetujuan Lurah' => 'Lurah Poris Jaya (menunggu persetujuan)',
+            in_array($this->status, ['Disetujui', 'Diproses', 'Diverifikasi'], true) => 'Petugas Loket Kelurahan (penerbitan surat)',
+            !$this->pengantarRtRwSelesai() && $this->rekomendasi_rt_rw === 'Menunggu Verifikasi RW'
+                => 'Ketua RW' . ($rw ? " {$rw}" : '') . ' (verifikasi pengantar)',
+            !$this->pengantarRtRwSelesai()
+                => 'Ketua RT' . ($rt ? " {$rt}" : '') . ($rw ? " / RW {$rw}" : '') . ' (verifikasi pengantar)',
+            default                                        => 'Petugas Loket Kelurahan (pemeriksaan berkas)',
+        };
     }
 
     /**

@@ -77,7 +77,7 @@
                     [
                         'kode' => '2',
                         'jabatan' => 'Sekretaris Lurah',
-                        'pejabat' => 'Winih Windari, SE',
+                        'pejabat' => 'Winih Windari, S.E.',
                         'ringkas' => 'Mengoordinasikan kegiatan kesekretariatan, perencanaan program, tata naskah dinas, kepegawaian, keuangan, dan pengelolaan aset kelurahan.',
                         'cakupan' => 'Sekretariat & Administrasi Umum',
                         'tugas' => [
@@ -90,7 +90,7 @@
                     [
                         'kode' => '3',
                         'jabatan' => 'Kepala Seksi Tata Pemerintahan',
-                        'pejabat' => 'Nia Kurniati, SIP',
+                        'pejabat' => 'Nia Kurniati, S.I.P.',
                         'ringkas' => 'Menyelenggarakan pelayanan administrasi kependudukan dan pemerintahan (13 jenis surat), pembinaan RT/RW, serta pemeliharaan ketenteraman dan ketertiban umum.',
                         'cakupan' => '13 Layanan Administrasi Pemerintahan',
                         'tugas' => [
@@ -103,7 +103,7 @@
                     [
                         'kode' => '4',
                         'jabatan' => 'Kepala Seksi Ekonomi Pembangunan',
-                        'pejabat' => 'Chairul Fitri, S.IP',
+                        'pejabat' => 'Chairul Fitri, S.I.P.',
                         'ringkas' => 'Melaksanakan pelayanan administrasi bidang ekonomi usaha warga, perencanaan pembangunan fisik/non-fisik wilayah, kebersihan, dan pembinaan UMKM.',
                         'cakupan' => '3 Layanan Ekonomi & Pembinaan 71 UMKM',
                         'tugas' => [
@@ -116,7 +116,7 @@
                     [
                         'kode' => '5',
                         'jabatan' => 'Kepala Seksi Kemasyarakatan',
-                        'pejabat' => 'Sri Kuntari, SE',
+                        'pejabat' => 'Sri Kuntari, S.E.',
                         'ringkas' => 'Menyelenggarakan pelayanan sosial kemasyarakatan, koordinasi 7 Posyandu Cempaka, fasilitasi bantuan sosial, dan pembinaan 12 lembaga kemasyarakatan.',
                         'cakupan' => '3 Layanan Kemasyarakatan & 12 Lembaga',
                         'tugas' => [

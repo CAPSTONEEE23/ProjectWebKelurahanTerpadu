@@ -103,6 +103,7 @@ class LaporanController extends Controller
             'Diproses' => $items->whereIn('status', PermohonanLayanan::STATUS_DALAM_PROSES)->count(),
             'Menunggu' => $items->whereIn('status', ['Diajukan', 'Perlu Perbaikan'])->count(),
             'Ditolak'  => $items->where('status', 'Ditolak')->count(),
+            'Dibatalkan' => $items->where('status', 'Dibatalkan')->count(),
         ];
 
         return view('admin.laporan.cetak-permohonan', compact('items', 'pengaturan', 'rekapStatus', 'request'));
@@ -245,6 +246,7 @@ class LaporanController extends Controller
             'Disetujui' => $items->where('status', 'Disetujui')->count(),
             'Menunggu'  => $items->where('status', 'Diajukan')->count(),
             'Ditolak'   => $items->where('status', 'Ditolak')->count(),
+            'Dibatalkan' => $items->where('status', 'Dibatalkan')->count(),
         ];
 
         return view('admin.laporan.cetak-peminjaman', compact('items', 'pengaturan', 'rekapStatus', 'request'));

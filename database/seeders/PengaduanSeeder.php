@@ -19,9 +19,21 @@ class PengaduanSeeder extends Seeder
             return;
         }
 
+        // Nomor pengaduan mengikuti format sistem: PJ-ADU-YYYYMM-XXXX.
+        // Database yang pernah diisi seeder versi lama (ADU-...) disesuaikan dulu agar tidak terbentuk data ganda.
+        PengaduanMasyarakat::where('nomor_pengaduan', 'like', 'ADU-%')->get()->each(function (PengaduanMasyarakat $lama) {
+            $baru = 'PJ-' . $lama->nomor_pengaduan;
+            if (!PengaduanMasyarakat::where('nomor_pengaduan', $baru)->exists()) {
+                $lama->update(['nomor_pengaduan' => $baru]);
+            }
+        });
+        DokumenPengaduan::where('path_file', 'like', 'pengaduan/ADU-%')->get()->each(function (DokumenPengaduan $dok) {
+            $dok->update(['path_file' => preg_replace('#^pengaduan/ADU-#', 'pengaduan/PJ-ADU-', $dok->path_file)]);
+        });
+
         // 1. Aduan Baru (Diajukan)
         $aduan1 = PengaduanMasyarakat::updateOrCreate(
-            ['nomor_pengaduan' => 'ADU-202610-0001'],
+            ['nomor_pengaduan' => 'PJ-ADU-202610-0001'],
             [
                 'user_id' => $warga->id,
                 'judul_pengaduan' => 'Lampu PJU Padam di Tikungan Dekat Lapangan Poris',
@@ -44,7 +56,7 @@ class PengaduanSeeder extends Seeder
             [
                 'diunggah_oleh'          => $warga->id,
                 'jenis_dokumen_lampiran' => 'Bukti Laporan Awal',
-                'path_file'              => 'pengaduan/ADU-202610-0001/bukti_pju_padam.jpg',
+                'path_file'              => 'pengaduan/PJ-ADU-202610-0001/bukti_pju_padam.jpg',
                 'ukuran_file'            => 425984,
                 'tipe_mime'              => 'image/jpeg',
                 'keterangan'             => 'Foto kondisi tiang lampu PJU yang padam di malam hari.',
@@ -53,7 +65,7 @@ class PengaduanSeeder extends Seeder
 
         // 2. Aduan Ditindaklanjuti (dengan log penanganan)
         $aduan2 = PengaduanMasyarakat::updateOrCreate(
-            ['nomor_pengaduan' => 'ADU-202610-0002'],
+            ['nomor_pengaduan' => 'PJ-ADU-202610-0002'],
             [
                 'user_id' => $warga->id,
                 'judul_pengaduan' => 'Saluran Air / Drainase Mampet Mengakibatkan Genangan',
@@ -96,7 +108,7 @@ class PengaduanSeeder extends Seeder
 
         // 3. Aduan Selesai Tuntas
         $aduan3 = PengaduanMasyarakat::updateOrCreate(
-            ['nomor_pengaduan' => 'ADU-202610-0003'],
+            ['nomor_pengaduan' => 'PJ-ADU-202610-0003'],
             [
                 'user_id' => $warga->id,
                 'judul_pengaduan' => 'Tumpukan Sampah Liar di Dekat Pembatas Rel Kereta',
@@ -132,7 +144,7 @@ class PengaduanSeeder extends Seeder
             [
                 'diunggah_oleh'          => $petugas->id,
                 'jenis_dokumen_lampiran' => 'Bukti Tindak Lanjut Petugas',
-                'path_file'              => 'pengaduan/ADU-202610-0003/tindak_lanjut/bukti_bersih.jpg',
+                'path_file'              => 'pengaduan/PJ-ADU-202610-0003/tindak_lanjut/bukti_bersih.jpg',
                 'ukuran_file'            => 612352,
                 'tipe_mime'              => 'image/jpeg',
                 'keterangan'             => 'Dokumentasi setelah pengangkutan sampah selesai dilakukan bersama petugas DLH.',
@@ -141,7 +153,7 @@ class PengaduanSeeder extends Seeder
 
         // 4. Aduan Anonim (Ketertiban Umum)
         $aduan4 = PengaduanMasyarakat::updateOrCreate(
-            ['nomor_pengaduan' => 'ADU-202610-0004'],
+            ['nomor_pengaduan' => 'PJ-ADU-202610-0004'],
             [
                 'user_id' => $warga->id,
                 'judul_pengaduan' => 'Penertiban Parkir Liar dan Bongkar Muat Mengganggu Akses Jalan',

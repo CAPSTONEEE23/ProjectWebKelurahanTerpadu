@@ -5,10 +5,20 @@ namespace App\Support;
 class WilayahPorisJaya
 {
     /**
-     * Titik koordinat Kantor Kelurahan Poris Jaya, Kec. Batuceper, Kota Tangerang.
+     * Kode wilayah administrasi Kemendagri Kelurahan Poris Jaya
+     * (36 Banten . 71 Kota Tangerang . 03 Kec. Batuceper . 1007 Kel. Poris Jaya).
+     * NIK warga Batuceper berawalan 367103 sesuai tiga bagian pertama kode ini.
      */
-    public const KANTOR_LAT = -6.175330;
-    public const KANTOR_LNG = 106.675441;
+    public const KODE_WILAYAH = '36.71.03.1007';
+
+    public const KODE_POS = '15122';
+
+    /**
+     * Titik koordinat Kantor Kelurahan Poris Jaya, Kec. Batuceper, Kota Tangerang
+     * (di dalam batas administratif resmi Kelurahan Poris Jaya).
+     */
+    public const KANTOR_LAT = -6.17517871;
+    public const KANTOR_LNG = 106.67514093;
 
     /**
      * Titik tengah visual poligon wilayah Kelurahan Poris Jaya.
@@ -164,7 +174,7 @@ class WilayahPorisJaya
                 'name' => 'Kelurahan Poris Jaya',
                 'kecamatan' => 'Batuceper',
                 'kota' => 'Kota Tangerang',
-                'kode_wilayah' => '36.71.03.1007',
+                'kode_wilayah' => self::KODE_WILAYAH,
                 'osm_id' => 11220147,
             ],
             'geometry' => [
