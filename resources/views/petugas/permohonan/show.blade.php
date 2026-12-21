@@ -59,13 +59,15 @@
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold leading-none">{{ $permohonan->riwayatStatus->count() }}</span>
             </button>
 
-            <a href="{{ route('surat.tanda-terima', $permohonan->nomor_tiket) }}" target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
-                <svg class="w-4 h-4 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
-                <span>Tanda Terima</span>
-            </a>
+            @if(!$permohonan->dibatalkanPemohon() && $permohonan->status !== 'Ditolak')
+                <a href="{{ route('surat.tanda-terima', $permohonan->nomor_tiket) }}" target="_blank"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
+                    <svg class="w-4 h-4 text-slate-900 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Tanda Terima</span>
+                </a>
+            @endif
 
             <a href="{{ route('petugas.permohonan.index') }}"
                class="inline-flex items-center px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
@@ -227,7 +229,7 @@
                         </p>
                     @endif
                 </div>
-                @if($permohonan->pengantarRtRwSelesai() && $permohonan->rekomendasi_rt_rw !== 'Tidak Diperlukan')
+                @if($permohonan->pengantarRtRwSelesai() && $permohonan->rekomendasi_rt_rw !== 'Tidak Diperlukan' && !$permohonan->dibatalkanPemohon())
                     <a href="{{ route('surat.pengantar-rtrw', $permohonan->nomor_tiket) }}" target="_blank"
                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-xs transition-colors shrink-0 self-start sm:self-center">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

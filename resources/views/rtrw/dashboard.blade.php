@@ -13,6 +13,7 @@
             'Menunggu Persetujuan Lurah' => 'bg-indigo-600 text-white',
             'Disetujui', 'Selesai' => 'bg-emerald-600 text-white',
             'Ditolak' => 'bg-rose-600 text-white',
+            'Dibatalkan' => 'bg-slate-500 text-white',
             default => 'bg-slate-600 text-white',
         };
     };

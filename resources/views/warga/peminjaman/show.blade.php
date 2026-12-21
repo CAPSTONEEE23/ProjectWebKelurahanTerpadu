@@ -34,13 +34,15 @@
                 <span>Riwayat Proses</span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold leading-none">{{ max(1, $peminjaman->riwayatStatus->count()) }}</span>
             </button>
-            <a href="{{ route('warga.peminjaman.surat-permohonan', $peminjaman->nomor_peminjaman) }}" target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <span>Surat Permohonan</span>
-            </a>
+            @if(!$peminjaman->dibatalkanPemohon())
+                <a href="{{ route('warga.peminjaman.surat-permohonan', $peminjaman->nomor_peminjaman) }}" target="_blank"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Surat Permohonan</span>
+                </a>
+            @endif
             @if(in_array($peminjaman->status, ['Disetujui', 'Sedang Dipinjam', 'Dikembalikan'], true))
                 <a href="{{ route('warga.peminjaman.tanda-terima', $peminjaman->nomor_peminjaman) }}" target="_blank"
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-colors">
@@ -339,25 +341,31 @@
                 {{-- Dokumen Peminjaman (Surat Otomatis + Lampiran Pendukung Opsional) --}}
                 <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
                     <span class="text-[11px] text-slate-500 font-semibold block">Dokumen Peminjaman</span>
-                    <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-7 h-9 shrink-0 text-slate-900">
-                                <svg class="w-full h-full" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                    <path d="M12 2H40C43.3137 2 46 4.68629 46 8V48C46 51.3137 43.3137 54 40 54H8C4.68629 54 2 51.3137 2 48V14L12 2Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/>
-                                    <path d="M2 14L12 2H40C43.3137 2 46 4.68629 46 8V19H2V14Z" fill="currentColor"/>
-                                    <path d="M12 2V11C12 12.6569 10.6569 14 9 14H2L12 2Z" fill="#CBD5E1"/>
-                                    <path d="M13 30H35M13 38H35M13 45H25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-                                </svg>
+                    @if(!$peminjaman->dibatalkanPemohon())
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-7 h-9 shrink-0 text-slate-900">
+                                    <svg class="w-full h-full" viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M12 2H40C43.3137 2 46 4.68629 46 8V48C46 51.3137 43.3137 54 40 54H8C4.68629 54 2 51.3137 2 48V14L12 2Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/>
+                                        <path d="M2 14L12 2H40C43.3137 2 46 4.68629 46 8V19H2V14Z" fill="currentColor"/>
+                                        <path d="M12 2V11C12 12.6569 10.6569 14 9 14H2L12 2Z" fill="#CBD5E1"/>
+                                        <path d="M13 30H35M13 38H35M13 45H25" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-800 truncate">
+                                    Surat Permohonan Peminjaman
+                                </span>
                             </div>
-                            <span class="text-xs font-semibold text-slate-800 truncate">
-                                Surat Permohonan Peminjaman
-                            </span>
+                            <a href="{{ route('warga.peminjaman.surat-permohonan', $peminjaman->nomor_peminjaman) }}" target="_blank"
+                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors shrink-0">
+                                <span>Lihat</span>
+                            </a>
                         </div>
-                        <a href="{{ route('warga.peminjaman.surat-permohonan', $peminjaman->nomor_peminjaman) }}" target="_blank"
-                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-[11px] transition-colors shrink-0">
-                            <span>Lihat</span>
-                        </a>
-                    </div>
+                    @else
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Pengajuan telah dibatalkan sehingga surat permohonan tidak lagi berlaku.
+                        </p>
+                    @endif
 
                     @if($peminjaman->surat_permohonan)
                         @php

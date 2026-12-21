@@ -423,6 +423,11 @@ class PeminjamanController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
+        if (!in_array($peminjaman->status, ['Disetujui', 'Sedang Dipinjam', 'Dikembalikan'], true)) {
+            return redirect()->route('warga.peminjaman.show', $peminjaman->nomor_peminjaman)
+                ->with('error', 'Tanda terima peminjaman hanya tersedia untuk pengajuan yang telah disetujui petugas.');
+        }
+
         return view('warga.peminjaman.tanda-terima', compact('peminjaman'));
     }
 }

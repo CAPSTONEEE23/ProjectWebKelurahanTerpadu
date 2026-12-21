@@ -13,7 +13,8 @@
             'Diverifikasi', 'Diterima', 'Diproses', 'Ditindaklanjuti', 'Diteruskan ke Instansi Terkait', 'Sedang Dipinjam' => 'bg-blue-600 text-white',
             'Menunggu Persetujuan Lurah' => 'bg-indigo-600 text-white',
             'Disetujui', 'Selesai', 'Dikembalikan' => 'bg-emerald-600 text-white',
-            'Ditolak', 'Dibatalkan' => 'bg-rose-600 text-white',
+            'Ditolak' => 'bg-rose-600 text-white',
+            'Dibatalkan' => 'bg-slate-500 text-white',
             default => 'bg-slate-600 text-white',
         };
     };

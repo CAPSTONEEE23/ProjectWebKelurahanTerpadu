@@ -204,7 +204,7 @@
                                 </td>
                                 <td class="py-4 px-4 text-center whitespace-nowrap align-middle">
                                     <div class="inline-flex items-center justify-center gap-1.5">
-                                        @if(in_array($item->status, ['Disetujui', 'Sedang Dipinjam'], true))
+                                        @if(in_array($item->status, ['Disetujui', 'Sedang Dipinjam', 'Dikembalikan'], true))
                                             <a href="{{ route('warga.peminjaman.tanda-terima', $item->nomor_peminjaman) }}" target="_blank"
                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0d5c9f] hover:bg-[#0b4f8a] text-white shadow-2xs transition-colors"
                                                title="Cetak Bukti Tanda Terima"

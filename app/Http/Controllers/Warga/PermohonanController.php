@@ -540,6 +540,11 @@ class PermohonanController extends Controller
 
         $permohonan = $query->firstOrFail();
 
+        if ($permohonan->dibatalkanPemohon() || $permohonan->status === 'Ditolak') {
+            return redirect()->route('warga.permohonan.show', $permohonan->nomor_tiket)
+                ->with('error', 'Tanda terima tidak tersedia untuk permohonan yang telah dibatalkan atau ditolak.');
+        }
+
         return view('warga.permohonan.tanda-terima', compact('permohonan'));
     }
 }

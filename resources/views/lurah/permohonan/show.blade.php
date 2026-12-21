@@ -166,7 +166,7 @@
                         </p>
                     @endif
                 </div>
-                @if($permohonan->pengantarRtRwSelesai() && $permohonan->rekomendasi_rt_rw !== 'Tidak Diperlukan')
+                @if($permohonan->pengantarRtRwSelesai() && $permohonan->rekomendasi_rt_rw !== 'Tidak Diperlukan' && !$permohonan->dibatalkanPemohon())
                     <a href="{{ route('surat.pengantar-rtrw', $permohonan->nomor_tiket) }}" target="_blank"
                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-[#0d5c9f] hover:text-white hover:border-[#0d5c9f] text-slate-700 font-semibold text-xs transition-colors shrink-0 self-start sm:self-center">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

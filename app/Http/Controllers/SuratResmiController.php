@@ -82,6 +82,10 @@ class SuratResmiController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
+        if ($permohonan->dibatalkanPemohon() || $permohonan->status === 'Ditolak') {
+            return back()->with('error', 'Tanda terima tidak tersedia untuk permohonan yang telah dibatalkan atau ditolak.');
+        }
+
         $pengaturan = PengaturanKelurahan::getAktif();
 
         return view('warga.permohonan.tanda-terima', compact('permohonan', 'pengaturan'));
@@ -109,6 +113,10 @@ class SuratResmiController extends Controller
             abort_unless($user->berwenangAtasWarga($permohonan->pemohon), 403, 'Surat pengantar ini bukan untuk warga di wilayah Anda.');
         } elseif (!$user->hasRole(['admin', 'petugas', 'lurah'])) {
             abort(403, 'Akses ditolak.');
+        }
+
+        if ($permohonan->dibatalkanPemohon()) {
+            return back()->with('error', 'Surat Pengantar RT/RW tidak berlaku karena permohonan telah dibatalkan oleh pemohon.');
         }
 
         if ($permohonan->rekomendasi_rt_rw === 'Tidak Diperlukan' || !$permohonan->pengantarRtRwSelesai()) {

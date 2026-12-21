@@ -191,7 +191,7 @@
                         </div>
                         <div class="py-3">
                             <dt class="text-xs text-slate-400">Ketua PPID Pelaksana</dt>
-                            <dd class="font-bold text-slate-900 mt-0.5">Winih Windari, SE</dd>
+                            <dd class="font-bold text-slate-900 mt-0.5">Winih Windari, S.E.</dd>
                             <dd class="text-xs text-slate-500">Sekretaris Lurah</dd>
                         </div>
                         <div class="py-3 last:pb-0">

@@ -54,13 +54,15 @@
     $maksPeran = max(1, (int) collect($komposisiPeran)->max('jumlah'));
 
     $badgeSurat = fn ($status) => match ($status) {
-        'Diajukan'        => 'bg-amber-500 text-white',
-        'Perlu Perbaikan' => 'bg-orange-600 text-white',
-        'Diverifikasi'    => 'bg-blue-600 text-white',
-        'Diproses'        => 'bg-indigo-600 text-white',
-        'Selesai'         => 'bg-emerald-600 text-white',
-        'Ditolak'         => 'bg-rose-600 text-white',
-        default           => 'bg-slate-600 text-white',
+        'Diajukan'                   => 'bg-amber-500 text-white',
+        'Perlu Perbaikan'            => 'bg-orange-600 text-white',
+        'Diverifikasi'               => 'bg-blue-600 text-white',
+        'Menunggu Persetujuan Lurah',
+        'Diproses'                   => 'bg-indigo-600 text-white',
+        'Disetujui', 'Selesai'       => 'bg-emerald-600 text-white',
+        'Ditolak'                    => 'bg-rose-600 text-white',
+        'Dibatalkan'                 => 'bg-slate-500 text-white',
+        default                      => 'bg-slate-600 text-white',
     };
 
     $badgePengaduan = fn ($status) => match ($status) {

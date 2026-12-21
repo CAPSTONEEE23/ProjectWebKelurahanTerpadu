@@ -90,10 +90,15 @@ class HalamanPerPeranTest extends TestCase
             'warga.peminjaman.katalog' => [],
             'warga.peminjaman.create' => [],
             'warga.peminjaman.show' => [$this->peminjaman->nomor_peminjaman],
-            'warga.peminjaman.tanda-terima' => [$this->peminjaman->nomor_peminjaman],
             'warga.kegiatan.index' => [],
             'warga.kegiatan.show' => [$this->kegiatan->slug],
         ]);
+
+        // Tanda terima peminjaman hanya terbuka setelah disetujui petugas
+        $this->get(route('warga.peminjaman.tanda-terima', $this->peminjaman->nomor_peminjaman))
+            ->assertRedirect(route('warga.peminjaman.show', $this->peminjaman->nomor_peminjaman));
+        $this->peminjaman->update(['status' => 'Disetujui']);
+        $this->get(route('warga.peminjaman.tanda-terima', $this->peminjaman->nomor_peminjaman))->assertOk();
     }
 
     public function test_halaman_petugas(): void

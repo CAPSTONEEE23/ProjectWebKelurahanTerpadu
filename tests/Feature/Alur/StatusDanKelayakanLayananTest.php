@@ -216,4 +216,44 @@ class StatusDanKelayakanLayananTest extends TestCase
         $this->assertSame('Dibatalkan oleh pemohon',
             $this->buatPermohonan($warga, ['status' => 'Dibatalkan'])->posisi_berkas);
     }
+
+    // ---- 5. Guard Tanda Terima & Surat Permohonan pada status tidak aktif --------
+
+    public function test_tanda_terima_ditahan_saat_dibatalkan_ditolak_atau_belum_disetujui(): void
+    {
+        $warga = $this->buatWarga('005', '004');
+        $petugas = $this->buatUser('petugas');
+
+        // 1. Permohonan surat Dibatalkan & Ditolak: tombol disembunyikan dan route ditahan
+        $suratBatal = $this->buatPermohonan($warga, ['status' => 'Dibatalkan', 'rekomendasi_rt_rw' => 'Disetujui RT & RW']);
+        $suratTolak = $this->buatPermohonan($warga, ['status' => 'Ditolak']);
+
+        $this->actingAs($warga)->get(route('warga.permohonan.show', $suratBatal->nomor_tiket))
+            ->assertOk()
+            ->assertDontSee(route('warga.permohonan.tanda-terima', $suratBatal->nomor_tiket))
+            ->assertDontSee(route('surat.pengantar-rtrw', $suratBatal->nomor_tiket));
+        $this->actingAs($warga)->get(route('warga.permohonan.tanda-terima', $suratBatal->nomor_tiket))
+            ->assertRedirect(route('warga.permohonan.show', $suratBatal->nomor_tiket))->assertSessionHas('error');
+        $this->actingAs($warga)->get(route('surat.pengantar-rtrw', $suratBatal->nomor_tiket))
+            ->assertRedirect()->assertSessionHas('error');
+        $this->actingAs($petugas)->get(route('surat.tanda-terima', $suratTolak->nomor_tiket))
+            ->assertRedirect()->assertSessionHas('error');
+
+        // 2. Peminjaman Diajukan & Dibatalkan: tanda terima ditahan di controller; Surat Permohonan disembunyikan saat Dibatalkan di warga
+        $pinjamDiajukan = $this->pinjaman($warga, 'Diajukan');
+        $pinjamBatal = $this->pinjaman($warga, 'Dibatalkan');
+        $pinjamKembali = $this->pinjaman($warga, 'Dikembalikan');
+
+        $this->actingAs($warga)->get(route('warga.peminjaman.tanda-terima', $pinjamDiajukan->nomor_peminjaman))
+            ->assertRedirect(route('warga.peminjaman.show', $pinjamDiajukan->nomor_peminjaman))->assertSessionHas('error');
+        $this->actingAs($petugas)->get(route('petugas.peminjaman.tanda-terima', $pinjamBatal->nomor_peminjaman))
+            ->assertRedirect(route('petugas.peminjaman.show', $pinjamBatal->nomor_peminjaman))->assertSessionHas('error');
+        $this->actingAs($warga)->get(route('warga.peminjaman.show', $pinjamBatal->nomor_peminjaman))
+            ->assertOk()->assertDontSee(route('warga.peminjaman.surat-permohonan', $pinjamBatal->nomor_peminjaman));
+
+        // 3. Peminjaman Dikembalikan: tombol cetak tanda terima tetap konsisten tampil di tabel index & bisa dibuka
+        $this->actingAs($warga)->get(route('warga.peminjaman.index'))
+            ->assertOk()->assertSee(route('warga.peminjaman.tanda-terima', $pinjamKembali->nomor_peminjaman));
+        $this->actingAs($warga)->get(route('warga.peminjaman.tanda-terima', $pinjamKembali->nomor_peminjaman))->assertOk();
+    }
 }
